@@ -4375,166 +4375,166 @@ lemma hX_wlen : ∀ w ∈ X_FULL, w.length = 12 := by decide +kernel
 lemma hTARGET_proper : TARGET_FULL ≠ 0 ∧ TARGET_FULL ≠ CELL_FULL ∧ TARGET_FULL &&& CELL_FULL = TARGET_FULL := by decide +kernel
 lemma hINP_cov : (List.range 12).all (fun i => let x := beh X_FULL i; Nat.beq x 0 || Nat.beq x CELL_FULL || (INP_ALL.map (fun u => Nat.land u CELL_FULL)).contains x) = true := by decide +kernel
 lemma hGOAL_eq : enc (allCells.map (fun p => (2042206655 : ℕ).testBit (6 * p.1.val + p.2.val))) = TARGET_FULL := by decide +kernel
-abbrev SubR := SubRefute TARGET_FULL (avMOf INP_ALL)
+abbrev SubR := SubRefute1 TARGET_FULL (avMOf INP_ALL)
 abbrev mkIw := mkInpw NM INP_ALL
 abbrev chkN := checkNode NM CELL_FULL TARGET_FULL INP_ALL
-abbrev pSub := @prove_submat NM CELL_FULL TARGET_FULL INP_ALL hCELL
-abbrev eSub := @empty_submat NM CELL_FULL TARGET_FULL INP_ALL hCELL
+abbrev pSub := @prove_submat1 NM CELL_FULL TARGET_FULL INP_ALL hCELL
+abbrev eSub := @empty_submat1 NM CELL_FULL TARGET_FULL INP_ALL hCELL
 abbrev fnN (u : Bool) (M t ng m60 g k : ℕ) (s : St) : Bool := !noptF u M t ng m60 g k s.ls s.nt s.pz s.ws
 abbrev rsN (m60 g bi k : ℕ) (iw : List W) : List St := (iw.sublists.filter (okRoot m60 g bi k)).map (fun l => ⟨0, true, Nat.sub bi (sumC l), l⟩)
 section Checks
 def m0 : ℕ := Nat.sub (Nat.shiftLeft 1 20) 1
 def w0 : List W := mkIw 2929344 2658432 []
-abbrev f0 := fnN true 2929344 2658432 270912 m0 0
+abbrev f0 := fnN false 2929344 2658432 270912 m0 0
 abbrev r0 := rsN m0 0 0 5 w0
 lemma c0 : chkN 2929344 2658432 270912 m0 0 0 5 [] w0 = true := by decide +kernel
 lemma o0 : (r0).all (f0 5) = true := by decide +kernel
 lemma s0 : SubR 2929344 5 := pSub c0 ball_nil o0
 lemma s1 : SubR 3461952 5 :=
-  permSubRefuteBy [(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s2 : SubR 6923904 5 :=
-  permSubRefuteBy [(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s3 : SubR 10918464 5 :=
-  permSubRefuteBy [(19,23),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(19,23),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s4 : SubR 587348160 5 :=
-  permSubRefuteBy [(18,19),(21,29),(19,25),(18,24),(9,17),(9,15),(9,11),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(18,19),(21,29),(19,25),(18,24),(9,17),(9,15),(9,11),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s5 : SubR 704817792 5 :=
-  permSubRefuteBy [(21,29),(19,27),(18,25),(7,9),(6,9),(7,17),(6,15),(9,13),(7,12),(6,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(21,29),(19,27),(18,25),(7,9),(6,9),(7,17),(6,15),(9,13),(7,12),(6,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s6 : SubR 187433664 5 :=
-  permSubRefuteBy [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s7 : SubR 596520960 5 :=
-  permSubRefuteBy [(18,19),(15,19),(21,29),(12,19),(13,18),(9,13),(15,25),(6,13),(7,12),(9,24),(7,23),(6,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(18,19),(15,19),(21,29),(12,19),(13,18),(9,13),(15,25),(6,13),(7,12),(9,24),(7,23),(6,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s8 : SubR 852172800 5 :=
-  permSubRefuteBy [(18,19),(15,19),(21,29),(12,19),(18,28),(9,13),(7,13),(15,25),(6,13),(12,23),(9,22),(7,17),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(18,19),(15,19),(21,29),(12,19),(18,28),(9,13),(7,13),(15,25),(6,13),(12,23),(9,22),(7,17),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 def m9 : ℕ := Nat.sub (Nat.shiftLeft 1 20) 1
 def w9 : List W := mkIw 11811205824 1073778816 []
-abbrev f9 := fnN true 11811205824 1073778816 10737427008 m9 0
+abbrev f9 := fnN false 11811205824 1073778816 10737427008 m9 0
 abbrev r9 := rsN m9 0 0 5 w9
 lemma c9 : chkN 11811205824 1073778816 10737427008 m9 0 0 5 [] w9 = true := by decide +kernel
 lemma o9 : (r9).all (f9 5) = true := by decide +kernel
 lemma s9 : SubR 11811205824 5 := pSub c9 ball_nil o9
 lemma s10 : SubR 13958697792 5 :=
-  permSubRefuteBy [(31,32),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(31,32),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s11 : SubR 20401173696 5 :=
-  permSubRefuteBy [(33,34),(15,16),(9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(33,34),(15,16),(9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s12 : SubR 44023585344 5 :=
-  permSubRefuteBy [(31,35),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(31,35),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s13 : SubR 11814044352 5 :=
-  permSubRefuteBy [(12,13),(15,21),(13,19),(12,18),(9,33),(7,30),(6,31)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(12,13),(15,21),(13,19),(12,18),(9,33),(7,30),(6,31)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s14 : SubR 44034165312 5 :=
-  permSubRefuteBy [(6,35),(12,15),(12,13),(15,23),(13,21),(12,18),(7,30),(9,33),(7,11),(6,31)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(6,35),(12,15),(12,13),(15,23),(13,21),(12,18),(7,30),(9,33),(7,11),(6,31)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s15 : SubR 11814088704 5 :=
-  permSubRefuteBy [(6,7),(15,21),(13,18),(12,19),(9,33),(7,31),(6,30)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(6,7),(15,21),(13,18),(12,19),(9,33),(7,31),(6,30)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s16 : SubR 20406153216 5 :=
-  permSubRefuteBy [(33,34),(7,9),(6,7),(6,15),(15,22),(9,19),(7,18),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(33,34),(7,9),(6,7),(6,15),(15,22),(9,19),(7,18),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s17 : SubR 11995710144 5 :=
-  permSubRefuteBy [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
+  permSubRefute1By [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s9
 lemma s18 : SubR 38168168640 5 :=
-  permSubRefuteBy [(6,7),(9,21),(6,18),(7,19),(21,35),(19,31),(18,30),(9,29),(6,25),(7,24),(9,15),(9,11),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(6,7),(9,21),(6,18),(7,19),(21,35),(19,31),(18,30),(9,29),(6,25),(7,24),(9,15),(9,11),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s19 : SubR 11998593024 5 :=
-  permSubRefuteBy [(6,7),(9,21),(7,18),(6,19),(15,21),(12,19),(13,18),(15,33),(13,31),(12,30),(9,27),(7,25),(6,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(6,7),(9,21),(7,18),(6,19),(15,21),(12,19),(13,18),(15,33),(13,31),(12,30),(9,27),(7,25),(6,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 lemma s20 : SubR 38177341440 5 :=
-  permSubRefuteBy [(7,9),(7,21),(9,18),(7,19),(6,15),(21,35),(12,19),(13,18),(15,31),(13,30),(12,29),(9,25),(7,24),(6,23)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
+  permSubRefute1By [(7,9),(7,21),(9,18),(7,19),(6,15),(21,35),(12,19),(13,18),(15,31),(13,30),(12,29),(9,25),(7,24),(6,23)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s0
 def l21 : List (ℕ × ℕ) := [(3461952,6),(2929344,6)]
 def g21 : ℕ := 0x820
 def b21 : ℕ := 0x820
 def m21 : ℕ := Nat.sub (Nat.shiftLeft 1 35) 1
 def w21 : List W := mkIw 3994560 3707264 l21
-abbrev f21 := fnN true 3994560 3707264 287296 m21 g21
+abbrev f21 := fnN false 3994560 3707264 287296 m21 g21
 abbrev r21 := rsN m21 g21 b21 6 w21
 lemma c21 : chkN 3994560 3707264 287296 m21 g21 b21 6 l21 w21 = true := by decide +kernel
 lemma o21 : (r21).all (f21 6) = true := by decide +kernel
 lemma s21 : SubR 3994560 6 := pSub c21 (ball_cons s1 (ball_cons s0 ball_nil)) o21
 lemma s22 : SubR 7989120 6 :=
-  permSubRefuteBy [(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s23 : SubR 11451072 6 :=
-  permSubRefuteBy [(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s24 : SubR 15445632 6 :=
-  permSubRefuteBy [(20,23),(18,22),(14,17),(12,16),(8,11),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(20,23),(18,22),(14,17),(12,16),(8,11),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 def l25 : List (ℕ × ℕ) := [(2929344,6)]
 def g25 : ℕ := 0x20
 def b25 : ℕ := 0x20
 def m25 : ℕ := Nat.sub (Nat.shiftLeft 1 32) 1
 def w25 : List W := mkIw 2929355 2658443 l25
-abbrev f25 := fnN true 2929355 2658443 270912 m25 g25
+abbrev f25 := fnN false 2929355 2658443 270912 m25 g25
 abbrev r25 := rsN m25 g25 b25 6 w25
 lemma c25 : chkN 2929355 2658443 270912 m25 g25 b25 6 l25 w25 = true := by decide +kernel
 lemma o25 : (r25).all (f25 6) = true := by decide +kernel
 lemma s25 : SubR 2929355 6 := pSub c25 (ball_cons s0 ball_nil) o25
 lemma s26 : SubR 3461965 6 :=
-  permSubRefuteBy [(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s27 : SubR 6923930 6 :=
-  permSubRefuteBy [(18,22),(12,16),(6,10),(0,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(18,22),(12,16),(6,10),(0,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s28 : SubR 721599168 6 :=
-  permSubRefuteBy [(18,19),(21,29),(20,27),(19,25),(18,24),(9,17),(8,15),(9,14),(8,11),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(18,19),(21,29),(20,27),(19,25),(18,24),(9,17),(8,15),(9,14),(8,11),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s29 : SubR 855850176 6 :=
-  permSubRefuteBy [(18,19),(21,29),(20,28),(19,25),(18,24),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(18,19),(21,29),(20,28),(19,25),(18,24),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s30 : SubR 704817834 6 :=
-  permSubRefuteBy [(21,29),(19,27),(18,25),(7,9),(6,9),(7,17),(6,15),(9,13),(7,12),(6,11),(1,3),(0,1),(0,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(21,29),(19,27),(18,25),(7,9),(6,9),(7,17),(6,15),(9,13),(7,12),(6,11),(1,3),(0,1),(0,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s31 : SubR 255591360 6 :=
-  permSubRefuteBy [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s32 : SubR 732695232 6 :=
-  permSubRefuteBy [(1,19),(1,13),(1,7),(1,3),(15,19),(15,29),(13,27),(7,25),(9,18),(7,12),(3,24),(1,23),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(1,19),(1,13),(1,7),(1,3),(15,19),(15,29),(13,27),(7,25),(9,18),(7,12),(3,24),(1,23),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s33 : SubR 766774080 6 :=
-  permSubRefuteBy [(1,19),(1,7),(3,7),(3,15),(19,29),(15,27),(13,26),(1,24),(0,1),(9,18),(0,12),(7,23),(3,20),(1,11),(0,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(1,19),(1,7),(3,7),(3,15),(19,29),(15,27),(13,26),(1,24),(0,1),(9,18),(0,12),(7,23),(3,20),(1,11),(0,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s34 : SubR 988286592 6 :=
-  permSubRefuteBy [(7,19),(7,13),(1,3),(3,9),(15,19),(9,29),(15,28),(13,27),(7,25),(0,1),(0,6),(9,18),(7,12),(6,23),(3,22),(1,11),(0,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(7,19),(7,13),(1,3),(3,9),(15,19),(9,29),(15,28),(13,27),(7,25),(0,1),(0,6),(9,18),(7,12),(6,23),(3,22),(1,11),(0,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s35 : SubR 732868608 6 :=
-  permSubRefuteBy [(3,21),(3,9),(3,15),(19,21),(1,21),(7,19),(13,15),(15,18),(0,15),(6,13),(9,29),(7,27),(6,25),(3,24),(1,23),(0,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(3,21),(3,9),(3,15),(19,21),(1,21),(7,19),(13,15),(15,18),(0,15),(6,13),(9,29),(7,27),(6,25),(3,24),(1,23),(0,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s36 : SubR 869216256 6 :=
-  permSubRefuteBy [(18,19),(15,19),(14,18),(21,29),(20,28),(12,19),(13,18),(9,12),(8,13),(15,25),(14,24),(6,13),(7,12),(9,23),(8,22),(7,17),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(18,19),(15,19),(14,18),(21,29),(20,28),(12,19),(13,18),(9,12),(8,13),(15,25),(14,24),(6,13),(7,12),(9,23),(8,22),(7,17),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s37 : SubR 988520448 6 :=
-  permSubRefuteBy [(3,9),(3,19),(3,13),(1,21),(7,19),(1,29),(1,18),(12,15),(0,15),(6,13),(12,28),(9,27),(7,25),(6,23),(3,22),(1,17),(0,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(3,9),(3,19),(3,13),(1,21),(7,19),(1,29),(1,18),(12,15),(0,15),(6,13),(12,28),(9,27),(7,25),(6,23),(3,22),(1,17),(0,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s38 : SubR 596520995 6 :=
-  permSubRefuteBy [(18,19),(15,19),(21,29),(12,19),(13,18),(9,13),(15,25),(6,13),(7,12),(9,24),(7,23),(6,17),(3,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(18,19),(15,19),(21,29),(12,19),(13,18),(9,13),(15,25),(6,13),(7,12),(9,24),(7,23),(6,17),(3,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s39 : SubR 187478720 6 :=
-  permSubRefuteBy [(20,27),(15,19),(14,25),(9,18),(8,24),(7,12)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(20,27),(15,19),(14,25),(9,18),(8,24),(7,12)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s40 : SubR 221565760 6 :=
-  permSubRefuteBy [(15,20),(15,27),(15,19),(13,14),(13,26),(7,8),(9,18),(8,12),(7,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(15,20),(15,27),(15,19),(13,14),(13,26),(7,8),(9,18),(8,12),(7,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s41 : SubR 443131520 6 :=
-  permSubRefuteBy [(8,20),(8,9),(20,28),(9,27),(7,8),(15,19),(14,25),(7,22),(9,18),(8,16),(7,12),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(8,20),(8,9),(20,28),(9,27),(7,8),(15,19),(14,25),(7,22),(9,18),(8,16),(7,12),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s42 : SubR 596523200 6 :=
-  permSubRefuteBy [(9,20),(21,29),(20,25),(9,14),(9,18),(15,24),(14,23),(8,19),(9,17),(8,11),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(9,20),(21,29),(20,25),(9,14),(9,18),(15,24),(14,23),(8,19),(9,17),(8,11),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s43 : SubR 698784320 6 :=
-  permSubRefuteBy [(1,3),(3,19),(19,29),(1,13),(13,27),(0,7),(7,24),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(1,3),(3,19),(19,29),(1,13),(13,27),(0,7),(7,24),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s44 : SubR 715827840 6 :=
-  permSubRefuteBy [(18,21),(1,21),(0,19),(18,29),(1,9),(0,7),(6,9),(7,27),(0,15),(9,13),(7,12),(6,25),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(18,21),(1,21),(0,19),(18,29),(1,9),(0,7),(6,9),(7,27),(0,15),(9,13),(7,12),(6,25),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 def l45 : List (ℕ × ℕ) := [(13958697792,6),(11811205824,6)]
 def g45 : ℕ := 0x820
 def b45 : ℕ := 0x820
 def m45 : ℕ := Nat.sub (Nat.shiftLeft 1 35) 1
 def w45 : List W := mkIw 16106189760 1073779072 l45
-abbrev f45 := fnN true 16106189760 1073779072 15032410688 m45 g45
+abbrev f45 := fnN false 16106189760 1073779072 15032410688 m45 g45
 abbrev r45 := rsN m45 g45 b45 6 w45
 lemma c45 : chkN 16106189760 1073779072 15032410688 m45 g45 b45 6 l45 w45 = true := by decide +kernel
 lemma o45 : (r45).all (f45 6) = true := by decide +kernel
 lemma s45 : SubR 16106189760 6 := pSub c45 (ball_cons s10 (ball_cons s9 ball_nil)) o45
 lemma s46 : SubR 24696157632 6 :=
-  permSubRefuteBy [(33,34),(15,16),(9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(33,34),(15,16),(9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 lemma s47 : SubR 46171077312 6 :=
-  permSubRefuteBy [(32,35),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(32,35),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 def l48 : List (ℕ × ℕ) := [(11811205824,6)]
 def g48 : ℕ := 0x20
 def b48 : ℕ := 0x20
 def m48 : ℕ := Nat.sub (Nat.shiftLeft 1 35) 1
 def w48 : List W := mkIw 11811205835 1073778827 l48
-abbrev f48 := fnN true 11811205835 1073778827 10737427008 m48 g48
+abbrev f48 := fnN false 11811205835 1073778827 10737427008 m48 g48
 abbrev r48 := rsN m48 g48 b48 6 w48
 lemma c48 : chkN 11811205835 1073778827 10737427008 m48 g48 b48 6 l48 w48 = true := by decide +kernel
 lemma o48 : (r48).all (f48 6) = true := by decide +kernel
 lemma s48 : SubR 11811205835 6 := pSub c48 (ball_cons s9 ball_nil) o48
 lemma s49 : SubR 13958697805 6 :=
-  permSubRefuteBy [(31,32),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(31,32),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s50 : SubR 20401173715 6 :=
-  permSubRefuteBy [(33,34),(15,16),(9,10),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(33,34),(15,16),(9,10),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s51 : SubR 44023585385 6 :=
-  permSubRefuteBy [(31,35),(13,17),(7,11),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(31,35),(13,17),(7,11),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s52 : SubR 11814044363 6 :=
-  permSubRefuteBy [(12,13),(15,21),(13,19),(12,18),(9,33),(7,30),(6,31),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(12,13),(15,21),(13,19),(12,18),(9,33),(7,30),(6,31),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s53 : SubR 44034165353 6 :=
-  permSubRefuteBy [(6,35),(12,15),(12,13),(15,23),(13,21),(12,18),(7,30),(9,33),(7,11),(6,31),(0,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(6,35),(12,15),(12,13),(15,23),(13,21),(12,18),(7,30),(9,33),(7,11),(6,31),(0,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s54 : SubR 24702185472 6 :=
-  permSubRefuteBy [(33,34),(8,9),(7,8),(6,7),(6,15),(15,22),(9,20),(8,19),(7,18),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(33,34),(8,9),(7,8),(6,7),(6,15),(15,22),(9,20),(8,19),(7,18),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 def l55 : List (ℕ × ℕ) := [(11814088704,6),(20406153216,6)]
 def g55 : ℕ := 0x820
 def b55 : ℕ := 0x820
@@ -4543,103 +4543,103 @@ def w55 : List W := mkIw 28998217728 1076465664 l55
 lemma s55 : SubR 28998217728 6 :=
   eSub 28998217728 1076465664 27921752064 m55 g55 b55 6 l55 w55 (by decide +kernel) (ball_cons s15 (ball_cons s16 ball_nil)) (by decide +kernel)
 lemma s56 : SubR 31146233856 6 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
+  permSubRefute1By [(31,32),(19,20),(13,14)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
 lemma s57 : SubR 11814088715 6 :=
-  permSubRefuteBy [(6,7),(15,21),(13,18),(12,19),(9,33),(7,31),(6,30),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(6,7),(15,21),(13,18),(12,19),(9,33),(7,31),(6,30),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s58 : SubR 20406153235 6 :=
-  permSubRefuteBy [(33,34),(7,9),(6,7),(6,15),(15,22),(9,19),(7,18),(6,16),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(33,34),(7,9),(6,7),(6,15),(15,22),(9,19),(7,18),(6,16),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s59 : SubR 44034330665 6 :=
-  permSubRefuteBy [(6,9),(7,9),(7,12),(12,35),(6,13),(6,18),(15,21),(13,33),(12,19),(9,30),(7,23),(6,17),(0,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(6,9),(7,9),(7,12),(12,35),(6,13),(6,18),(15,21),(13,33),(12,19),(9,30),(7,23),(6,17),(0,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 def l60 : List (ℕ × ℕ) := [(11814044352,6),(11814088704,6),(2929344,6),(11811205824,6)]
 def g60 : ℕ := 0x820820
 def b60 : ℕ := 0x861861
 def m60 : ℕ := Nat.sub (Nat.shiftLeft 1 36) 1
 def w60 : List W := mkIw 11814089408 1076400256 l60
-abbrev f60 := fnN true 11814089408 1076400256 10737689152 m60 g60
+abbrev f60 := fnN false 11814089408 1076400256 10737689152 m60 g60
 abbrev r60 := rsN m60 g60 b60 7 w60
 lemma c60 : chkN 11814089408 1076400256 10737689152 m60 g60 b60 7 l60 w60 = true := by decide +kernel
 lemma o60 : (r60).all (f60 7) = true := by decide +kernel
 lemma s60 : SubR 11814089408 7 := pSub c60 (ball_cons s13 (ball_cons s15 (ball_cons s0 (ball_cons s9 ball_nil)))) o60
 lemma s61 : SubR 13962105664 7 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s60
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s60
 lemma s62 : SubR 20406154432 6 :=
-  permSubRefuteBy [(33,34),(9,15),(22,32),(8,15),(9,30),(15,19),(14,18),(8,31),(9,16),(8,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(33,34),(9,15),(22,32),(8,15),(9,30),(15,19),(14,18),(8,31),(9,16),(8,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 lemma s63 : SubR 22554170688 6 :=
-  permSubRefuteBy [(33,34),(9,22),(9,15),(22,32),(8,15),(9,30),(15,20),(6,14),(6,18),(8,31),(9,16),(7,8),(7,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(33,34),(9,22),(9,15),(22,32),(8,15),(9,30),(15,20),(6,14),(6,18),(8,31),(9,16),(7,8),(7,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 def l64 : List (ℕ × ℕ) := [(6923904,6)]
 def g64 : ℕ := 0x20
 def b64 : ℕ := 0x20
 def m64 : ℕ := Nat.sub (Nat.shiftLeft 1 35) 1
 def w64 : List W := mkIw 27924211328 2719872 l64
-abbrev f64 := fnN true 27924211328 2719872 27921491456 m64 g64
+abbrev f64 := fnN false 27924211328 2719872 27921491456 m64 g64
 abbrev r64 := rsN m64 g64 b64 6 w64
 lemma c64 : chkN 27924211328 2719872 27921491456 m64 g64 b64 6 l64 w64 = true := by decide +kernel
 lemma o64 : (r64).all (f64 6) = true := by decide +kernel
 lemma s64 : SubR 27924211328 6 := pSub c64 (ball_cons s2 ball_nil) o64
 lemma s65 : SubR 30072227584 6 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
 lemma s66 : SubR 44034333248 7 :=
-  permSubRefuteBy [(31,35),(19,23),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s60
+  permSubRefute1By [(31,35),(19,23),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s60
 lemma s67 : SubR 60144455168 6 :=
-  permSubRefuteBy [(31,35),(19,23),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
+  permSubRefute1By [(31,35),(19,23),(13,17),(7,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
 lemma s68 : SubR 16357786560 6 :=
-  permSubRefuteBy [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 lemma s69 : SubR 46892321472 6 :=
-  permSubRefuteBy [(33,35),(33,34),(15,29),(16,27),(13,25),(12,24),(11,16),(9,15),(7,13),(6,12),(11,21),(9,22),(7,19),(6,18)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
+  permSubRefute1By [(33,35),(33,34),(15,29),(16,27),(13,25),(12,24),(11,16),(9,15),(7,13),(6,12),(11,21),(9,22),(7,19),(6,18)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
 lemma s70 : SubR 55616474304 6 :=
-  permSubRefuteBy [(33,35),(15,29),(16,28),(13,25),(12,24),(11,16),(10,15),(7,13),(6,12),(11,21),(10,22),(7,19),(6,18)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
+  permSubRefute1By [(33,35),(15,29),(16,28),(13,25),(12,24),(11,16),(10,15),(7,13),(6,12),(11,21),(10,22),(7,19),(6,18)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
 lemma s71 : SubR 11995710155 6 :=
-  permSubRefuteBy [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s72 : SubR 38168168675 6 :=
-  permSubRefuteBy [(6,7),(9,21),(6,18),(7,19),(21,35),(19,31),(18,30),(9,29),(6,25),(7,24),(9,15),(9,11),(7,12),(6,13),(3,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(6,7),(9,21),(6,18),(7,19),(21,35),(19,31),(18,30),(9,29),(6,25),(7,24),(9,15),(9,11),(7,12),(6,13),(3,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s73 : SubR 44711451200 6 :=
-  permSubRefuteBy [(31,35),(0,3),(1,13),(13,29),(0,7),(7,27),(3,24),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(31,35),(0,3),(1,13),(13,29),(0,7),(7,27),(3,24),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s74 : SubR 45801974400 6 :=
-  permSubRefuteBy [(33,35),(31,33),(31,34),(19,21),(19,22),(22,29),(21,27),(19,25),(9,17),(7,9),(9,10),(10,15),(10,11),(9,13),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
+  permSubRefute1By [(33,35),(31,33),(31,34),(19,21),(19,22),(22,29),(21,27),(19,25),(9,17),(7,9),(9,10),(10,15),(10,11),(9,13),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
 lemma s75 : SubR 54526160000 6 :=
-  permSubRefuteBy [(33,35),(31,34),(19,21),(19,22),(22,29),(21,28),(19,25),(9,17),(9,15),(10,13),(9,11),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
+  permSubRefute1By [(33,35),(31,34),(19,21),(19,22),(22,29),(21,28),(19,25),(9,17),(9,15),(10,13),(9,11),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
 lemma s76 : SubR 29451091968 6 :=
-  permSubRefuteBy [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
+  permSubRefute1By [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
 lemma s77 : SubR 55629840384 6 :=
-  permSubRefuteBy [(33,35),(13,15),(12,13),(12,21),(21,29),(16,28),(15,25),(13,24),(12,23)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
+  permSubRefute1By [(33,35),(13,15),(12,13),(12,21),(21,29),(16,28),(15,25),(13,24),(12,23)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s55
 lemma s78 : SubR 11998593035 6 :=
-  permSubRefuteBy [(6,7),(9,21),(7,18),(6,19),(15,21),(12,19),(13,18),(15,33),(13,31),(12,30),(9,27),(7,25),(6,24),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(6,7),(9,21),(7,18),(6,19),(15,21),(12,19),(13,18),(15,33),(13,31),(12,30),(9,27),(7,25),(6,24),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s79 : SubR 38177341475 6 :=
-  permSubRefuteBy [(7,9),(7,21),(9,18),(7,19),(6,15),(21,35),(12,19),(13,18),(15,31),(13,30),(12,29),(9,25),(7,24),(6,23),(3,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(7,9),(7,21),(9,18),(7,19),(6,15),(21,35),(12,19),(13,18),(15,31),(13,30),(12,29),(9,25),(7,24),(6,23),(3,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s80 : SubR 11998593728 7 :=
-  permSubRefuteBy [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s60
+  permSubRefute1By [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s60
 lemma s81 : SubR 20724843712 6 :=
-  permSubRefuteBy [(33,34),(15,28),(28,30),(6,15),(9,12),(6,32),(8,12),(9,14),(15,25),(14,24),(6,22),(12,19),(8,31),(9,18),(8,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
+  permSubRefute1By [(33,34),(15,28),(28,30),(6,15),(9,12),(6,32),(8,12),(9,14),(15,25),(14,24),(6,22),(12,19),(8,31),(9,18),(8,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s45
 lemma s82 : SubR 28360312448 6 :=
-  permSubRefuteBy [(16,28),(15,27),(13,25)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
+  permSubRefute1By [(16,28),(15,27),(13,25)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
 lemma s83 : SubR 38177343680 6 :=
-  permSubRefuteBy [(18,21),(6,9),(12,15),(9,20),(21,35),(20,31),(14,18),(15,30),(14,29),(6,25),(12,24),(8,19),(9,23),(8,11),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
+  permSubRefute1By [(18,21),(6,9),(12,15),(9,20),(21,35),(20,31),(14,18),(15,30),(14,29),(6,25),(12,24),(8,19),(9,23),(8,11),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s21
 lemma s84 : SubR 44722031168 6 :=
-  permSubRefuteBy [(6,35),(0,7),(3,7),(1,7),(7,12),(3,15),(1,13),(15,29),(13,27),(12,24),(0,30),(9,33),(7,23),(6,31),(3,21),(1,18),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
+  permSubRefute1By [(6,35),(0,7),(3,7),(1,7),(7,12),(3,15),(1,13),(15,29),(13,27),(12,24),(0,30),(9,33),(7,23),(6,31),(3,21),(1,18),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s48
 lemma s85 : SubR 44722196480 6 :=
-  permSubRefuteBy [(7,9),(0,7),(3,6),(1,3),(1,12),(12,35),(0,13),(0,18),(15,21),(13,33),(12,19),(9,30),(7,29),(6,27),(3,24),(1,23),(0,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
+  permSubRefute1By [(7,9),(0,7),(3,6),(1,3),(1,12),(12,35),(0,13),(0,18),(15,21),(13,33),(12,19),(9,30),(7,29),(6,27),(3,24),(1,23),(0,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s25
 lemma s86 : SubR 54539264000 6 :=
-  permSubRefuteBy [(33,35),(31,34),(15,19),(13,22),(21,29),(16,19),(9,16),(7,16),(15,28),(10,13),(10,25),(9,23),(7,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
+  permSubRefute1By [(33,35),(31,34),(15,19),(13,22),(21,29),(16,19),(9,16),(7,16),(15,28),(10,13),(10,25),(9,23),(7,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s64
 def l87 : List (ℕ × ℕ) := [(3461965,7),(2929355,7),(3994560,7)]
 def g87 : ℕ := 0x20820
 def b87 : ℕ := 0x20820
 def m87 : ℕ := Nat.sub (Nat.shiftLeft 1 55) 1
 def w87 : List W := mkIw 3994575 3707279 l87
-abbrev f87 := fnN true 3994575 3707279 287296 m87 g87
+abbrev f87 := fnN false 3994575 3707279 287296 m87 g87
 abbrev r87 := rsN m87 g87 b87 7 w87
 lemma c87 : chkN 3994575 3707279 287296 m87 g87 b87 7 l87 w87 = true := by decide +kernel
 lemma o87 : (r87).all (f87 7) = true := by decide +kernel
 lemma s87 : SubR 3994575 7 := pSub c87 (ball_cons s26 (ball_cons s25 (ball_cons s21 ball_nil))) o87
 lemma s88 : SubR 7989150 7 :=
-  permSubRefuteBy [(18,22),(12,16),(6,10),(0,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(18,22),(12,16),(6,10),(0,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 lemma s89 : SubR 11451115 7 :=
-  permSubRefuteBy [(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 lemma s90 : SubR 15445690 7 :=
-  permSubRefuteBy [(20,23),(18,22),(14,17),(12,16),(8,11),(6,10),(2,5),(0,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(20,23),(18,22),(14,17),(12,16),(8,11),(6,10),(2,5),(0,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 lemma s91 : SubR 721599211 7 :=
-  permSubRefuteBy [(18,19),(21,29),(20,27),(19,25),(18,24),(9,17),(8,15),(9,14),(8,11),(7,12),(6,13),(2,3),(2,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(18,19),(21,29),(20,27),(19,25),(18,24),(9,17),(8,15),(9,14),(8,11),(7,12),(6,13),(2,3),(2,5),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 lemma s92 : SubR 855850227 7 :=
-  permSubRefuteBy [(18,19),(21,29),(20,28),(19,25),(18,24),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13),(3,5),(2,4),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(18,19),(21,29),(20,28),(19,25),(18,24),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13),(3,5),(2,4),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 def l93 : List (ℕ × ℕ) := [(255591360,7),(732695232,7),(766774080,7)]
 def g93 : ℕ := 0x20820
 def b93 : ℕ := 0x20820
@@ -4648,59 +4648,59 @@ def w93 : List W := mkIw 800852928 699926912 l93
 lemma s93 : SubR 800852928 7 :=
   eSub 800852928 699926912 100926016 m93 g93 b93 7 l93 w93 (by decide +kernel) (ball_cons s31 (ball_cons s32 (ball_cons s33 ball_nil))) (by decide +kernel)
 lemma s94 : SubR 1056444288 7 :=
-  permSubRefuteBy [(24,28),(18,22),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
+  permSubRefute1By [(24,28),(18,22),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
 lemma s95 : SubR 255591375 7 :=
-  permSubRefuteBy [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 lemma s96 : SubR 869216307 7 :=
-  permSubRefuteBy [(18,19),(15,19),(14,18),(21,29),(20,28),(12,19),(13,18),(9,12),(8,13),(15,25),(14,24),(6,13),(7,12),(9,23),(8,22),(7,17),(6,16),(3,5),(2,4),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
+  permSubRefute1By [(18,19),(15,19),(14,18),(21,29),(20,28),(12,19),(13,18),(9,12),(8,13),(15,25),(14,24),(6,13),(7,12),(9,23),(8,22),(7,17),(6,16),(3,5),(2,4),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s87
 def l97 : List (ℕ × ℕ) := [(255591360,7),(187478720,7),(221565760,7),(3994560,7)]
 def g97 : ℕ := 0x820820
 def b97 : ℕ := 0x820820
 def m97 : ℕ := Nat.sub (Nat.shiftLeft 1 63) 1
 def w97 : List W := mkIw 255652800 154702208 l97
-abbrev f97 := fnN true 255652800 154702208 100950592 m97 g97
+abbrev f97 := fnN false 255652800 154702208 100950592 m97 g97
 abbrev r97 := rsN m97 g97 b97 7 w97
 lemma c97 : chkN 255652800 154702208 100950592 m97 g97 b97 7 l97 w97 = true := by decide +kernel
 lemma o97 : (r97).all (f97 7) = true := by decide +kernel
 lemma s97 : SubR 255652800 7 := pSub c97 (ball_cons s31 (ball_cons s39 (ball_cons s40 (ball_cons s21 ball_nil)))) o97
 lemma s98 : SubR 511305600 7 :=
-  permSubRefuteBy [(24,28),(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s97
+  permSubRefute1By [(24,28),(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s97
 def l99 : List (ℕ × ℕ) := [(11451072,7),(721599168,7),(732695232,7),(732868608,7),(187478720,7),(596523200,7),(698784320,7),(715827840,7),(10918464,6),(587348160,6),(704817792,6),(187433664,6),(596520960,6),(2929344,6)]
 def g99 : ℕ := 0x820820820820820820820
 def b99 : ℕ := 0x8a28a28a2861861861861
 def m99 : ℕ := Nat.sub (Nat.shiftLeft 1 60) 1
 def w99 : List W := mkIw 732871360 698914944 l99
-abbrev f99 := fnN true 732871360 698914944 33956416 m99 g99
+abbrev f99 := fnN false 732871360 698914944 33956416 m99 g99
 abbrev r99 := rsN m99 g99 b99 8 w99
 lemma c99 : chkN 732871360 698914944 33956416 m99 g99 b99 8 l99 w99 = true := by decide +kernel
 lemma o99 : (r99).all (f99 8) = true := by decide +kernel
 lemma s99 : SubR 732871360 8 := pSub c99 (ball_cons s23 (ball_cons s28 (ball_cons s32 (ball_cons s35 (ball_cons s39 (ball_cons s42 (ball_cons s43 (ball_cons s44 (ball_cons s3 (ball_cons s4 (ball_cons s5 (ball_cons s6 (ball_cons s7 (ball_cons s0 ball_nil)))))))))))))) o99
 lemma s100 : SubR 766958400 8 :=
-  permSubRefuteBy [(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s99
+  permSubRefute1By [(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s99
 lemma s101 : SubR 869219520 7 :=
-  permSubRefuteBy [(21,29),(20,28),(21,27),(20,26),(21,23),(20,22),(19,24),(18,25),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s97
+  permSubRefute1By [(21,29),(20,28),(21,27),(20,26),(21,23),(20,22),(19,24),(18,25),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s97
 lemma s102 : SubR 988524160 8 :=
-  permSubRefuteBy [(24,28),(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s99
+  permSubRefute1By [(24,28),(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s99
 lemma s103 : SubR 187478731 7 :=
-  permSubRefuteBy [(15,20),(13,26),(8,20),(12,20),(3,20),(15,27),(15,19),(13,25),(7,12),(1,8),(9,18),(0,8),(7,24),(3,23),(1,29),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
+  permSubRefute1By [(15,20),(13,26),(8,20),(12,20),(3,20),(15,27),(15,19),(13,25),(7,12),(1,8),(9,18),(0,8),(7,24),(3,23),(1,29),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
 lemma s104 : SubR 221565773 7 :=
-  permSubRefuteBy [(12,15),(20,27),(3,15),(15,19),(14,25),(7,12),(2,7),(9,18),(8,24),(0,7),(3,23),(2,29),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
+  permSubRefute1By [(12,15),(20,27),(3,15),(15,19),(14,25),(7,12),(2,7),(9,18),(8,24),(0,7),(3,23),(2,29),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
 lemma s105 : SubR 443131546 7 :=
-  permSubRefuteBy [(8,28),(8,20),(20,22),(20,26),(8,15),(9,22),(13,20),(15,27),(9,10),(7,16),(15,19),(13,25),(6,10),(9,18),(3,8),(7,24),(1,6),(4,11),(3,23),(1,29)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
+  permSubRefute1By [(8,28),(8,20),(20,22),(20,26),(8,15),(9,22),(13,20),(15,27),(9,10),(7,16),(15,19),(13,25),(6,10),(9,18),(3,8),(7,24),(1,6),(4,11),(3,23),(1,29)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
 def l106 : List (ℕ × ℕ) := [(13958697805,7),(11811205835,7),(16106189760,7)]
 def g106 : ℕ := 0x20820
 def b106 : ℕ := 0x20820
 def m106 : ℕ := Nat.sub (Nat.shiftLeft 1 63) 1
 def w106 : List W := mkIw 16106189775 1073779087 l106
-abbrev f106 := fnN true 16106189775 1073779087 15032410688 m106 g106
+abbrev f106 := fnN false 16106189775 1073779087 15032410688 m106 g106
 abbrev r106 := rsN m106 g106 b106 7 w106
 lemma c106 : chkN 16106189775 1073779087 15032410688 m106 g106 b106 7 l106 w106 = true := by decide +kernel
 lemma o106 : (r106).all (f106 7) = true := by decide +kernel
 lemma s106 : SubR 16106189775 7 := pSub c106 (ball_cons s49 (ball_cons s48 (ball_cons s45 ball_nil))) o106
 lemma s107 : SubR 24696157655 7 :=
-  permSubRefuteBy [(33,34),(15,16),(9,10),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
+  permSubRefute1By [(33,34),(15,16),(9,10),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
 lemma s108 : SubR 46171077355 7 :=
-  permSubRefuteBy [(32,35),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
+  permSubRefute1By [(32,35),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
 def l109 : List (ℕ × ℕ) := [(24702185472,7),(28998217728,7),(31146233856,7)]
 def g109 : ℕ := 0x20820
 def b109 : ℕ := 0x20820
@@ -4709,9 +4709,9 @@ def w109 : List W := mkIw 33294249984 1077514240 l109
 lemma s109 : SubR 33294249984 7 :=
   eSub 33294249984 1077514240 32216735744 m109 g109 b109 7 l109 w109 (by decide +kernel) (ball_cons s54 (ball_cons s55 (ball_cons s56 ball_nil))) (by decide +kernel)
 lemma s110 : SubR 63366475776 7 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
+  permSubRefute1By [(32,35),(20,23),(14,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
 lemma s111 : SubR 24702185495 7 :=
-  permSubRefuteBy [(33,34),(8,9),(7,8),(6,7),(6,15),(15,22),(9,20),(8,19),(7,18),(6,16),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
+  permSubRefute1By [(33,34),(8,9),(7,8),(6,7),(6,15),(15,22),(9,20),(8,19),(7,18),(6,16),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
 def l112 : List (ℕ × ℕ) := [(28998217728,7),(11814088715,7),(20406153235,7)]
 def g112 : ℕ := 0x20820
 def b112 : ℕ := 0x20820
@@ -4720,15 +4720,15 @@ def w112 : List W := mkIw 28998217755 1076465691 l112
 lemma s112 : SubR 28998217755 7 :=
   eSub 28998217755 1076465691 27921752064 m112 g112 b112 7 l112 w112 (by decide +kernel) (ball_cons s55 (ball_cons s57 (ball_cons s58 ball_nil))) (by decide +kernel)
 lemma s113 : SubR 31146233885 7 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(31,32),(19,20),(13,14),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 lemma s114 : SubR 61218459705 7 :=
-  permSubRefuteBy [(31,35),(19,23),(13,17),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(31,35),(19,23),(13,17),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 def l115 : List (ℕ × ℕ) := [(24696157632,7),(24702185472,7),(20406154432,7),(22554170688,7)]
 def g115 : ℕ := 0x820820
 def b115 : ℕ := 0x820820
 def m115 : ℕ := Nat.sub (Nat.shiftLeft 1 63) 1
 def w115 : List W := mkIw 24702186944 1075384704 l115
-abbrev f115 := fnN true 24702186944 1075384704 23626802240 m115 g115
+abbrev f115 := fnN false 24702186944 1075384704 23626802240 m115 g115
 abbrev r115 := rsN m115 g115 b115 7 w115
 lemma c115 : chkN 24702186944 1075384704 23626802240 m115 g115 b115 7 l115 w115 = true := by decide +kernel
 lemma o115 : (r115).all (f115 7) = true := by decide +kernel
@@ -4738,39 +4738,39 @@ def g116 : ℕ := 0x820820820820
 def b116 : ℕ := 0x8a28a2861860
 def m116 : ℕ := Nat.sub (Nat.shiftLeft 1 63) 1
 def w116 : List W := mkIw 28998219456 1076465792 l116
-abbrev f116 := fnN true 28998219456 1076465792 27921753664 m116 g116
+abbrev f116 := fnN false 28998219456 1076465792 27921753664 m116 g116
 abbrev r116 := rsN m116 g116 b116 8 w116
 lemma c116 : chkN 28998219456 1076465792 27921753664 m116 g116 b116 8 l116 w116 = true := by decide +kernel
 lemma o116 : (r116).all (f116 8) = true := by decide +kernel
 lemma s116 : SubR 28998219456 8 := pSub c116 (ball_cons s60 (ball_cons s55 (ball_cons s62 (ball_cons s64 (ball_cons s2 (ball_cons s11 (ball_cons s13 (ball_cons s16 ball_nil)))))))) o116
 lemma s117 : SubR 31146235712 8 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s116
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s116
 def l118 : List (ℕ × ℕ) := [(7989120,7),(30072227584,7),(27924211328,7)]
 def g118 : ℕ := 0x20820
 def b118 : ℕ := 0x20820
 def m118 : ℕ := Nat.sub (Nat.shiftLeft 1 63) 1
 def w118 : List W := mkIw 32220243840 3768704 l118
-abbrev f118 := fnN true 32220243840 3768704 32216475136 m118 g118
+abbrev f118 := fnN false 32220243840 3768704 32216475136 m118 g118
 abbrev r118 := rsN m118 g118 b118 7 w118
 lemma c118 : chkN 32220243840 3768704 32216475136 m118 g118 b118 7 l118 w118 = true := by decide +kernel
 lemma o118 : (r118).all (f118 7) = true := by decide +kernel
 lemma s118 : SubR 32220243840 7 := pSub c118 (ball_cons s22 (ball_cons s65 (ball_cons s64 ball_nil))) o118
 lemma s119 : SubR 54774414528 7 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s115
+  permSubRefute1By [(32,35),(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s115
 lemma s120 : SubR 62292471424 7 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s118
+  permSubRefute1By [(32,35),(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s118
 def l121 : List (ℕ × ℕ) := [(11814089408,8),(11814044363,7),(11814088715,7),(11811205835,7),(2929355,7)]
 def g121 : ℕ := 0x20820820
 def b121 : ℕ := 0x21861860
 def m121 : ℕ := Nat.sub (Nat.shiftLeft 1 54) 1
 def w121 : List W := mkIw 11814089419 1076400267 l121
-abbrev f121 := fnN true 11814089419 1076400267 10737689152 m121 g121
+abbrev f121 := fnN false 11814089419 1076400267 10737689152 m121 g121
 abbrev r121 := rsN m121 g121 b121 8 w121
 lemma c121 : chkN 11814089419 1076400267 10737689152 m121 g121 b121 8 l121 w121 = true := by decide +kernel
 lemma o121 : (r121).all (f121 8) = true := by decide +kernel
 lemma s121 : SubR 11814089419 8 := pSub c121 (ball_cons s60 (ball_cons s52 (ball_cons s57 (ball_cons s48 (ball_cons s25 ball_nil))))) o121
 lemma s122 : SubR 13962105677 8 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
 def l123 : List (ℕ × ℕ) := [(20401173715,7),(20406153235,7),(20406154432,7)]
 def g123 : ℕ := 0x20820
 def b123 : ℕ := 0x20820
@@ -4779,7 +4779,7 @@ def w123 : List W := mkIw 20406154451 1074335891 l123
 lemma s123 : SubR 20406154451 7 :=
   eSub 20406154451 1074335891 19331818560 m123 g123 b123 7 l123 w123 (by decide +kernel) (ball_cons s50 (ball_cons s58 (ball_cons s62 ball_nil))) (by decide +kernel)
 lemma s124 : SubR 22554170709 7 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s123
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s123
 def l125 : List (ℕ × ℕ) := [(6923930,7),(27924211328,7)]
 def g125 : ℕ := 0x820
 def b125 : ℕ := 0x820
@@ -4788,59 +4788,59 @@ def w125 : List W := mkIw 27924211354 2719898 l125
 lemma s125 : SubR 27924211354 7 :=
   eSub 27924211354 2719898 27921491456 m125 g125 b125 7 l125 w125 (by decide +kernel) (ball_cons s27 (ball_cons s64 ball_nil)) (by decide +kernel)
 lemma s126 : SubR 30072227612 7 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
 lemma s127 : SubR 44034333289 8 :=
-  permSubRefuteBy [(31,35),(19,23),(13,17),(7,11),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
+  permSubRefute1By [(31,35),(19,23),(13,17),(7,11),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
 lemma s128 : SubR 51254397888 7 :=
-  permSubRefuteBy [(33,35),(33,34),(15,29),(16,27),(14,26),(13,25),(12,24),(11,16),(9,15),(8,14),(7,13),(6,12),(11,21),(9,22),(8,20),(7,19),(6,18)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
+  permSubRefute1By [(33,35),(33,34),(15,29),(16,27),(14,26),(13,25),(12,24),(11,16),(9,15),(8,14),(7,13),(6,12),(11,21),(9,22),(8,20),(7,19),(6,18)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
 lemma s129 : SubR 16357786575 7 :=
-  permSubRefuteBy [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
+  permSubRefute1By [(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s106
 lemma s130 : SubR 46892321515 7 :=
-  permSubRefuteBy [(33,35),(33,34),(15,29),(16,27),(13,25),(12,24),(11,16),(9,15),(7,13),(6,12),(11,21),(9,22),(7,19),(6,18),(3,5),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(33,35),(33,34),(15,29),(16,27),(13,25),(12,24),(11,16),(9,15),(7,13),(6,12),(11,21),(9,22),(7,19),(6,18),(3,5),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 lemma s131 : SubR 55616474355 7 :=
-  permSubRefuteBy [(33,35),(15,29),(16,28),(13,25),(12,24),(11,16),(10,15),(7,13),(6,12),(11,21),(10,22),(7,19),(6,18),(3,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(33,35),(15,29),(16,28),(13,25),(12,24),(11,16),(10,15),(7,13),(6,12),(11,21),(10,22),(7,19),(6,18),(3,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 def l132 : List (ℕ × ℕ) := [(721599168,7),(46171077312,7),(46892321472,7),(44711451200,7),(45801974400,7),(587348160,6),(704817792,6),(44023585344,6),(11995710144,6),(38168168640,6),(11811205824,6)]
 def g132 : ℕ := 0x20820820820820820
 def b132 : ℕ := 0x228a28a28a1861861
 def m132 : ℕ := Nat.sub (Nat.shiftLeft 1 64) 1
 def w132 : List W := mkIw 46892497600 1761646720 l132
-abbrev f132 := fnN true 46892497600 1761646720 45130850880 m132 g132
+abbrev f132 := fnN false 46892497600 1761646720 45130850880 m132 g132
 abbrev r132 := rsN m132 g132 b132 8 w132
 lemma c132 : chkN 46892497600 1761646720 45130850880 m132 g132 b132 8 l132 w132 = true := by decide +kernel
 lemma o132 : (r132).all (f132 8) = true := by decide +kernel
 lemma s132 : SubR 46892497600 8 := pSub c132 (ball_cons s28 (ball_cons s47 (ball_cons s69 (ball_cons s73 (ball_cons s74 (ball_cons s4 (ball_cons s5 (ball_cons s12 (ball_cons s17 (ball_cons s18 (ball_cons s9 ball_nil))))))))))) o132
 lemma s133 : SubR 49073544000 8 :=
-  permSubRefuteBy [(31,32),(25,26),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s132
+  permSubRefute1By [(31,32),(25,26),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s132
 lemma s134 : SubR 55616683200 8 :=
-  permSubRefuteBy [(33,34),(27,28),(15,16),(9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s132
+  permSubRefute1By [(33,34),(27,28),(15,16),(9,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s132
 lemma s135 : SubR 63250345600 7 :=
-  permSubRefuteBy [(32,33),(31,33),(32,35),(31,34),(20,21),(19,20),(19,22),(22,29),(21,28),(20,27),(19,25),(7,8),(9,17),(9,10),(8,15),(10,14),(9,13),(8,11),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s118
+  permSubRefute1By [(32,33),(31,33),(32,35),(31,34),(20,21),(19,20),(19,22),(22,29),(21,28),(20,27),(19,25),(7,8),(9,17),(9,10),(8,15),(10,14),(9,13),(8,11),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s118
 lemma s136 : SubR 45801974442 7 :=
-  permSubRefuteBy [(33,35),(31,33),(31,34),(19,21),(19,22),(22,29),(21,27),(19,25),(9,17),(7,9),(9,10),(10,15),(10,11),(9,13),(7,16),(3,5),(1,3),(1,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
+  permSubRefute1By [(33,35),(31,33),(31,34),(19,21),(19,22),(22,29),(21,27),(19,25),(9,17),(7,9),(9,10),(10,15),(10,11),(9,13),(7,16),(3,5),(1,3),(1,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
 lemma s137 : SubR 33814216704 7 :=
-  permSubRefuteBy [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
+  permSubRefute1By [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
 lemma s138 : SubR 59992965120 7 :=
-  permSubRefuteBy [(33,35),(14,15),(13,14),(12,13),(12,21),(21,29),(16,28),(15,26),(14,25),(13,24),(12,23)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
+  permSubRefute1By [(33,35),(14,15),(13,14),(12,13),(12,21),(21,29),(16,28),(15,26),(14,25),(13,24),(12,23)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s109
 lemma s139 : SubR 29451091995 7 :=
-  permSubRefuteBy [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 lemma s140 : SubR 55629840435 7 :=
-  permSubRefuteBy [(33,35),(13,15),(12,13),(12,21),(21,29),(16,28),(15,25),(13,24),(12,23),(3,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(33,35),(13,15),(12,13),(12,21),(21,29),(16,28),(15,25),(13,24),(12,23),(3,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 lemma s141 : SubR 29451093696 8 :=
-  permSubRefuteBy [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s116
+  permSubRefute1By [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s116
 lemma s142 : SubR 32723437440 7 :=
-  permSubRefuteBy [(16,28),(15,27),(14,26),(13,25)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s118
+  permSubRefute1By [(16,28),(15,27),(14,26),(13,25)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s118
 def l143 : List (ℕ × ℕ) := [(11998593728,8),(732695232,7),(46892321472,7),(38177343680,7),(44722031168,7),(44034165312,6),(38168168640,6),(38177341440,6)]
 def g143 : ℕ := 0x820820820820
 def b143 : ℕ := 0x8a28a1861860
 def m143 : ℕ := Nat.sub (Nat.shiftLeft 1 63) 1
 def w143 : List W := mkIw 46903593664 1772619904 l143
-abbrev f143 := fnN true 46903593664 1772619904 45130973760 m143 g143
+abbrev f143 := fnN false 46903593664 1772619904 45130973760 m143 g143
 abbrev r143 := rsN m143 g143 b143 8 w143
 lemma c143 : chkN 46903593664 1772619904 45130973760 m143 g143 b143 8 l143 w143 = true := by decide +kernel
 lemma o143 : (r143).all (f143 8) = true := by decide +kernel
 lemma s143 : SubR 46903593664 8 := pSub c143 (ball_cons s80 (ball_cons s32 (ball_cons s69 (ball_cons s83 (ball_cons s84 (ball_cons s14 (ball_cons s18 (ball_cons s20 ball_nil)))))))) o143
 lemma s144 : SubR 49085156160 8 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s143
+  permSubRefute1By [(31,32),(25,26),(19,20),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s143
 def l145 : List (ℕ × ℕ) := [(55616474304,7),(55629840384,7),(20724843712,7),(38177343680,7)]
 def g145 : ℕ := 0x820820
 def b145 : ℕ := 0x820820
@@ -4853,21 +4853,21 @@ def g146 : ℕ := 0x820
 def b146 : ℕ := 0x820
 def m146 : ℕ := Nat.sub (Nat.shiftLeft 1 64) 1
 def w146 : List W := mkIw 63265312384 950536320 l146
-abbrev f146 := fnN true 63265312384 950536320 62314776064 m146 g146
+abbrev f146 := fnN false 63265312384 950536320 62314776064 m146 g146
 abbrev r146 := rsN m146 g146 b146 7 w146
 lemma c146 : chkN 63265312384 950536320 62314776064 m146 g146 b146 7 l146 w146 = true := by decide +kernel
 lemma o146 : (r146).all (f146 7) = true := by decide +kernel
 lemma s146 : SubR 63265312384 7 := pSub c146 (ball_cons s34 (ball_cons s82 ball_nil)) o146
 lemma s147 : SubR 65446874880 7 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s146
+  permSubRefute1By [(31,32),(25,26),(19,20),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s146
 lemma s148 : SubR 11998593739 8 :=
-  permSubRefuteBy [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
+  permSubRefute1By [(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
 lemma s149 : SubR 20724843731 7 :=
-  permSubRefuteBy [(16,28),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s123
+  permSubRefute1By [(16,28),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s123
 lemma s150 : SubR 28360312474 7 :=
-  permSubRefuteBy [(16,28),(15,27),(13,25)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
+  permSubRefute1By [(16,28),(15,27),(13,25)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
 lemma s151 : SubR 38177343715 7 :=
-  permSubRefuteBy [(6,18),(6,24),(6,21),(24,35),(18,31),(6,9),(24,27),(21,30),(5,20),(8,9),(18,26),(9,19),(1,9),(0,8),(6,25),(5,23),(1,11),(0,29)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
+  permSubRefute1By [(6,18),(6,24),(6,21),(24,35),(18,31),(6,9),(24,27),(21,30),(5,20),(8,9),(18,26),(9,19),(1,9),(0,8),(6,25),(5,23),(1,11),(0,29)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s93
 def l152 : List (ℕ × ℕ) := [(732868608,7),(44722196480,7),(11814088704,6),(11998593024,6),(38177341440,6)]
 def g152 : ℕ := 0x20820820
 def b152 : ℕ := 0x21861820
@@ -4876,13 +4876,13 @@ def w152 : List W := mkIw 46903767040 1772654592 l152
 lemma s152 : SubR 46903767040 7 :=
   eSub 46903767040 1772654592 45131112448 m152 g152 b152 7 l152 w152 (by decide +kernel) (ball_cons s35 (ball_cons s85 (ball_cons s15 (ball_cons s19 (ball_cons s20 ball_nil))))) (by decide +kernel)
 lemma s153 : SubR 55630049280 8 :=
-  permSubRefuteBy [(33,34),(27,28),(9,11),(7,9),(6,7),(6,15),(15,23),(11,22),(9,19),(7,18),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s132
+  permSubRefute1By [(33,34),(27,28),(9,11),(7,9),(6,7),(6,15),(15,23),(11,22),(9,19),(7,18),(6,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s132
 lemma s154 : SubR 62174760960 7 :=
-  permSubRefuteBy [(31,35),(3,4),(0,3),(1,19),(19,29),(0,13),(13,28),(4,27),(3,24),(1,23),(0,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
+  permSubRefute1By [(31,35),(3,4),(0,3),(1,19),(19,29),(0,13),(13,28),(4,27),(3,24),(1,23),(0,17)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s112
 lemma s155 : SubR 63265546240 7 :=
-  permSubRefuteBy [(33,35),(31,34),(23,27),(22,25),(21,29),(19,28),(9,11),(7,10),(11,17),(10,16),(9,15),(7,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s146
+  permSubRefute1By [(33,35),(31,34),(23,27),(22,25),(21,29),(19,28),(9,11),(7,10),(11,17),(10,16),(9,15),(7,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s146
 lemma s156 : SubR 54539264050 7 :=
-  permSubRefuteBy [(33,35),(31,34),(15,19),(13,22),(21,29),(16,19),(9,16),(7,16),(15,28),(10,13),(10,25),(9,23),(7,17),(3,5),(1,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
+  permSubRefute1By [(33,35),(31,34),(15,19),(13,22),(21,29),(16,19),(9,16),(7,16),(15,28),(10,13),(10,25),(9,23),(7,17),(3,5),(1,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
 def l157 : List (ℕ × ℕ) := [(443131520,7),(28360312448,7),(27924211328,7)]
 def g157 : ℕ := 0x20820
 def b157 : ℕ := 0x20820
@@ -4891,23 +4891,23 @@ def w157 : List W := mkIw 28360418944 405373056 l157
 lemma s157 : SubR 28360418944 7 :=
   eSub 28360418944 405373056 27955045888 m157 g157 b157 7 l157 w157 (by decide +kernel) (ball_cons s41 (ball_cons s82 (ball_cons s64 ball_nil))) (by decide +kernel)
 lemma s158 : SubR 30541989632 7 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s157
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s157
 lemma s159 : SubR 44722199104 8 :=
-  permSubRefuteBy [(31,35),(1,3),(3,19),(19,29),(1,13),(13,27),(0,7),(7,24),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
+  permSubRefute1By [(31,35),(1,3),(3,19),(19,29),(1,13),(13,27),(0,7),(7,24),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s121
 lemma s160 : SubR 45812984448 7 :=
-  permSubRefuteBy [(33,35),(31,33),(31,34),(19,21),(19,22),(3,19),(22,29),(1,21),(4,19),(3,9),(1,27),(1,7),(9,10),(1,15),(10,25),(9,13),(7,16),(4,23),(3,17),(1,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
+  permSubRefute1By [(33,35),(31,33),(31,34),(19,21),(19,22),(3,19),(22,29),(1,21),(4,19),(3,9),(1,27),(1,7),(9,10),(1,15),(10,25),(9,13),(7,16),(4,23),(3,17),(1,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
 lemma s161 : SubR 53448481856 7 :=
-  permSubRefuteBy [(31,35),(1,4),(4,19),(19,29),(1,13),(13,28),(0,7),(7,24),(4,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s123
+  permSubRefute1By [(31,35),(1,4),(4,19),(19,29),(1,13),(13,28),(0,7),(7,24),(4,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s123
 lemma s162 : SubR 54539267200 7 :=
-  permSubRefuteBy [(33,35),(31,34),(21,29),(21,27),(22,25),(21,23),(19,28),(9,17),(9,15),(10,13),(9,11),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s157
+  permSubRefute1By [(33,35),(31,34),(21,29),(21,27),(22,25),(21,23),(19,28),(9,17),(9,15),(10,13),(9,11),(7,16)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s157
 lemma s163 : SubR 61083979264 7 :=
-  permSubRefuteBy [(31,35),(1,4),(1,3),(4,19),(19,29),(3,13),(13,28),(1,7),(7,27),(4,23),(3,17),(1,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
+  permSubRefute1By [(31,35),(1,4),(1,3),(4,19),(19,29),(3,13),(13,28),(1,7),(7,27),(4,23),(3,17),(1,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s125
 def l164 : List (ℕ × ℕ) := [(766958400,9),(732871360,9),(800852928,8),(255652800,8),(255591360,7),(732868608,7),(596523200,7),(715827840,7),(3994560,7),(587348160,6),(704817792,6),(596520960,6)]
 def g164 : ℕ := 0x820820820820820820
 def b164 : ℕ := 0x8e38e28a28a2861820
 def m164 : ℕ := Nat.sub (Nat.shiftLeft 1 96) 1
 def w164 : List W := mkIw 801045440 699963776 l164
-abbrev f164 := fnN true 801045440 699963776 101081664 m164 g164
+abbrev f164 := fnN false 801045440 699963776 101081664 m164 g164
 abbrev r164 := rsN m164 g164 b164 9 w164
 lemma c164 : chkN 801045440 699963776 101081664 m164 g164 b164 9 l164 w164 = true := by decide +kernel
 lemma o164_0 : ((r164).take 2).all (f164 9) = true := by decide +kernel
@@ -4916,11 +4916,11 @@ lemma o164 : (r164).all (f164 9) = true :=
   all_first r164 (f164 9) 2 o164_0 o164_1
 lemma s164 : SubR 801045440 9 := pSub c164 (ball_cons s100 (ball_cons s99 (ball_cons s93 (ball_cons s97 (ball_cons s31 (ball_cons s35 (ball_cons s42 (ball_cons s44 (ball_cons s21 (ball_cons s4 (ball_cons s5 (ball_cons s7 ball_nil)))))))))))) o164
 lemma s165 : SubR 1005567680 9 :=
-  permSubRefuteBy [(20,28),(23,27),(20,26),(21,29),(20,22),(19,24),(18,25),(8,16),(11,15),(8,14),(9,17),(8,10),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s164
+  permSubRefute1By [(20,28),(23,27),(20,26),(21,29),(20,22),(19,24),(18,25),(8,16),(11,15),(8,14),(9,17),(8,10),(7,12),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s164
 lemma s166 : SubR 1039654720 9 :=
-  permSubRefuteBy [(18,20),(18,28),(19,20),(23,27),(19,26),(21,29),(20,24),(19,22),(18,25),(6,8),(6,16),(7,8),(11,15),(7,14),(9,17),(8,12),(7,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s164
+  permSubRefute1By [(18,20),(18,28),(19,20),(23,27),(19,26),(21,29),(20,24),(19,22),(18,25),(6,8),(6,16),(7,8),(11,15),(7,14),(9,17),(8,12),(7,10),(6,13)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s164
 lemma s167 : SubR 1056698240 9 :=
-  permSubRefuteBy [(24,28),(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s164
+  permSubRefute1By [(24,28),(18,22),(12,16),(6,10)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s164
 def l168 : List (ℕ × ℕ) := [(255591375,8),(187478731,8),(221565773,8),(3994575,8),(255652800,8)]
 def g168 : ℕ := 0x20820820
 def b168 : ℕ := 0x20820820
@@ -4929,7 +4929,7 @@ def w168 : List W := mkIw 255652815 154702223 l168
 lemma s168 : SubR 255652815 8 :=
   eSub 255652815 154702223 100950592 m168 g168 b168 8 l168 w168 (by decide +kernel) (ball_cons s95 (ball_cons s103 (ball_cons s104 (ball_cons s87 (ball_cons s97 ball_nil))))) (by decide +kernel)
 lemma s169 : SubR 869219571 8 :=
-  permSubRefuteBy [(21,29),(20,28),(21,27),(20,26),(21,23),(20,22),(19,24),(18,25),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13),(3,5),(2,4),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s168
+  permSubRefute1By [(21,29),(20,28),(21,27),(20,26),(21,23),(20,22),(19,24),(18,25),(9,17),(8,16),(9,15),(8,14),(9,11),(8,10),(7,12),(6,13),(3,5),(2,4),(0,1)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s168
 def l170 : List (ℕ × ℕ) := [(33294249984,8),(24702185495,8),(28998217755,8),(31146233885,8)]
 def g170 : ℕ := 0x820820
 def b170 : ℕ := 0x820820
@@ -4938,19 +4938,19 @@ def w170 : List W := mkIw 33294250015 1077514271 l170
 lemma s170 : SubR 33294250015 8 :=
   eSub 33294250015 1077514271 32216735744 m170 g170 b170 8 l170 w170 (by decide +kernel) (ball_cons s109 (ball_cons s111 (ball_cons s112 (ball_cons s113 ball_nil)))) (by decide +kernel)
 lemma s171 : SubR 63366475835 8 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s170
+  permSubRefute1By [(32,35),(20,23),(14,17),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s170
 def l172 : List (ℕ × ℕ) := [(31146235712,9),(28998219456,9),(13962105664,8),(33294249984,8),(32220243840,8),(24702186944,8),(7989120,7),(24696157632,7),(24702185472,7),(3994560,7),(11814044352,6)]
 def g172 : ℕ := 0x20820820820820820
 def b172 : ℕ := 0x238a28a2861861820
 def m172 : ℕ := Nat.sub (Nat.shiftLeft 1 99) 1
 def w172 : List W := mkIw 33294251968 1077514624 l172
-abbrev f172 := fnN true 33294251968 1077514624 32216737344 m172 g172
+abbrev f172 := fnN false 33294251968 1077514624 32216737344 m172 g172
 abbrev r172 := rsN m172 g172 b172 9 w172
 lemma c172 : chkN 33294251968 1077514624 32216737344 m172 g172 b172 9 l172 w172 = true := by decide +kernel
 lemma o172 : (r172).all (f172 9) = true := by decide +kernel
 lemma s172 : SubR 33294251968 9 := pSub c172 (ball_cons s117 (ball_cons s116 (ball_cons s61 (ball_cons s109 (ball_cons s118 (ball_cons s115 (ball_cons s22 (ball_cons s46 (ball_cons s54 (ball_cons s21 (ball_cons s13 ball_nil))))))))))) o172
 lemma s173 : SubR 63366479552 9 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s172
+  permSubRefute1By [(32,35),(20,23),(14,17),(8,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s172
 def l174 : List (ℕ × ℕ) := [(24696157655,8),(24702185495,8),(20406154451,8),(22554170709,8),(24702186944,8)]
 def g174 : ℕ := 0x20820820
 def b174 : ℕ := 0x20820820
@@ -4963,13 +4963,13 @@ def g175 : ℕ := 0x20820820820
 def b175 : ℕ := 0x228a28a1820
 def m175 : ℕ := Nat.sub (Nat.shiftLeft 1 99) 1
 def w175 : List W := mkIw 28998219483 1076465819 l175
-abbrev f175 := fnN true 28998219483 1076465819 27921753664 m175 g175
+abbrev f175 := fnN false 28998219483 1076465819 27921753664 m175 g175
 abbrev r175 := rsN m175 g175 b175 9 w175
 lemma c175 : chkN 28998219483 1076465819 27921753664 m175 g175 b175 9 l175 w175 = true := by decide +kernel
 lemma o175 : (r175).all (f175 9) = true := by decide +kernel
 lemma s175 : SubR 28998219483 9 := pSub c175 (ball_cons s121 (ball_cons s116 (ball_cons s125 (ball_cons s27 (ball_cons s50 (ball_cons s52 (ball_cons s58 ball_nil))))))) o175
 lemma s176 : SubR 31146235741 9 :=
-  permSubRefuteBy [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
+  permSubRefute1By [(31,32),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
 def l177 : List (ℕ × ℕ) := [(7989150,8),(27924211354,8),(30072227612,8),(32220243840,8)]
 def g177 : ℕ := 0x820820
 def b177 : ℕ := 0x820820
@@ -4978,37 +4978,37 @@ def w177 : List W := mkIw 32220243870 3768734 l177
 lemma s177 : SubR 32220243870 8 :=
   eSub 32220243870 3768734 32216475136 m177 g177 b177 8 l177 w177 (by decide +kernel) (ball_cons s88 (ball_cons s125 (ball_cons s126 (ball_cons s118 ball_nil)))) (by decide +kernel)
 lemma s178 : SubR 54774414579 8 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s174
+  permSubRefute1By [(32,35),(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s174
 lemma s179 : SubR 61218463353 9 :=
-  permSubRefuteBy [(31,35),(19,23),(13,17),(7,11),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
+  permSubRefute1By [(31,35),(19,23),(13,17),(7,11),(1,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
 lemma s180 : SubR 62292471482 8 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s177
+  permSubRefute1By [(32,35),(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s177
 lemma s181 : SubR 51254397935 8 :=
-  permSubRefuteBy [(33,35),(33,34),(15,29),(16,27),(14,26),(13,25),(12,24),(11,16),(9,15),(8,14),(7,13),(6,12),(11,21),(9,22),(8,20),(7,19),(6,18),(3,5),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s170
+  permSubRefute1By [(33,35),(33,34),(15,29),(16,27),(14,26),(13,25),(12,24),(11,16),(9,15),(8,14),(7,13),(6,12),(11,21),(9,22),(8,20),(7,19),(6,18),(3,5),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s170
 def l182 : List (ℕ × ℕ) := [(46892497600,9),(721599211,8),(46171077355,8),(46892321515,8),(45801974442,8),(704817834,7),(44023585385,7),(11995710155,7),(38168168675,7),(11811205835,7)]
 def g182 : ℕ := 0x820820820820820
 def b182 : ℕ := 0x8a28a28a1861860
 def m182 : ℕ := Nat.sub (Nat.shiftLeft 1 96) 1
 def w182 : List W := mkIw 46892497643 1761646763 l182
-abbrev f182 := fnN true 46892497643 1761646763 45130850880 m182 g182
+abbrev f182 := fnN false 46892497643 1761646763 45130850880 m182 g182
 abbrev r182 := rsN m182 g182 b182 9 w182
 lemma c182 : chkN 46892497643 1761646763 45130850880 m182 g182 b182 9 l182 w182 = true := by decide +kernel
 lemma o182 : (r182).all (f182 9) = true := by decide +kernel
 lemma s182 : SubR 46892497643 9 := pSub c182 (ball_cons s132 (ball_cons s91 (ball_cons s108 (ball_cons s130 (ball_cons s136 (ball_cons s30 (ball_cons s51 (ball_cons s71 (ball_cons s72 (ball_cons s48 ball_nil)))))))))) o182
 lemma s183 : SubR 49073544045 9 :=
-  permSubRefuteBy [(31,32),(25,26),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s182
+  permSubRefute1By [(31,32),(25,26),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s182
 lemma s184 : SubR 55616683251 9 :=
-  permSubRefuteBy [(33,34),(27,28),(15,16),(9,10),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s182
+  permSubRefute1By [(33,34),(27,28),(15,16),(9,10),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s182
 lemma s185 : SubR 33814216735 8 :=
-  permSubRefuteBy [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s170
+  permSubRefute1By [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s170
 lemma s186 : SubR 33814218688 9 :=
-  permSubRefuteBy [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s172
+  permSubRefute1By [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s172
 def l187 : List (ℕ × ℕ) := [(49085156160,9),(46903593664,9),(11998593728,8),(800852928,8),(51254397888,8),(255591360,7),(16357786560,7),(38177343680,7),(11814044352,6),(38168168640,6),(11998593024,6),(38177341440,6)]
 def g187 : ℕ := 0x820820820820820820
 def b187 : ℕ := 0x8e38e38a28a1861820
 def m187 : ℕ := Nat.sub (Nat.shiftLeft 1 99) 1
 def w187 : List W := mkIw 51266718656 1773668736 l187
-abbrev f187 := fnN true 51266718656 1773668736 49493049920 m187 g187
+abbrev f187 := fnN false 51266718656 1773668736 49493049920 m187 g187
 abbrev r187 := rsN m187 g187 b187 9 w187
 lemma c187 : chkN 51266718656 1773668736 49493049920 m187 g187 b187 9 l187 w187 = true := by decide +kernel
 lemma o187_0 : ((r187).take 3).all (f187 9) = true := by decide +kernel
@@ -5024,7 +5024,7 @@ def w188 : List W := mkIw 64356093632 2041055360 l188
 lemma s188 : SubR 64356093632 9 :=
   eSub 64356093632 2041055360 62315038272 m188 g188 b188 9 l188 w188 (by decide +kernel) (ball_cons s141 (ball_cons s143 ball_nil)) (by decide +kernel)
 lemma s189 : SubR 66537656128 9 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s188
+  permSubRefute1By [(31,32),(25,26),(19,20),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s188
 def l190 : List (ℕ × ℕ) := [(1056444288,8),(32723437440,8),(65446874880,8),(63265312384,8)]
 def g190 : ℕ := 0x820820
 def b190 : ℕ := 0x820820
@@ -5033,19 +5033,19 @@ def w190 : List W := mkIw 67628437376 951585152 l190
 lemma s190 : SubR 67628437376 8 :=
   eSub 67628437376 951585152 66676852224 m190 g190 b190 8 l190 w190 (by decide +kernel) (ball_cons s94 (ball_cons s142 (ball_cons s147 (ball_cons s146 ball_nil)))) (by decide +kernel)
 lemma s191 : SubR 29451093723 9 :=
-  permSubRefuteBy [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
+  permSubRefute1By [(16,28),(15,27),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
 def l192 : List (ℕ × ℕ) := [(11998593739,9),(46903593664,9),(732695232,7),(44034165353,7),(38168168675,7),(38177341475,7)]
 def g192 : ℕ := 0x820820820
 def b192 : ℕ := 0x8a28a2820
 def m192 : ℕ := Nat.sub (Nat.shiftLeft 1 91) 1
 def w192 : List W := mkIw 46903593707 1772619947 l192
-abbrev f192 := fnN true 46903593707 1772619947 45130973760 m192 g192
+abbrev f192 := fnN false 46903593707 1772619947 45130973760 m192 g192
 abbrev r192 := rsN m192 g192 b192 9 w192
 lemma c192 : chkN 46903593707 1772619947 45130973760 m192 g192 b192 9 l192 w192 = true := by decide +kernel
 lemma o192 : (r192).all (f192 9) = true := by decide +kernel
 lemma s192 : SubR 46903593707 9 := pSub c192 (ball_cons s148 (ball_cons s143 (ball_cons s32 (ball_cons s53 (ball_cons s72 (ball_cons s79 ball_nil)))))) o192
 lemma s193 : SubR 49085156205 9 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s192
+  permSubRefute1By [(31,32),(25,26),(19,20),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s192
 def l194 : List (ℕ × ℕ) := [(55616474355,8),(55629840435,8),(55629843648,8),(20724843731,8),(38177343715,8)]
 def g194 : ℕ := 0x20820820
 def b194 : ℕ := 0x20820820
@@ -5058,13 +5058,13 @@ def g195 : ℕ := 0x820820820820820
 def b195 : ℕ := 0x8e38a28a1861860
 def m195 : ℕ := Nat.sub (Nat.shiftLeft 1 99) 1
 def w195 : List W := mkIw 64356331520 2041155584 l195
-abbrev f195 := fnN true 64356331520 2041155584 62315175936 m195 g195
+abbrev f195 := fnN false 64356331520 2041155584 62315175936 m195 g195
 abbrev r195 := rsN m195 g195 b195 9 w195
 lemma c195 : chkN 64356331520 2041155584 62315175936 m195 g195 b195 9 l195 w195 = true := by decide +kernel
 lemma o195 : (r195).all (f195 9) = true := by decide +kernel
 lemma s195 : SubR 64356331520 9 := pSub c195 (ball_cons s153 (ball_cons s110 (ball_cons s152 (ball_cons s154 (ball_cons s155 (ball_cons s35 (ball_cons s55 (ball_cons s76 (ball_cons s15 (ball_cons s19 ball_nil)))))))))) o195
 lemma s196 : SubR 66537902080 9 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s195
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s195
 def l197 : List (ℕ × ℕ) := [(46903767040,8),(596520995,7),(11814088715,7),(44034330665,7),(11998593035,7),(38177341475,7)]
 def g197 : ℕ := 0x820820820
 def b197 : ℕ := 0x861861860
@@ -5073,7 +5073,7 @@ def w197 : List W := mkIw 46903767083 1772654635 l197
 lemma s197 : SubR 46903767083 8 :=
   eSub 46903767083 1772654635 45131112448 m197 g197 b197 8 l197 w197 (by decide +kernel) (ball_cons s152 (ball_cons s38 (ball_cons s57 (ball_cons s59 (ball_cons s78 (ball_cons s79 ball_nil)))))) (by decide +kernel)
 lemma s198 : SubR 55630049331 9 :=
-  permSubRefuteBy [(33,34),(27,28),(9,11),(7,9),(6,7),(6,15),(15,23),(11,22),(9,19),(7,18),(6,16),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s182
+  permSubRefute1By [(33,34),(27,28),(9,11),(7,9),(6,7),(6,15),(15,23),(11,22),(9,19),(7,18),(6,16),(3,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s182
 def l199 : List (ℕ × ℕ) := [(511305600,8),(32723437440,8),(28360418944,8),(30541989632,8),(32220243840,8)]
 def g199 : ℕ := 0x20820820
 def b199 : ℕ := 0x20820820
@@ -5089,33 +5089,33 @@ def w200 : List W := mkIw 46903769792 1772656768 l200
 lemma s200 : SubR 46903769792 9 :=
   eSub 46903769792 1772656768 45131113024 m200 g200 b200 9 l200 w200 (by decide +kernel) (ball_cons s159 (ball_cons s143 (ball_cons s99 (ball_cons s132 (ball_cons s60 ball_nil))))) (by decide +kernel)
 lemma s201 : SubR 49085340480 9 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s200
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s200
 def l202 : List (ℕ × ℕ) := [(55616683200,9),(55630049280,9),(869219520,8),(54774414528,8),(55629843648,8),(53448481856,8),(54539267200,8),(596523200,7),(20406154432,7)]
 def g202 : ℕ := 0x20820820820820
 def b202 : ℕ := 0x228a1861861820
 def m202 : ℕ := Nat.sub (Nat.shiftLeft 1 100) 1
 def w202 : List W := mkIw 55630052544 1904810112 l202
-abbrev f202 := fnN true 55630052544 1904810112 53725242432 m202 g202
+abbrev f202 := fnN false 55630052544 1904810112 53725242432 m202 g202
 abbrev r202 := rsN m202 g202 b202 9 w202
 lemma c202 : chkN 55630052544 1904810112 53725242432 m202 g202 b202 9 l202 w202 = true := by decide +kernel
 lemma o202 : (r202).all (f202 9) = true := by decide +kernel
 lemma s202 : SubR 55630052544 9 := pSub c202 (ball_cons s134 (ball_cons s153 (ball_cons s101 (ball_cons s119 (ball_cons s145 (ball_cons s161 (ball_cons s162 (ball_cons s42 (ball_cons s62 ball_nil))))))))) o202
 lemma s203 : SubR 57811623232 9 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s202
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s202
 lemma s204 : SubR 62174764608 9 :=
-  permSubRefuteBy [(31,35),(1,4),(3,4),(0,4),(3,19),(19,29),(1,13),(13,28),(0,7),(7,27),(4,24),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
+  permSubRefute1By [(31,35),(1,4),(3,4),(0,4),(3,19),(19,29),(1,13),(13,28),(0,7),(7,27),(4,24),(3,23),(1,17),(0,11)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s175
 def l205 : List (ℕ × ℕ) := [(988524160,9),(62292471424,8),(63250345600,8),(63265546240,8),(28360418944,8),(45812984448,8),(54539267200,8),(61083979264,8),(63265312384,8),(60144455168,7),(45801974400,7),(28360312448,7),(54539264000,7)]
 def g205 : ℕ := 0x20820820820820820820
 def b205 : ℕ := 0x228a28a1861861861860
 def m205 : ℕ := Nat.sub (Nat.shiftLeft 1 100) 1
 def w205 : List W := mkIw 63265549952 950634624 l205
-abbrev f205 := fnN true 63265549952 950634624 62314915328 m205 g205
+abbrev f205 := fnN false 63265549952 950634624 62314915328 m205 g205
 abbrev r205 := rsN m205 g205 b205 9 w205
 lemma c205 : chkN 63265549952 950634624 62314915328 m205 g205 b205 9 l205 w205 = true := by decide +kernel
 lemma o205 : (r205).all (f205 9) = true := by decide +kernel
 lemma s205 : SubR 63265549952 9 := pSub c205 (ball_cons s102 (ball_cons s120 (ball_cons s135 (ball_cons s155 (ball_cons s157 (ball_cons s160 (ball_cons s162 (ball_cons s163 (ball_cons s146 (ball_cons s67 (ball_cons s74 (ball_cons s82 (ball_cons s86 ball_nil))))))))))))) o205
 lemma s206 : SubR 65447120640 9 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s205
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s205
 def l207 : List (ℕ × ℕ) := [(443131546,8),(27924211354,8),(28360312474,8),(28360418944,8)]
 def g207 : ℕ := 0x820820
 def b207 : ℕ := 0x820820
@@ -5124,7 +5124,7 @@ def w207 : List W := mkIw 28360418970 405373082 l207
 lemma s207 : SubR 28360418970 8 :=
   eSub 28360418970 405373082 27955045888 m207 g207 b207 8 l207 w207 (by decide +kernel) (ball_cons s105 (ball_cons s125 (ball_cons s150 (ball_cons s157 ball_nil)))) (by decide +kernel)
 lemma s208 : SubR 54539267250 8 :=
-  permSubRefuteBy [(33,35),(31,34),(21,29),(21,27),(22,25),(21,23),(19,28),(9,17),(9,15),(10,13),(9,11),(7,16),(3,5),(1,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s207
+  permSubRefute1By [(33,35),(31,34),(21,29),(21,27),(22,25),(21,23),(19,28),(9,17),(9,15),(10,13),(9,11),(7,16),(3,5),(1,4)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s207
 def l209 : List (ℕ × ℕ) := [(1005567680,10),(1039654720,10),(1056698240,10),(801045440,10)]
 def g209 : ℕ := 0x820820
 def b209 : ℕ := 0x820820
@@ -5137,13 +5137,13 @@ def g210 : ℕ := 0x820820820820820
 def b210 : ℕ := 0x8e28a1861860820
 def m210 : ℕ := Nat.sub (Nat.shiftLeft 1 154) 1
 def w210 : List W := mkIw 33294251999 1077514655 l210
-abbrev f210 := fnN true 33294251999 1077514655 32216737344 m210 g210
+abbrev f210 := fnN false 33294251999 1077514655 32216737344 m210 g210
 abbrev r210 := rsN m210 g210 b210 10 w210
 lemma c210 : chkN 33294251999 1077514655 32216737344 m210 g210 b210 10 l210 w210 = true := by decide +kernel
 lemma o210 : (r210).all (f210 10) = true := by decide +kernel
 lemma s210 : SubR 33294251999 10 := pSub c210 (ball_cons s176 (ball_cons s172 (ball_cons s175 (ball_cons s122 (ball_cons s170 (ball_cons s174 (ball_cons s177 (ball_cons s88 (ball_cons s107 (ball_cons s52 ball_nil)))))))))) o210
 lemma s211 : SubR 63366479611 10 :=
-  permSubRefuteBy [(32,35),(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s210
+  permSubRefute1By [(32,35),(20,23),(14,17),(8,11),(2,5)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s210
 def l212 : List (ℕ × ℕ) := [(33814218688,10),(64356093632,10),(66537656128,10),(51266718656,10)]
 def g212 : ℕ := 0x820820
 def b212 : ℕ := 0x820820
@@ -5152,22 +5152,22 @@ def w212 : List W := mkIw 68719218624 2042104192 l212
 lemma s212 : SubR 68719218624 10 :=
   eSub 68719218624 2042104192 66677114432 m212 g212 b212 10 l212 w212 (by decide +kernel) (ball_cons s186 (ball_cons s188 (ball_cons s189 (ball_cons s187 ball_nil)))) (by decide +kernel)
 lemma s213 : SubR 33814218719 10 :=
-  permSubRefuteBy [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s210
+  permSubRefute1By [(16,28),(15,27),(14,26),(13,25),(12,24)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s210
 def l214 : List (ℕ × ℕ) := [(49085156205,10),(46903593707,10),(51266718656,10),(51254397935,9),(255591375,8),(16357786575,8),(11814044363,7),(38168168675,7),(11998593035,7),(38177341475,7)]
 def g214 : ℕ := 0x820820820820820
 def b214 : ℕ := 0x8e38e38a2860820
 def m214 : ℕ := Nat.sub (Nat.shiftLeft 1 144) 1
 def w214 : List W := mkIw 51266718703 1773668783 l214
-abbrev f214 := fnN true 51266718703 1773668783 49493049920 m214 g214
+abbrev f214 := fnN false 51266718703 1773668783 49493049920 m214 g214
 abbrev r214 := rsN m214 g214 b214 10 w214
 lemma c214 : chkN 51266718703 1773668783 49493049920 m214 g214 b214 10 l214 w214 = true := by decide +kernel
-def o214k : List St := (r214).flatMap (kidsL true 51266718703 m214 g214 9)
+def o214k : List St := (r214).flatMap (kidsL false 51266718703 m214 g214 9)
 lemma o214e_0 : ((o214k).take 13).all (f214 9) = true := by decide +kernel
 lemma o214e_1 : ((o214k).drop 13).all (f214 9) = true := by decide +kernel
 lemma o214e : (o214k).all (f214 9) = true :=
   all_first o214k (f214 9) 13 o214e_0 o214e_1
 lemma o214 : (r214).all (f214 10) = true :=
-  expand_refute true 51266718703 1773668783 49493049920 m214 g214 7 (r214) (by decide +kernel) o214e
+  expand_refute false 51266718703 1773668783 49493049920 m214 g214 7 (r214) (by decide +kernel) o214e
 lemma s214 : SubR 51266718703 10 := pSub c214 (ball_cons s193 (ball_cons s192 (ball_cons s187 (ball_cons s181 (ball_cons s95 (ball_cons s129 (ball_cons s52 (ball_cons s72 (ball_cons s78 (ball_cons s79 ball_nil)))))))))) o214
 def l215 : List (ℕ × ℕ) := [(64356093632,10),(29451093723,10),(46903593707,10)]
 def g215 : ℕ := 0x20820
@@ -5181,34 +5181,34 @@ def g216 : ℕ := 0x820820820820820820820820
 def b216 : ℕ := 0x9249248e38e38a28a28a1820
 def m216 : ℕ := Nat.sub (Nat.shiftLeft 1 144) 1
 def w216 : List W := mkIw 68719472640 2042204160 l216
-abbrev f216 := fnN true 68719472640 2042204160 66677268480 m216 g216
+abbrev f216 := fnN false 68719472640 2042204160 66677268480 m216 g216
 abbrev r216 := rsN m216 g216 b216 10 w216
 lemma c216 : chkN 68719472640 2042204160 66677268480 m216 g216 b216 10 l216 w216 = true := by decide +kernel
 lemma o216_0 : ((r216).take 1).all (f216 10) = true := by decide +kernel
-def o216k1 : List St := (((r216).drop 1).take 1).flatMap (kidsL true 68719472640 m216 g216 9)
+def o216k1 : List St := (((r216).drop 1).take 1).flatMap (kidsL false 68719472640 m216 g216 9)
 lemma o216s1_0 : ((o216k1).take 17).all (f216 9) = true := by decide +kernel
 lemma o216s1_1 : ((o216k1).drop 17).all (f216 9) = true := by decide +kernel
 lemma o216s1 : (o216k1).all (f216 9) = true :=
   all_first o216k1 (f216 9) 17 o216s1_0 o216s1_1
 lemma o216_1 : (((r216).drop 1).take 1).all (f216 10) = true :=
-  expand_refute true 68719472640 2042204160 66677268480 m216 g216 7 (((r216).drop 1).take 1) (by decide +kernel) o216s1
+  expand_refute false 68719472640 2042204160 66677268480 m216 g216 7 (((r216).drop 1).take 1) (by decide +kernel) o216s1
 lemma o216_2 : (((r216).drop 2).take 1).all (f216 10) = true := by decide +kernel
-def o216k3 : List St := (((r216).drop 3).take 1).flatMap (kidsL true 68719472640 m216 g216 9)
+def o216k3 : List St := (((r216).drop 3).take 1).flatMap (kidsL false 68719472640 m216 g216 9)
 lemma o216s3_0 : ((o216k3).take 10).all (f216 9) = true := by decide +kernel
 lemma o216s3_1 : (((o216k3).drop 10).take 2).all (f216 9) = true := by decide +kernel
-def o216s3k2 : List St := (((o216k3).drop 12).take 1).flatMap (kidsL true 68719472640 m216 g216 8)
+def o216s3k2 : List St := (((o216k3).drop 12).take 1).flatMap (kidsL false 68719472640 m216 g216 8)
 lemma o216s3s2_0 : ((o216s3k2).take 5).all (f216 8) = true := by decide +kernel
 lemma o216s3s2_1 : (((o216s3k2).drop 5).take 8).all (f216 8) = true := by decide +kernel
 lemma o216s3s2_2 : ((o216s3k2).drop 13).all (f216 8) = true := by decide +kernel
 lemma o216s3s2 : (o216s3k2).all (f216 8) = true :=
   all_first o216s3k2 (f216 8) 5 o216s3s2_0 (all_next o216s3k2 (f216 8) 5 8 o216s3s2_1 o216s3s2_2)
 lemma o216s3_2 : (((o216k3).drop 12).take 1).all (f216 9) = true :=
-  expand_refute true 68719472640 2042204160 66677268480 m216 g216 6 (((o216k3).drop 12).take 1) (by decide +kernel) o216s3s2
+  expand_refute false 68719472640 2042204160 66677268480 m216 g216 6 (((o216k3).drop 12).take 1) (by decide +kernel) o216s3s2
 lemma o216s3_3 : ((o216k3).drop 13).all (f216 9) = true := by decide +kernel
 lemma o216s3 : (o216k3).all (f216 9) = true :=
   all_first o216k3 (f216 9) 10 o216s3_0 (all_next o216k3 (f216 9) 10 2 o216s3_1 (all_next o216k3 (f216 9) 12 1 o216s3_2 o216s3_3))
 lemma o216_3 : (((r216).drop 3).take 1).all (f216 10) = true :=
-  expand_refute true 68719472640 2042204160 66677268480 m216 g216 7 (((r216).drop 3).take 1) (by decide +kernel) o216s3
+  expand_refute false 68719472640 2042204160 66677268480 m216 g216 7 (((r216).drop 3).take 1) (by decide +kernel) o216s3
 lemma o216_4 : ((r216).drop 4).all (f216 10) = true := by decide +kernel
 lemma o216 : (r216).all (f216 10) = true :=
   all_first r216 (f216 10) 1 o216_0 (all_next r216 (f216 10) 1 1 o216_1 (all_next r216 (f216 10) 2 1 o216_2 (all_next r216 (f216 10) 3 1 o216_3 o216_4)))
@@ -5218,19 +5218,19 @@ def g217 : ℕ := 0x820820820820820820
 def b217 : ℕ := 0x8e38e38a28a2861820
 def m217 : ℕ := Nat.sub (Nat.shiftLeft 1 144) 1
 def w217 : List W := mkIw 64356331579 2041155643 l217
-abbrev f217 := fnN true 64356331579 2041155643 62315175936 m217 g217
+abbrev f217 := fnN false 64356331579 2041155643 62315175936 m217 g217
 abbrev r217 := rsN m217 g217 b217 10 w217
 lemma c217 : chkN 64356331579 2041155643 62315175936 m217 g217 b217 10 l217 w217 = true := by decide +kernel
-def o217k : List St := (r217).flatMap (kidsL true 64356331579 m217 g217 9)
+def o217k : List St := (r217).flatMap (kidsL false 64356331579 m217 g217 9)
 lemma o217e_0 : ((o217k).take 14).all (f217 9) = true := by decide +kernel
 lemma o217e_1 : ((o217k).drop 14).all (f217 9) = true := by decide +kernel
 lemma o217e : (o217k).all (f217 9) = true :=
   all_first o217k (f217 9) 14 o217e_0 o217e_1
 lemma o217 : (r217).all (f217 10) = true :=
-  expand_refute true 64356331579 2041155643 62315175936 m217 g217 7 (r217) (by decide +kernel) o217e
+  expand_refute false 64356331579 2041155643 62315175936 m217 g217 7 (r217) (by decide +kernel) o217e
 lemma s217 : SubR 64356331579 10 := pSub c217 (ball_cons s198 (ball_cons s195 (ball_cons s171 (ball_cons s197 (ball_cons s96 (ball_cons s114 (ball_cons s139 (ball_cons s155 (ball_cons s35 (ball_cons s37 (ball_cons s57 (ball_cons s78 ball_nil)))))))))))) o217
 lemma s218 : SubR 66537902141 10 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s217
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s217
 def l219 : List (ℕ × ℕ) := [(46903769792,10),(49085340480,10),(51266718656,10),(801045440,10)]
 def g219 : ℕ := 0x820820
 def b219 : ℕ := 0x820820
@@ -5243,7 +5243,7 @@ def g220 : ℕ := 0x820820820820820820820820820820820820820820820820820
 def b220 : ℕ := 0x9249249249248e38e38e38e38e38a28a28a28a2861861861861
 def m220 : ℕ := Nat.sub (Nat.shiftLeft 1 156) 1
 def w220 : List W := mkIw 64356335296 2041157760 l220
-abbrev f220 := fnN true 64356335296 2041157760 62315177536 m220 g220
+abbrev f220 := fnN false 64356335296 2041157760 62315177536 m220 g220
 abbrev r220 := rsN m220 g220 b220 11 w220
 lemma c220 : chkN 64356335296 2041157760 62315177536 m220 g220 b220 11 l220 w220 = true := by decide +kernel
 lemma o220_0 : ((r220).take 10).all (f220 11) = true := by decide +kernel
@@ -5254,22 +5254,22 @@ lemma o220 : (r220).all (f220 11) = true :=
   all_first r220 (f220 11) 10 o220_0 (all_next r220 (f220 11) 10 7 o220_1 (all_next r220 (f220 11) 17 17 o220_2 o220_3))
 lemma s220 : SubR 64356335296 11 := pSub c220 (ball_cons s165 (ball_cons s173 (ball_cons s188 (ball_cons s200 (ball_cons s204 (ball_cons s202 (ball_cons s205 (ball_cons s195 (ball_cons s102 (ball_cons s134 (ball_cons s141 (ball_cons s153 (ball_cons s143 (ball_cons s99 (ball_cons s116 (ball_cons s132 (ball_cons s66 (ball_cons s101 (ball_cons s119 (ball_cons s120 (ball_cons s135 (ball_cons s145 (ball_cons s152 (ball_cons s154 (ball_cons s155 (ball_cons s146 (ball_cons s24 (ball_cons s29 (ball_cons s34 (ball_cons s35 (ball_cons s36 (ball_cons s39 (ball_cons s41 (ball_cons s42 ball_nil)))))))))))))))))))))))))))))))))) o220
 lemma s221 : SubR 66537905984 11 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s220
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s220
 def l222 : List (ℕ × ℕ) := [(1056698240,10),(65447120640,10),(63265549952,10),(67628437376,9),(32723560320,9),(63250345600,8),(32723437440,8),(63265546240,8),(45812984448,8),(54539267200,8),(32220243840,8),(45801974400,7),(54526160000,7)]
 def g222 : ℕ := 0x20820820820820820820
 def b222 : ℕ := 0x238e28a28a28a1860820
 def m222 : ℕ := Nat.sub (Nat.shiftLeft 1 156) 1
 def w222 : List W := mkIw 67628691328 951683456 l222
-abbrev f222 := fnN true 67628691328 951683456 66677007872 m222 g222
+abbrev f222 := fnN false 67628691328 951683456 66677007872 m222 g222
 abbrev r222 := rsN m222 g222 b222 10 w222
 lemma c222 : chkN 67628691328 951683456 66677007872 m222 g222 b222 10 l222 w222 = true := by decide +kernel
-def o222k : List St := (r222).flatMap (kidsL true 67628691328 m222 g222 9)
+def o222k : List St := (r222).flatMap (kidsL false 67628691328 m222 g222 9)
 lemma o222e_0 : ((o222k).take 18).all (f222 9) = true := by decide +kernel
 lemma o222e_1 : ((o222k).drop 18).all (f222 9) = true := by decide +kernel
 lemma o222e : (o222k).all (f222 9) = true :=
   all_first o222k (f222 9) 18 o222e_0 o222e_1
 lemma o222 : (r222).all (f222 10) = true :=
-  expand_refute true 67628691328 951683456 66677007872 m222 g222 7 (r222) (by decide +kernel) o222e
+  expand_refute false 67628691328 951683456 66677007872 m222 g222 7 (r222) (by decide +kernel) o222e
 lemma s222 : SubR 67628691328 10 := pSub c222 (ball_cons s167 (ball_cons s206 (ball_cons s205 (ball_cons s190 (ball_cons s199 (ball_cons s135 (ball_cons s142 (ball_cons s155 (ball_cons s160 (ball_cons s162 (ball_cons s118 (ball_cons s74 (ball_cons s75 ball_nil))))))))))))) o222
 def l223 : List (ℕ × ℕ) := [(46903769792,10),(46892497643,10),(46903593707,10),(44034333289,9),(11814089419,9)]
 def g223 : ℕ := 0x20820820
@@ -5279,7 +5279,7 @@ def w223 : List W := mkIw 46903769835 1772656811 l223
 lemma s223 : SubR 46903769835 10 :=
   eSub 46903769835 1772656811 45131113024 m223 g223 b223 10 l223 w223 (by decide +kernel) (ball_cons s200 (ball_cons s182 (ball_cons s192 (ball_cons s127 (ball_cons s121 ball_nil))))) (by decide +kernel)
 lemma s224 : SubR 49085340525 10 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s223
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s223
 def l225 : List (ℕ × ℕ) := [(55616683251,10),(55630049331,10),(55630052544,10)]
 def g225 : ℕ := 0x20820
 def b225 : ℕ := 0x20820
@@ -5288,16 +5288,16 @@ def w225 : List W := mkIw 55630052595 1904810163 l225
 lemma s225 : SubR 55630052595 10 :=
   eSub 55630052595 1904810163 53725242432 m225 g225 b225 10 l225 w225 (by decide +kernel) (ball_cons s184 (ball_cons s198 (ball_cons s202 ball_nil))) (by decide +kernel)
 lemma s226 : SubR 57811623285 10 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s225
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s225
 def l227 : List (ℕ × ℕ) := [(66537902141,11),(64356331579,11),(68719472640,11),(55630049331,10),(33294250015,9),(33814216735,9),(46903767083,9),(869216307,8),(54539264050,8),(988520448,7),(596520995,7)]
 def g227 : ℕ := 0x20820820820820820
 def b227 : ℕ := 0x249238e28a2860820
 def m227 : ℕ := Nat.sub (Nat.shiftLeft 1 216) 1
 def w227 : List W := mkIw 68719472703 2042204223 l227
-abbrev f227 := fnN true 68719472703 2042204223 66677268480 m227 g227
+abbrev f227 := fnN false 68719472703 2042204223 66677268480 m227 g227
 abbrev r227 := rsN m227 g227 b227 11 w227
 lemma c227 : chkN 68719472703 2042204223 66677268480 m227 g227 b227 11 l227 w227 = true := by decide +kernel
-def o227k : List St := (r227).flatMap (kidsL true 68719472703 m227 g227 10)
+def o227k : List St := (r227).flatMap (kidsL false 68719472703 m227 g227 10)
 lemma o227e_0 : ((o227k).take 3).all (f227 10) = true := by decide +kernel
 lemma o227e_1 : (((o227k).drop 3).take 7).all (f227 10) = true := by decide +kernel
 lemma o227e_2 : (((o227k).drop 10).take 6).all (f227 10) = true := by decide +kernel
@@ -5307,57 +5307,57 @@ lemma o227e_5 : ((o227k).drop 31).all (f227 10) = true := by decide +kernel
 lemma o227e : (o227k).all (f227 10) = true :=
   all_first o227k (f227 10) 3 o227e_0 (all_next o227k (f227 10) 3 7 o227e_1 (all_next o227k (f227 10) 10 6 o227e_2 (all_next o227k (f227 10) 16 7 o227e_3 (all_next o227k (f227 10) 23 8 o227e_4 o227e_5))))
 lemma o227 : (r227).all (f227 11) = true :=
-  expand_refute true 68719472703 2042204223 66677268480 m227 g227 8 (r227) (by decide +kernel) o227e
+  expand_refute false 68719472703 2042204223 66677268480 m227 g227 8 (r227) (by decide +kernel) o227e
 lemma s227 : SubR 68719472703 11 := pSub c227 (ball_cons s218 (ball_cons s217 (ball_cons s216 (ball_cons s198 (ball_cons s170 (ball_cons s185 (ball_cons s197 (ball_cons s96 (ball_cons s156 (ball_cons s37 (ball_cons s38 ball_nil))))))))))) o227
 def l228 : List (ℕ × ℕ) := [(66537905984,12),(64356335296,12),(1073741760,11),(68719218624,11),(51266911168,11),(67628691328,11),(68719472640,11),(33814218688,10),(57811623232,10),(33294251968,10),(801045440,10),(49073544000,9),(55616683200,9),(55630049280,9),(13962105664,8)]
 def g228 : ℕ := 0x20820820820820820820820
 def b228 : ℕ := 0x248e38e28a28a1861861820
 def m228 : ℕ := Nat.sub (Nat.shiftLeft 1 225) 1
 def w228 : List W := mkIw 68719476672 2042206592 l228
-abbrev f228 := fnN true 68719476672 2042206592 66677270080 m228 g228
+abbrev f228 := fnN false 68719476672 2042206592 66677270080 m228 g228
 abbrev r228 := rsN m228 g228 b228 12 w228
 lemma c228 : chkN 68719476672 2042206592 66677270080 m228 g228 b228 12 l228 w228 = true := by decide +kernel
 lemma o228_0 : ((r228).take 1).all (f228 12) = true := by decide +kernel
-def o228k1 : List St := (((r228).drop 1).take 1).flatMap (kidsL true 68719476672 m228 g228 11)
+def o228k1 : List St := (((r228).drop 1).take 1).flatMap (kidsL false 68719476672 m228 g228 11)
 lemma o228s1_0 : ((o228k1).take 3).all (f228 11) = true := by decide +kernel
-def o228s1k1 : List St := (((o228k1).drop 3).take 1).flatMap (kidsL true 68719476672 m228 g228 10)
+def o228s1k1 : List St := (((o228k1).drop 3).take 1).flatMap (kidsL false 68719476672 m228 g228 10)
 lemma o228s1s1_0 : ((o228s1k1).take 6).all (f228 10) = true := by decide +kernel
 lemma o228s1s1_1 : ((o228s1k1).drop 6).all (f228 10) = true := by decide +kernel
 lemma o228s1s1 : (o228s1k1).all (f228 10) = true :=
   all_first o228s1k1 (f228 10) 6 o228s1s1_0 o228s1s1_1
 lemma o228s1_1 : (((o228k1).drop 3).take 1).all (f228 11) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 8 (((o228k1).drop 3).take 1) (by decide +kernel) o228s1s1
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 8 (((o228k1).drop 3).take 1) (by decide +kernel) o228s1s1
 lemma o228s1_2 : (((o228k1).drop 4).take 7).all (f228 11) = true := by decide +kernel
 lemma o228s1_3 : ((o228k1).drop 11).all (f228 11) = true := by decide +kernel
 lemma o228s1 : (o228k1).all (f228 11) = true :=
   all_first o228k1 (f228 11) 3 o228s1_0 (all_next o228k1 (f228 11) 3 1 o228s1_1 (all_next o228k1 (f228 11) 4 7 o228s1_2 o228s1_3))
 lemma o228_1 : (((r228).drop 1).take 1).all (f228 12) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 1).take 1) (by decide +kernel) o228s1
-def o228k2 : List St := (((r228).drop 2).take 1).flatMap (kidsL true 68719476672 m228 g228 11)
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 1).take 1) (by decide +kernel) o228s1
+def o228k2 : List St := (((r228).drop 2).take 1).flatMap (kidsL false 68719476672 m228 g228 11)
 lemma o228s2_0 : ((o228k2).take 2).all (f228 11) = true := by decide +kernel
-def o228s2k1 : List St := (((o228k2).drop 2).take 1).flatMap (kidsL true 68719476672 m228 g228 10)
+def o228s2k1 : List St := (((o228k2).drop 2).take 1).flatMap (kidsL false 68719476672 m228 g228 10)
 lemma o228s2s1_0 : ((o228s2k1).take 3).all (f228 10) = true := by decide +kernel
 lemma o228s2s1_1 : ((o228s2k1).drop 3).all (f228 10) = true := by decide +kernel
 lemma o228s2s1 : (o228s2k1).all (f228 10) = true :=
   all_first o228s2k1 (f228 10) 3 o228s2s1_0 o228s2s1_1
 lemma o228s2_1 : (((o228k2).drop 2).take 1).all (f228 11) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 8 (((o228k2).drop 2).take 1) (by decide +kernel) o228s2s1
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 8 (((o228k2).drop 2).take 1) (by decide +kernel) o228s2s1
 lemma o228s2_2 : ((o228k2).drop 3).all (f228 11) = true := by decide +kernel
 lemma o228s2 : (o228k2).all (f228 11) = true :=
   all_first o228k2 (f228 11) 2 o228s2_0 (all_next o228k2 (f228 11) 2 1 o228s2_1 o228s2_2)
 lemma o228_2 : (((r228).drop 2).take 1).all (f228 12) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 2).take 1) (by decide +kernel) o228s2
-def o228k3 : List St := (((r228).drop 3).take 1).flatMap (kidsL true 68719476672 m228 g228 11)
-def o228s3k0 : List St := ((o228k3).take 1).flatMap (kidsL true 68719476672 m228 g228 10)
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 2).take 1) (by decide +kernel) o228s2
+def o228k3 : List St := (((r228).drop 3).take 1).flatMap (kidsL false 68719476672 m228 g228 11)
+def o228s3k0 : List St := ((o228k3).take 1).flatMap (kidsL false 68719476672 m228 g228 10)
 lemma o228s3s0_0 : ((o228s3k0).take 7).all (f228 10) = true := by decide +kernel
 lemma o228s3s0_1 : ((o228s3k0).drop 7).all (f228 10) = true := by decide +kernel
 lemma o228s3s0 : (o228s3k0).all (f228 10) = true :=
   all_first o228s3k0 (f228 10) 7 o228s3s0_0 o228s3s0_1
 lemma o228s3_0 : ((o228k3).take 1).all (f228 11) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 8 ((o228k3).take 1) (by decide +kernel) o228s3s0
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 8 ((o228k3).take 1) (by decide +kernel) o228s3s0
 lemma o228s3_1 : (((o228k3).drop 1).take 3).all (f228 11) = true := by decide +kernel
 lemma o228s3_2 : (((o228k3).drop 4).take 4).all (f228 11) = true := by decide +kernel
-def o228s3k3 : List St := (((o228k3).drop 8).take 1).flatMap (kidsL true 68719476672 m228 g228 10)
+def o228s3k3 : List St := (((o228k3).drop 8).take 1).flatMap (kidsL false 68719476672 m228 g228 10)
 lemma o228s3s3_0 : ((o228s3k3).take 2).all (f228 10) = true := by decide +kernel
 lemma o228s3s3_1 : (((o228s3k3).drop 2).take 2).all (f228 10) = true := by decide +kernel
 lemma o228s3s3_2 : (((o228s3k3).drop 4).take 7).all (f228 10) = true := by decide +kernel
@@ -5365,14 +5365,14 @@ lemma o228s3s3_3 : ((o228s3k3).drop 11).all (f228 10) = true := by decide +kerne
 lemma o228s3s3 : (o228s3k3).all (f228 10) = true :=
   all_first o228s3k3 (f228 10) 2 o228s3s3_0 (all_next o228s3k3 (f228 10) 2 2 o228s3s3_1 (all_next o228s3k3 (f228 10) 4 7 o228s3s3_2 o228s3s3_3))
 lemma o228s3_3 : (((o228k3).drop 8).take 1).all (f228 11) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 8 (((o228k3).drop 8).take 1) (by decide +kernel) o228s3s3
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 8 (((o228k3).drop 8).take 1) (by decide +kernel) o228s3s3
 lemma o228s3_4 : (((o228k3).drop 9).take 2).all (f228 11) = true := by decide +kernel
 lemma o228s3_5 : ((o228k3).drop 11).all (f228 11) = true := by decide +kernel
 lemma o228s3 : (o228k3).all (f228 11) = true :=
   all_first o228k3 (f228 11) 1 o228s3_0 (all_next o228k3 (f228 11) 1 3 o228s3_1 (all_next o228k3 (f228 11) 4 4 o228s3_2 (all_next o228k3 (f228 11) 8 1 o228s3_3 (all_next o228k3 (f228 11) 9 2 o228s3_4 o228s3_5))))
 lemma o228_3 : (((r228).drop 3).take 1).all (f228 12) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 3).take 1) (by decide +kernel) o228s3
-def o228k4 : List St := (((r228).drop 4).take 1).flatMap (kidsL true 68719476672 m228 g228 11)
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 3).take 1) (by decide +kernel) o228s3
+def o228k4 : List St := (((r228).drop 4).take 1).flatMap (kidsL false 68719476672 m228 g228 11)
 lemma o228s4_0 : ((o228k4).take 1).all (f228 11) = true := by decide +kernel
 lemma o228s4_1 : (((o228k4).drop 1).take 3).all (f228 11) = true := by decide +kernel
 lemma o228s4_2 : (((o228k4).drop 4).take 2).all (f228 11) = true := by decide +kernel
@@ -5381,8 +5381,8 @@ lemma o228s4_4 : ((o228k4).drop 8).all (f228 11) = true := by decide +kernel
 lemma o228s4 : (o228k4).all (f228 11) = true :=
   all_first o228k4 (f228 11) 1 o228s4_0 (all_next o228k4 (f228 11) 1 3 o228s4_1 (all_next o228k4 (f228 11) 4 2 o228s4_2 (all_next o228k4 (f228 11) 6 2 o228s4_3 o228s4_4)))
 lemma o228_4 : (((r228).drop 4).take 1).all (f228 12) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 4).take 1) (by decide +kernel) o228s4
-def o228k5 : List St := ((r228).drop 5).flatMap (kidsL true 68719476672 m228 g228 11)
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 9 (((r228).drop 4).take 1) (by decide +kernel) o228s4
+def o228k5 : List St := ((r228).drop 5).flatMap (kidsL false 68719476672 m228 g228 11)
 lemma o228s5_0 : ((o228k5).take 2).all (f228 11) = true := by decide +kernel
 lemma o228s5_1 : (((o228k5).drop 2).take 2).all (f228 11) = true := by decide +kernel
 lemma o228s5_2 : (((o228k5).drop 4).take 2).all (f228 11) = true := by decide +kernel
@@ -5394,7 +5394,7 @@ lemma o228s5_7 : ((o228k5).drop 18).all (f228 11) = true := by decide +kernel
 lemma o228s5 : (o228k5).all (f228 11) = true :=
   all_first o228k5 (f228 11) 2 o228s5_0 (all_next o228k5 (f228 11) 2 2 o228s5_1 (all_next o228k5 (f228 11) 4 2 o228s5_2 (all_next o228k5 (f228 11) 6 3 o228s5_3 (all_next o228k5 (f228 11) 9 4 o228s5_4 (all_next o228k5 (f228 11) 13 1 o228s5_5 (all_next o228k5 (f228 11) 14 4 o228s5_6 o228s5_7))))))
 lemma o228_5 : ((r228).drop 5).all (f228 12) = true :=
-  expand_refute true 68719476672 2042206592 66677270080 m228 g228 9 ((r228).drop 5) (by decide +kernel) o228s5
+  expand_refute false 68719476672 2042206592 66677270080 m228 g228 9 ((r228).drop 5) (by decide +kernel) o228s5
 lemma o228 : (r228).all (f228 12) = true :=
   all_first r228 (f228 12) 1 o228_0 (all_next r228 (f228 12) 1 1 o228_1 (all_next r228 (f228 12) 2 1 o228_2 (all_next r228 (f228 12) 3 1 o228_3 (all_next r228 (f228 12) 4 1 o228_4 o228_5))))
 lemma s228 : SubR 68719476672 12 := pSub c228 (ball_cons s221 (ball_cons s220 (ball_cons s209 (ball_cons s212 (ball_cons s219 (ball_cons s222 (ball_cons s216 (ball_cons s186 (ball_cons s203 (ball_cons s172 (ball_cons s164 (ball_cons s133 (ball_cons s134 (ball_cons s153 (ball_cons s61 ball_nil))))))))))))))) o228
@@ -5410,10 +5410,10 @@ def g230 : ℕ := 0x20820820820820820820820820820820820820
 def b230 : ℕ := 0x249249238e38e38e38e38a28a28a28a1861860
 def m230 : ℕ := Nat.sub (Nat.shiftLeft 1 216) 1
 def w230 : List W := mkIw 64356335355 2041157819 l230
-abbrev f230 := fnN true 64356335355 2041157819 62315177536 m230 g230
+abbrev f230 := fnN false 64356335355 2041157819 62315177536 m230 g230
 abbrev r230 := rsN m230 g230 b230 12 w230
 lemma c230 : chkN 64356335355 2041157819 62315177536 m230 g230 b230 12 l230 w230 = true := by decide +kernel
-def o230k0 : List St := ((r230).take 1).flatMap (kidsL true 64356335355 m230 g230 11)
+def o230k0 : List St := ((r230).take 1).flatMap (kidsL false 64356335355 m230 g230 11)
 lemma o230s0_0 : ((o230k0).take 3).all (f230 11) = true := by decide +kernel
 lemma o230s0_1 : (((o230k0).drop 3).take 5).all (f230 11) = true := by decide +kernel
 lemma o230s0_2 : (((o230k0).drop 8).take 3).all (f230 11) = true := by decide +kernel
@@ -5421,24 +5421,24 @@ lemma o230s0_3 : ((o230k0).drop 11).all (f230 11) = true := by decide +kernel
 lemma o230s0 : (o230k0).all (f230 11) = true :=
   all_first o230k0 (f230 11) 3 o230s0_0 (all_next o230k0 (f230 11) 3 5 o230s0_1 (all_next o230k0 (f230 11) 8 3 o230s0_2 o230s0_3))
 lemma o230_0 : ((r230).take 1).all (f230 12) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 9 ((r230).take 1) (by decide +kernel) o230s0
-def o230k1 : List St := (((r230).drop 1).take 1).flatMap (kidsL true 64356335355 m230 g230 11)
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 9 ((r230).take 1) (by decide +kernel) o230s0
+def o230k1 : List St := (((r230).drop 1).take 1).flatMap (kidsL false 64356335355 m230 g230 11)
 lemma o230s1_0 : ((o230k1).take 4).all (f230 11) = true := by decide +kernel
 lemma o230s1_1 : (((o230k1).drop 4).take 8).all (f230 11) = true := by decide +kernel
 lemma o230s1_2 : ((o230k1).drop 12).all (f230 11) = true := by decide +kernel
 lemma o230s1 : (o230k1).all (f230 11) = true :=
   all_first o230k1 (f230 11) 4 o230s1_0 (all_next o230k1 (f230 11) 4 8 o230s1_1 o230s1_2)
 lemma o230_1 : (((r230).drop 1).take 1).all (f230 12) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 9 (((r230).drop 1).take 1) (by decide +kernel) o230s1
-def o230k2 : List St := (((r230).drop 2).take 1).flatMap (kidsL true 64356335355 m230 g230 11)
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 9 (((r230).drop 1).take 1) (by decide +kernel) o230s1
+def o230k2 : List St := (((r230).drop 2).take 1).flatMap (kidsL false 64356335355 m230 g230 11)
 lemma o230s2_0 : ((o230k2).take 2).all (f230 11) = true := by decide +kernel
-def o230s2k1 : List St := (((o230k2).drop 2).take 1).flatMap (kidsL true 64356335355 m230 g230 10)
+def o230s2k1 : List St := (((o230k2).drop 2).take 1).flatMap (kidsL false 64356335355 m230 g230 10)
 lemma o230s2s1_0 : ((o230s2k1).take 9).all (f230 10) = true := by decide +kernel
 lemma o230s2s1_1 : ((o230s2k1).drop 9).all (f230 10) = true := by decide +kernel
 lemma o230s2s1 : (o230s2k1).all (f230 10) = true :=
   all_first o230s2k1 (f230 10) 9 o230s2s1_0 o230s2s1_1
 lemma o230s2_1 : (((o230k2).drop 2).take 1).all (f230 11) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 8 (((o230k2).drop 2).take 1) (by decide +kernel) o230s2s1
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 8 (((o230k2).drop 2).take 1) (by decide +kernel) o230s2s1
 lemma o230s2_2 : (((o230k2).drop 3).take 3).all (f230 11) = true := by decide +kernel
 lemma o230s2_3 : (((o230k2).drop 6).take 1).all (f230 11) = true := by decide +kernel
 lemma o230s2_4 : (((o230k2).drop 7).take 2).all (f230 11) = true := by decide +kernel
@@ -5447,41 +5447,41 @@ lemma o230s2_6 : ((o230k2).drop 11).all (f230 11) = true := by decide +kernel
 lemma o230s2 : (o230k2).all (f230 11) = true :=
   all_first o230k2 (f230 11) 2 o230s2_0 (all_next o230k2 (f230 11) 2 1 o230s2_1 (all_next o230k2 (f230 11) 3 3 o230s2_2 (all_next o230k2 (f230 11) 6 1 o230s2_3 (all_next o230k2 (f230 11) 7 2 o230s2_4 (all_next o230k2 (f230 11) 9 2 o230s2_5 o230s2_6)))))
 lemma o230_2 : (((r230).drop 2).take 1).all (f230 12) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 9 (((r230).drop 2).take 1) (by decide +kernel) o230s2
-def o230k3 : List St := (((r230).drop 3).take 1).flatMap (kidsL true 64356335355 m230 g230 11)
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 9 (((r230).drop 2).take 1) (by decide +kernel) o230s2
+def o230k3 : List St := (((r230).drop 3).take 1).flatMap (kidsL false 64356335355 m230 g230 11)
 lemma o230s3_0 : ((o230k3).take 14).all (f230 11) = true := by decide +kernel
 lemma o230s3_1 : ((o230k3).drop 14).all (f230 11) = true := by decide +kernel
 lemma o230s3 : (o230k3).all (f230 11) = true :=
   all_first o230k3 (f230 11) 14 o230s3_0 o230s3_1
 lemma o230_3 : (((r230).drop 3).take 1).all (f230 12) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 9 (((r230).drop 3).take 1) (by decide +kernel) o230s3
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 9 (((r230).drop 3).take 1) (by decide +kernel) o230s3
 lemma o230_4 : (((r230).drop 4).take 1).all (f230 12) = true := by decide +kernel
-def o230k5 : List St := ((r230).drop 5).flatMap (kidsL true 64356335355 m230 g230 11)
+def o230k5 : List St := ((r230).drop 5).flatMap (kidsL false 64356335355 m230 g230 11)
 lemma o230s5_0 : ((o230k5).take 1).all (f230 11) = true := by decide +kernel
-def o230s5k1 : List St := (((o230k5).drop 1).take 1).flatMap (kidsL true 64356335355 m230 g230 10)
+def o230s5k1 : List St := (((o230k5).drop 1).take 1).flatMap (kidsL false 64356335355 m230 g230 10)
 lemma o230s5s1_0 : ((o230s5k1).take 7).all (f230 10) = true := by decide +kernel
 lemma o230s5s1_1 : (((o230s5k1).drop 7).take 5).all (f230 10) = true := by decide +kernel
-def o230s5s1k2 : List St := (((o230s5k1).drop 12).take 1).flatMap (kidsL true 64356335355 m230 g230 9)
+def o230s5s1k2 : List St := (((o230s5k1).drop 12).take 1).flatMap (kidsL false 64356335355 m230 g230 9)
 lemma o230s5s1s2_0 : ((o230s5s1k2).take 15).all (f230 9) = true := by decide +kernel
 lemma o230s5s1s2_1 : ((o230s5s1k2).drop 15).all (f230 9) = true := by decide +kernel
 lemma o230s5s1s2 : (o230s5s1k2).all (f230 9) = true :=
   all_first o230s5s1k2 (f230 9) 15 o230s5s1s2_0 o230s5s1s2_1
 lemma o230s5s1_2 : (((o230s5k1).drop 12).take 1).all (f230 10) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 7 (((o230s5k1).drop 12).take 1) (by decide +kernel) o230s5s1s2
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 7 (((o230s5k1).drop 12).take 1) (by decide +kernel) o230s5s1s2
 lemma o230s5s1_3 : ((o230s5k1).drop 13).all (f230 10) = true := by decide +kernel
 lemma o230s5s1 : (o230s5k1).all (f230 10) = true :=
   all_first o230s5k1 (f230 10) 7 o230s5s1_0 (all_next o230s5k1 (f230 10) 7 5 o230s5s1_1 (all_next o230s5k1 (f230 10) 12 1 o230s5s1_2 o230s5s1_3))
 lemma o230s5_1 : (((o230k5).drop 1).take 1).all (f230 11) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 8 (((o230k5).drop 1).take 1) (by decide +kernel) o230s5s1
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 8 (((o230k5).drop 1).take 1) (by decide +kernel) o230s5s1
 lemma o230s5_2 : (((o230k5).drop 2).take 2).all (f230 11) = true := by decide +kernel
-def o230s5k3 : List St := (((o230k5).drop 4).take 1).flatMap (kidsL true 64356335355 m230 g230 10)
+def o230s5k3 : List St := (((o230k5).drop 4).take 1).flatMap (kidsL false 64356335355 m230 g230 10)
 lemma o230s5s3_0 : ((o230s5k3).take 7).all (f230 10) = true := by decide +kernel
 lemma o230s5s3_1 : (((o230s5k3).drop 7).take 1).all (f230 10) = true := by decide +kernel
 lemma o230s5s3_2 : ((o230s5k3).drop 8).all (f230 10) = true := by decide +kernel
 lemma o230s5s3 : (o230s5k3).all (f230 10) = true :=
   all_first o230s5k3 (f230 10) 7 o230s5s3_0 (all_next o230s5k3 (f230 10) 7 1 o230s5s3_1 o230s5s3_2)
 lemma o230s5_3 : (((o230k5).drop 4).take 1).all (f230 11) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 8 (((o230k5).drop 4).take 1) (by decide +kernel) o230s5s3
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 8 (((o230k5).drop 4).take 1) (by decide +kernel) o230s5s3
 lemma o230s5_4 : (((o230k5).drop 5).take 1).all (f230 11) = true := by decide +kernel
 lemma o230s5_5 : (((o230k5).drop 6).take 3).all (f230 11) = true := by decide +kernel
 lemma o230s5_6 : (((o230k5).drop 9).take 2).all (f230 11) = true := by decide +kernel
@@ -5492,22 +5492,22 @@ lemma o230s5_10 : ((o230k5).drop 27).all (f230 11) = true := by decide +kernel
 lemma o230s5 : (o230k5).all (f230 11) = true :=
   all_first o230k5 (f230 11) 1 o230s5_0 (all_next o230k5 (f230 11) 1 1 o230s5_1 (all_next o230k5 (f230 11) 2 2 o230s5_2 (all_next o230k5 (f230 11) 4 1 o230s5_3 (all_next o230k5 (f230 11) 5 1 o230s5_4 (all_next o230k5 (f230 11) 6 3 o230s5_5 (all_next o230k5 (f230 11) 9 2 o230s5_6 (all_next o230k5 (f230 11) 11 2 o230s5_7 (all_next o230k5 (f230 11) 13 2 o230s5_8 (all_next o230k5 (f230 11) 15 12 o230s5_9 o230s5_10)))))))))
 lemma o230_5 : ((r230).drop 5).all (f230 12) = true :=
-  expand_refute true 64356335355 2041157819 62315177536 m230 g230 9 ((r230).drop 5) (by decide +kernel) o230s5
+  expand_refute false 64356335355 2041157819 62315177536 m230 g230 9 ((r230).drop 5) (by decide +kernel) o230s5
 lemma o230 : (r230).all (f230 12) = true :=
   all_first r230 (f230 12) 1 o230_0 (all_next r230 (f230 12) 1 1 o230_1 (all_next r230 (f230 12) 2 1 o230_2 (all_next r230 (f230 12) 3 1 o230_3 (all_next r230 (f230 12) 4 1 o230_4 o230_5))))
 lemma s230 : SubR 64356335355 12 := pSub c230 (ball_cons s220 (ball_cons s211 (ball_cons s215 (ball_cons s223 (ball_cons s217 (ball_cons s165 (ball_cons s179 (ball_cons s184 (ball_cons s191 (ball_cons s198 (ball_cons s175 (ball_cons s182 (ball_cons s102 (ball_cons s127 (ball_cons s148 (ball_cons s169 (ball_cons s178 (ball_cons s180 (ball_cons s194 (ball_cons s207 (ball_cons s208 (ball_cons s89 (ball_cons s90 (ball_cons s91 (ball_cons s92 ball_nil))))))))))))))))))))))))) o230
 lemma s231 : SubR 66537906045 12 :=
-  permSubRefuteBy [(31,32),(25,26),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s230
+  permSubRefute1By [(31,32),(25,26),(19,20),(13,14),(7,8),(1,2)] (by decide +kernel) (by decide +kernel) (by decide +kernel) s230
 def l232 : List (ℕ × ℕ) := [(1056698240,10),(33814218719,11),(51266911215,12),(55616683251,10),(68719472703,12),(33294251999,11),(1073741760,11),(49073544045,10),(57811623285,11),(67628691328,11),(66537906045,13),(64356335355,13),(68719476672,13),(801045440,10)]
 def g232 : ℕ := 0x820820820820820820820
 def b232 : ℕ := 0x8e08208a28e28a18e18a3
 def m232 : ℕ := Nat.sub (Nat.shiftLeft 1 315) 1
 def w232 : List W := mkIw 68719476735 2042206655 l232
-abbrev f232 := fnN true 68719476735 2042206655 66677270080 m232 g232
+abbrev f232 := fnN false 68719476735 2042206655 66677270080 m232 g232
 abbrev r232 := rsN m232 g232 b232 13 w232
 lemma c232 : chkN 68719476735 2042206655 66677270080 m232 g232 b232 13 l232 w232 = true := by decide +kernel
-def o232k : List St := (r232).flatMap (kidsL true 68719476735 m232 g232 12)
-def o232ek0 : List St := ((o232k).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+def o232k : List St := (r232).flatMap (kidsL false 68719476735 m232 g232 12)
+def o232ek0 : List St := ((o232k).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es0_0 : ((o232ek0).take 8).all (f232 11) = true := by decide +kernel
 lemma o232es0_1 : (((o232ek0).drop 8).take 1).all (f232 11) = true := by decide +kernel
 lemma o232es0_2 : (((o232ek0).drop 9).take 2).all (f232 11) = true := by decide +kernel
@@ -5517,8 +5517,8 @@ lemma o232es0_5 : ((o232ek0).drop 19).all (f232 11) = true := by decide +kernel
 lemma o232es0 : (o232ek0).all (f232 11) = true :=
   all_first o232ek0 (f232 11) 8 o232es0_0 (all_next o232ek0 (f232 11) 8 1 o232es0_1 (all_next o232ek0 (f232 11) 9 2 o232es0_2 (all_next o232ek0 (f232 11) 11 4 o232es0_3 (all_next o232ek0 (f232 11) 15 4 o232es0_4 o232es0_5))))
 lemma o232e_0 : ((o232k).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 ((o232k).take 1) (by decide +kernel) o232es0
-def o232ek1 : List St := (((o232k).drop 1).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 ((o232k).take 1) (by decide +kernel) o232es0
+def o232ek1 : List St := (((o232k).drop 1).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es1_0 : ((o232ek1).take 7).all (f232 11) = true := by decide +kernel
 lemma o232es1_1 : (((o232ek1).drop 7).take 3).all (f232 11) = true := by decide +kernel
 lemma o232es1_2 : (((o232ek1).drop 10).take 3).all (f232 11) = true := by decide +kernel
@@ -5526,8 +5526,8 @@ lemma o232es1_3 : ((o232ek1).drop 13).all (f232 11) = true := by decide +kernel
 lemma o232es1 : (o232ek1).all (f232 11) = true :=
   all_first o232ek1 (f232 11) 7 o232es1_0 (all_next o232ek1 (f232 11) 7 3 o232es1_1 (all_next o232ek1 (f232 11) 10 3 o232es1_2 o232es1_3))
 lemma o232e_1 : (((o232k).drop 1).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 1).take 1) (by decide +kernel) o232es1
-def o232ek2 : List St := (((o232k).drop 2).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 1).take 1) (by decide +kernel) o232es1
+def o232ek2 : List St := (((o232k).drop 2).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es2_0 : ((o232ek2).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es2_1 : (((o232ek2).drop 4).take 5).all (f232 11) = true := by decide +kernel
 lemma o232es2_2 : (((o232ek2).drop 9).take 5).all (f232 11) = true := by decide +kernel
@@ -5536,8 +5536,8 @@ lemma o232es2_4 : ((o232ek2).drop 18).all (f232 11) = true := by decide +kernel
 lemma o232es2 : (o232ek2).all (f232 11) = true :=
   all_first o232ek2 (f232 11) 4 o232es2_0 (all_next o232ek2 (f232 11) 4 5 o232es2_1 (all_next o232ek2 (f232 11) 9 5 o232es2_2 (all_next o232ek2 (f232 11) 14 4 o232es2_3 o232es2_4)))
 lemma o232e_2 : (((o232k).drop 2).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 2).take 1) (by decide +kernel) o232es2
-def o232ek3 : List St := (((o232k).drop 3).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 2).take 1) (by decide +kernel) o232es2
+def o232ek3 : List St := (((o232k).drop 3).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es3_0 : ((o232ek3).take 6).all (f232 11) = true := by decide +kernel
 lemma o232es3_1 : (((o232ek3).drop 6).take 3).all (f232 11) = true := by decide +kernel
 lemma o232es3_2 : (((o232ek3).drop 9).take 3).all (f232 11) = true := by decide +kernel
@@ -5546,16 +5546,16 @@ lemma o232es3_4 : ((o232ek3).drop 15).all (f232 11) = true := by decide +kernel
 lemma o232es3 : (o232ek3).all (f232 11) = true :=
   all_first o232ek3 (f232 11) 6 o232es3_0 (all_next o232ek3 (f232 11) 6 3 o232es3_1 (all_next o232ek3 (f232 11) 9 3 o232es3_2 (all_next o232ek3 (f232 11) 12 3 o232es3_3 o232es3_4)))
 lemma o232e_3 : (((o232k).drop 3).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 3).take 1) (by decide +kernel) o232es3
-def o232ek4 : List St := (((o232k).drop 4).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 3).take 1) (by decide +kernel) o232es3
+def o232ek4 : List St := (((o232k).drop 4).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es4_0 : ((o232ek4).take 8).all (f232 11) = true := by decide +kernel
 lemma o232es4_1 : (((o232ek4).drop 8).take 3).all (f232 11) = true := by decide +kernel
 lemma o232es4_2 : ((o232ek4).drop 11).all (f232 11) = true := by decide +kernel
 lemma o232es4 : (o232ek4).all (f232 11) = true :=
   all_first o232ek4 (f232 11) 8 o232es4_0 (all_next o232ek4 (f232 11) 8 3 o232es4_1 o232es4_2)
 lemma o232e_4 : (((o232k).drop 4).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 4).take 1) (by decide +kernel) o232es4
-def o232ek5 : List St := (((o232k).drop 5).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 4).take 1) (by decide +kernel) o232es4
+def o232ek5 : List St := (((o232k).drop 5).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es5_0 : ((o232ek5).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es5_1 : (((o232ek5).drop 4).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es5_2 : (((o232ek5).drop 8).take 2).all (f232 11) = true := by decide +kernel
@@ -5567,8 +5567,8 @@ lemma o232es5_7 : ((o232ek5).drop 21).all (f232 11) = true := by decide +kernel
 lemma o232es5 : (o232ek5).all (f232 11) = true :=
   all_first o232ek5 (f232 11) 4 o232es5_0 (all_next o232ek5 (f232 11) 4 4 o232es5_1 (all_next o232ek5 (f232 11) 8 2 o232es5_2 (all_next o232ek5 (f232 11) 10 2 o232es5_3 (all_next o232ek5 (f232 11) 12 1 o232es5_4 (all_next o232ek5 (f232 11) 13 5 o232es5_5 (all_next o232ek5 (f232 11) 18 3 o232es5_6 o232es5_7))))))
 lemma o232e_5 : (((o232k).drop 5).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 5).take 1) (by decide +kernel) o232es5
-def o232ek6 : List St := (((o232k).drop 6).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 5).take 1) (by decide +kernel) o232es5
+def o232ek6 : List St := (((o232k).drop 6).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es6_0 : ((o232ek6).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es6_1 : (((o232ek6).drop 4).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es6_2 : (((o232ek6).drop 8).take 2).all (f232 11) = true := by decide +kernel
@@ -5579,8 +5579,8 @@ lemma o232es6_6 : ((o232ek6).drop 16).all (f232 11) = true := by decide +kernel
 lemma o232es6 : (o232ek6).all (f232 11) = true :=
   all_first o232ek6 (f232 11) 4 o232es6_0 (all_next o232ek6 (f232 11) 4 4 o232es6_1 (all_next o232ek6 (f232 11) 8 2 o232es6_2 (all_next o232ek6 (f232 11) 10 2 o232es6_3 (all_next o232ek6 (f232 11) 12 1 o232es6_4 (all_next o232ek6 (f232 11) 13 3 o232es6_5 o232es6_6)))))
 lemma o232e_6 : (((o232k).drop 6).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 6).take 1) (by decide +kernel) o232es6
-def o232ek7 : List St := (((o232k).drop 7).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 6).take 1) (by decide +kernel) o232es6
+def o232ek7 : List St := (((o232k).drop 7).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es7_0 : ((o232ek7).take 1).all (f232 11) = true := by decide +kernel
 lemma o232es7_1 : (((o232ek7).drop 1).take 5).all (f232 11) = true := by decide +kernel
 lemma o232es7_2 : (((o232ek7).drop 6).take 4).all (f232 11) = true := by decide +kernel
@@ -5591,41 +5591,41 @@ lemma o232es7_6 : ((o232ek7).drop 19).all (f232 11) = true := by decide +kernel
 lemma o232es7 : (o232ek7).all (f232 11) = true :=
   all_first o232ek7 (f232 11) 1 o232es7_0 (all_next o232ek7 (f232 11) 1 5 o232es7_1 (all_next o232ek7 (f232 11) 6 4 o232es7_2 (all_next o232ek7 (f232 11) 10 1 o232es7_3 (all_next o232ek7 (f232 11) 11 2 o232es7_4 (all_next o232ek7 (f232 11) 13 6 o232es7_5 o232es7_6)))))
 lemma o232e_7 : (((o232k).drop 7).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 7).take 1) (by decide +kernel) o232es7
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 7).take 1) (by decide +kernel) o232es7
 lemma o232e_8 : (((o232k).drop 8).take 1).all (f232 12) = true := by decide +kernel
-def o232ek9 : List St := (((o232k).drop 9).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+def o232ek9 : List St := (((o232k).drop 9).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es9_0 : ((o232ek9).take 11).all (f232 11) = true := by decide +kernel
 lemma o232es9_1 : ((o232ek9).drop 11).all (f232 11) = true := by decide +kernel
 lemma o232es9 : (o232ek9).all (f232 11) = true :=
   all_first o232ek9 (f232 11) 11 o232es9_0 o232es9_1
 lemma o232e_9 : (((o232k).drop 9).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 9).take 1) (by decide +kernel) o232es9
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 9).take 1) (by decide +kernel) o232es9
 lemma o232e_10 : (((o232k).drop 10).take 1).all (f232 12) = true := by decide +kernel
 lemma o232e_11 : (((o232k).drop 11).take 1).all (f232 12) = true := by decide +kernel
-def o232ek12 : List St := (((o232k).drop 12).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+def o232ek12 : List St := (((o232k).drop 12).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es12_0 : ((o232ek12).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es12_1 : (((o232ek12).drop 4).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es12_2 : ((o232ek12).drop 8).all (f232 11) = true := by decide +kernel
 lemma o232es12 : (o232ek12).all (f232 11) = true :=
   all_first o232ek12 (f232 11) 4 o232es12_0 (all_next o232ek12 (f232 11) 4 4 o232es12_1 o232es12_2)
 lemma o232e_12 : (((o232k).drop 12).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 12).take 1) (by decide +kernel) o232es12
-def o232ek13 : List St := (((o232k).drop 13).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 12).take 1) (by decide +kernel) o232es12
+def o232ek13 : List St := (((o232k).drop 13).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es13_0 : ((o232ek13).take 6).all (f232 11) = true := by decide +kernel
 lemma o232es13_1 : ((o232ek13).drop 6).all (f232 11) = true := by decide +kernel
 lemma o232es13 : (o232ek13).all (f232 11) = true :=
   all_first o232ek13 (f232 11) 6 o232es13_0 o232es13_1
 lemma o232e_13 : (((o232k).drop 13).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 13).take 1) (by decide +kernel) o232es13
-def o232ek14 : List St := (((o232k).drop 14).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 13).take 1) (by decide +kernel) o232es13
+def o232ek14 : List St := (((o232k).drop 14).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es14_0 : ((o232ek14).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es14_1 : (((o232ek14).drop 4).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es14_2 : ((o232ek14).drop 8).all (f232 11) = true := by decide +kernel
 lemma o232es14 : (o232ek14).all (f232 11) = true :=
   all_first o232ek14 (f232 11) 4 o232es14_0 (all_next o232ek14 (f232 11) 4 4 o232es14_1 o232es14_2)
 lemma o232e_14 : (((o232k).drop 14).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 14).take 1) (by decide +kernel) o232es14
-def o232ek15 : List St := (((o232k).drop 15).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 14).take 1) (by decide +kernel) o232es14
+def o232ek15 : List St := (((o232k).drop 15).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es15_0 : ((o232ek15).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es15_1 : (((o232ek15).drop 4).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es15_2 : (((o232ek15).drop 8).take 2).all (f232 11) = true := by decide +kernel
@@ -5633,23 +5633,23 @@ lemma o232es15_3 : ((o232ek15).drop 10).all (f232 11) = true := by decide +kerne
 lemma o232es15 : (o232ek15).all (f232 11) = true :=
   all_first o232ek15 (f232 11) 4 o232es15_0 (all_next o232ek15 (f232 11) 4 4 o232es15_1 (all_next o232ek15 (f232 11) 8 2 o232es15_2 o232es15_3))
 lemma o232e_15 : (((o232k).drop 15).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 15).take 1) (by decide +kernel) o232es15
-def o232ek16 : List St := (((o232k).drop 16).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 15).take 1) (by decide +kernel) o232es15
+def o232ek16 : List St := (((o232k).drop 16).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es16_0 : ((o232ek16).take 11).all (f232 11) = true := by decide +kernel
 lemma o232es16_1 : ((o232ek16).drop 11).all (f232 11) = true := by decide +kernel
 lemma o232es16 : (o232ek16).all (f232 11) = true :=
   all_first o232ek16 (f232 11) 11 o232es16_0 o232es16_1
 lemma o232e_16 : (((o232k).drop 16).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 16).take 1) (by decide +kernel) o232es16
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 16).take 1) (by decide +kernel) o232es16
 lemma o232e_17 : (((o232k).drop 17).take 1).all (f232 12) = true := by decide +kernel
-def o232ek18 : List St := (((o232k).drop 18).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
-def o232es18k0 : List St := ((o232ek18).take 1).flatMap (kidsL true 68719476735 m232 g232 10)
+def o232ek18 : List St := (((o232k).drop 18).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
+def o232es18k0 : List St := ((o232ek18).take 1).flatMap (kidsL false 68719476735 m232 g232 10)
 lemma o232es18s0_0 : ((o232es18k0).take 19).all (f232 10) = true := by decide +kernel
 lemma o232es18s0_1 : ((o232es18k0).drop 19).all (f232 10) = true := by decide +kernel
 lemma o232es18s0 : (o232es18k0).all (f232 10) = true :=
   all_first o232es18k0 (f232 10) 19 o232es18s0_0 o232es18s0_1
 lemma o232es18_0 : ((o232ek18).take 1).all (f232 11) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 8 ((o232ek18).take 1) (by decide +kernel) o232es18s0
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 8 ((o232ek18).take 1) (by decide +kernel) o232es18s0
 lemma o232es18_1 : (((o232ek18).drop 1).take 6).all (f232 11) = true := by decide +kernel
 lemma o232es18_2 : (((o232ek18).drop 7).take 2).all (f232 11) = true := by decide +kernel
 lemma o232es18_3 : (((o232ek18).drop 9).take 1).all (f232 11) = true := by decide +kernel
@@ -5660,8 +5660,8 @@ lemma o232es18_7 : ((o232ek18).drop 19).all (f232 11) = true := by decide +kerne
 lemma o232es18 : (o232ek18).all (f232 11) = true :=
   all_first o232ek18 (f232 11) 1 o232es18_0 (all_next o232ek18 (f232 11) 1 6 o232es18_1 (all_next o232ek18 (f232 11) 7 2 o232es18_2 (all_next o232ek18 (f232 11) 9 1 o232es18_3 (all_next o232ek18 (f232 11) 10 2 o232es18_4 (all_next o232ek18 (f232 11) 12 3 o232es18_5 (all_next o232ek18 (f232 11) 15 4 o232es18_6 o232es18_7))))))
 lemma o232e_18 : (((o232k).drop 18).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 18).take 1) (by decide +kernel) o232es18
-def o232ek19 : List St := (((o232k).drop 19).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 18).take 1) (by decide +kernel) o232es18
+def o232ek19 : List St := (((o232k).drop 19).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es19_0 : ((o232ek19).take 1).all (f232 11) = true := by decide +kernel
 lemma o232es19_1 : (((o232ek19).drop 1).take 6).all (f232 11) = true := by decide +kernel
 lemma o232es19_2 : (((o232ek19).drop 7).take 2).all (f232 11) = true := by decide +kernel
@@ -5673,25 +5673,25 @@ lemma o232es19_7 : ((o232ek19).drop 20).all (f232 11) = true := by decide +kerne
 lemma o232es19 : (o232ek19).all (f232 11) = true :=
   all_first o232ek19 (f232 11) 1 o232es19_0 (all_next o232ek19 (f232 11) 1 6 o232es19_1 (all_next o232ek19 (f232 11) 7 2 o232es19_2 (all_next o232ek19 (f232 11) 9 1 o232es19_3 (all_next o232ek19 (f232 11) 10 2 o232es19_4 (all_next o232ek19 (f232 11) 12 3 o232es19_5 (all_next o232ek19 (f232 11) 15 5 o232es19_6 o232es19_7))))))
 lemma o232e_19 : (((o232k).drop 19).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 19).take 1) (by decide +kernel) o232es19
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 19).take 1) (by decide +kernel) o232es19
 lemma o232e_20 : (((o232k).drop 20).take 1).all (f232 12) = true := by decide +kernel
-def o232ek21 : List St := (((o232k).drop 21).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+def o232ek21 : List St := (((o232k).drop 21).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es21_0 : ((o232ek21).take 9).all (f232 11) = true := by decide +kernel
 lemma o232es21_1 : ((o232ek21).drop 9).all (f232 11) = true := by decide +kernel
 lemma o232es21 : (o232ek21).all (f232 11) = true :=
   all_first o232ek21 (f232 11) 9 o232es21_0 o232es21_1
 lemma o232e_21 : (((o232k).drop 21).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 21).take 1) (by decide +kernel) o232es21
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 21).take 1) (by decide +kernel) o232es21
 lemma o232e_22 : (((o232k).drop 22).take 2).all (f232 12) = true := by decide +kernel
 lemma o232e_23 : (((o232k).drop 24).take 1).all (f232 12) = true := by decide +kernel
-def o232ek24 : List St := (((o232k).drop 25).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+def o232ek24 : List St := (((o232k).drop 25).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es24_0 : ((o232ek24).take 6).all (f232 11) = true := by decide +kernel
 lemma o232es24_1 : ((o232ek24).drop 6).all (f232 11) = true := by decide +kernel
 lemma o232es24 : (o232ek24).all (f232 11) = true :=
   all_first o232ek24 (f232 11) 6 o232es24_0 o232es24_1
 lemma o232e_24 : (((o232k).drop 25).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 25).take 1) (by decide +kernel) o232es24
-def o232ek25 : List St := (((o232k).drop 26).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 25).take 1) (by decide +kernel) o232es24
+def o232ek25 : List St := (((o232k).drop 26).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es25_0 : ((o232ek25).take 5).all (f232 11) = true := by decide +kernel
 lemma o232es25_1 : (((o232ek25).drop 5).take 1).all (f232 11) = true := by decide +kernel
 lemma o232es25_2 : (((o232ek25).drop 6).take 5).all (f232 11) = true := by decide +kernel
@@ -5699,15 +5699,15 @@ lemma o232es25_3 : ((o232ek25).drop 11).all (f232 11) = true := by decide +kerne
 lemma o232es25 : (o232ek25).all (f232 11) = true :=
   all_first o232ek25 (f232 11) 5 o232es25_0 (all_next o232ek25 (f232 11) 5 1 o232es25_1 (all_next o232ek25 (f232 11) 6 5 o232es25_2 o232es25_3))
 lemma o232e_25 : (((o232k).drop 26).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 26).take 1) (by decide +kernel) o232es25
-def o232ek26 : List St := (((o232k).drop 27).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 26).take 1) (by decide +kernel) o232es25
+def o232ek26 : List St := (((o232k).drop 27).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es26_0 : ((o232ek26).take 11).all (f232 11) = true := by decide +kernel
 lemma o232es26_1 : ((o232ek26).drop 11).all (f232 11) = true := by decide +kernel
 lemma o232es26 : (o232ek26).all (f232 11) = true :=
   all_first o232ek26 (f232 11) 11 o232es26_0 o232es26_1
 lemma o232e_26 : (((o232k).drop 27).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 27).take 1) (by decide +kernel) o232es26
-def o232ek27 : List St := (((o232k).drop 28).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 27).take 1) (by decide +kernel) o232es26
+def o232ek27 : List St := (((o232k).drop 28).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es27_0 : ((o232ek27).take 1).all (f232 11) = true := by decide +kernel
 lemma o232es27_1 : (((o232ek27).drop 1).take 2).all (f232 11) = true := by decide +kernel
 lemma o232es27_2 : (((o232ek27).drop 3).take 4).all (f232 11) = true := by decide +kernel
@@ -5715,9 +5715,9 @@ lemma o232es27_3 : ((o232ek27).drop 7).all (f232 11) = true := by decide +kernel
 lemma o232es27 : (o232ek27).all (f232 11) = true :=
   all_first o232ek27 (f232 11) 1 o232es27_0 (all_next o232ek27 (f232 11) 1 2 o232es27_1 (all_next o232ek27 (f232 11) 3 4 o232es27_2 o232es27_3))
 lemma o232e_27 : (((o232k).drop 28).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 28).take 1) (by decide +kernel) o232es27
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 28).take 1) (by decide +kernel) o232es27
 lemma o232e_28 : (((o232k).drop 29).take 1).all (f232 12) = true := by decide +kernel
-def o232ek29 : List St := (((o232k).drop 30).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+def o232ek29 : List St := (((o232k).drop 30).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es29_0 : ((o232ek29).take 4).all (f232 11) = true := by decide +kernel
 lemma o232es29_1 : (((o232ek29).drop 4).take 6).all (f232 11) = true := by decide +kernel
 lemma o232es29_2 : (((o232ek29).drop 10).take 2).all (f232 11) = true := by decide +kernel
@@ -5725,22 +5725,22 @@ lemma o232es29_3 : ((o232ek29).drop 12).all (f232 11) = true := by decide +kerne
 lemma o232es29 : (o232ek29).all (f232 11) = true :=
   all_first o232ek29 (f232 11) 4 o232es29_0 (all_next o232ek29 (f232 11) 4 6 o232es29_1 (all_next o232ek29 (f232 11) 10 2 o232es29_2 o232es29_3))
 lemma o232e_29 : (((o232k).drop 30).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 30).take 1) (by decide +kernel) o232es29
-def o232ek30 : List St := (((o232k).drop 31).take 1).flatMap (kidsL true 68719476735 m232 g232 11)
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 30).take 1) (by decide +kernel) o232es29
+def o232ek30 : List St := (((o232k).drop 31).take 1).flatMap (kidsL false 68719476735 m232 g232 11)
 lemma o232es30_0 : ((o232ek30).take 16).all (f232 11) = true := by decide +kernel
 lemma o232es30_1 : ((o232ek30).drop 16).all (f232 11) = true := by decide +kernel
 lemma o232es30 : (o232ek30).all (f232 11) = true :=
   all_first o232ek30 (f232 11) 16 o232es30_0 o232es30_1
 lemma o232e_30 : (((o232k).drop 31).take 1).all (f232 12) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 31).take 1) (by decide +kernel) o232es30
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 9 (((o232k).drop 31).take 1) (by decide +kernel) o232es30
 lemma o232e_31 : ((o232k).drop 32).all (f232 12) = true := by decide +kernel
 lemma o232e : (o232k).all (f232 12) = true :=
   all_first o232k (f232 12) 1 o232e_0 (all_next o232k (f232 12) 1 1 o232e_1 (all_next o232k (f232 12) 2 1 o232e_2 (all_next o232k (f232 12) 3 1 o232e_3 (all_next o232k (f232 12) 4 1 o232e_4 (all_next o232k (f232 12) 5 1 o232e_5 (all_next o232k (f232 12) 6 1 o232e_6 (all_next o232k (f232 12) 7 1 o232e_7 (all_next o232k (f232 12) 8 1 o232e_8 (all_next o232k (f232 12) 9 1 o232e_9 (all_next o232k (f232 12) 10 1 o232e_10 (all_next o232k (f232 12) 11 1 o232e_11 (all_next o232k (f232 12) 12 1 o232e_12 (all_next o232k (f232 12) 13 1 o232e_13 (all_next o232k (f232 12) 14 1 o232e_14 (all_next o232k (f232 12) 15 1 o232e_15 (all_next o232k (f232 12) 16 1 o232e_16 (all_next o232k (f232 12) 17 1 o232e_17 (all_next o232k (f232 12) 18 1 o232e_18 (all_next o232k (f232 12) 19 1 o232e_19 (all_next o232k (f232 12) 20 1 o232e_20 (all_next o232k (f232 12) 21 1 o232e_21 (all_next o232k (f232 12) 22 2 o232e_22 (all_next o232k (f232 12) 24 1 o232e_23 (all_next o232k (f232 12) 25 1 o232e_24 (all_next o232k (f232 12) 26 1 o232e_25 (all_next o232k (f232 12) 27 1 o232e_26 (all_next o232k (f232 12) 28 1 o232e_27 (all_next o232k (f232 12) 29 1 o232e_28 (all_next o232k (f232 12) 30 1 o232e_29 (all_next o232k (f232 12) 31 1 o232e_30 o232e_31))))))))))))))))))))))))))))))
 lemma o232 : (r232).all (f232 13) = true :=
-  expand_refute true 68719476735 2042206655 66677270080 m232 g232 10 (r232) (by decide +kernel) o232e
+  expand_refute false 68719476735 2042206655 66677270080 m232 g232 10 (r232) (by decide +kernel) o232e
 lemma main_refute : SubR CELL_FULL 13 := pSub c232 (ball_cons s167 (ball_cons s213 (ball_cons s229 (ball_cons s184 (ball_cons s227 (ball_cons s210 (ball_cons s209 (ball_cons s183 (ball_cons s226 (ball_cons s222 (ball_cons s231 (ball_cons s230 (ball_cons s228 (ball_cons s164 ball_nil)))))))))))))) o232
 end Checks
-theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 13)
+theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 13) (hNot : PEqualNP.NotBracket.notCount C ≤ 1)
     (hrep : PEqualNP.Represents.Represents (fun (u : Fin 6) (v : Fin 6) => (2042206655 : ℕ).testBit (6 * u.val + v.val)) C) : False := by
   have hinv : ∀ i, inAvailM CELL_FULL (avMOf INP_ALL CELL_FULL) (beh X_FULL i) := by
     intro i; by_cases h : i < 12
@@ -5760,7 +5760,8 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
     rw [← hGOAL_eq, beh, stepAll_eq, List.map_map]
     congr 1; unfold X_FULL; rw [List.map_map]
     apply List.map_congr_left; intro p _; exact hrep p.1 p.2
-  have hb := buildT_mono_k (buildT_mono_t (to_buildM hCELL C.gates hF hTARGET_proper.1 hTARGET_proper.2.1 12 X_FULL (avMOf INP_ALL CELL_FULL) hX_wlen hX_len hinv C.output hfin) (show C.gates.length ≤ 13 from hs)) (show C.gates.length ≤ 13 from hs)
+  have counted : notCountG C.gates ≤ 1 := (notCountG_eq_notCount C).le.trans hNot
+  have hb := buildT_mono_k (buildT_mono_t (to_buildM1 hCELL C.gates hF hTARGET_proper.1 hTARGET_proper.2.1 12 X_FULL (avMOf INP_ALL CELL_FULL) hX_wlen hX_len hinv C.output hfin) counted) (show C.gates.length ≤ 13 from hs)
   rw [← hTARGET_proper.2.2] at hb
   exact main_refute hb
 end PEqualNP.Outside.V_meta_124876__k14_aux
@@ -5801,6 +5802,6 @@ theorem PEqualNP.Outside.V_meta_124876__k14 : (∃ C : PEqualNP.CircuitLowerBoun
   PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 2042206655 (6 * i.val + j.val)) C →
   14 ≤ C.size) := by
   refine ⟨⟨wit, legal, earlier, by decide, by decide, by decide +kernel⟩, ?_⟩
-  intro C hf _ _ hr
+  intro C hf _ hNot hr
   by_contra hlt
-  exact PEqualNP.Outside.V_meta_124876__k14_aux.refute_core C (fun g hg => ⟨(hf g hg).1, (hf g hg).2⟩) (by omega) hr
+  exact PEqualNP.Outside.V_meta_124876__k14_aux.refute_core C (fun g hg => ⟨(hf g hg).1, (hf g hg).2⟩) (by omega) hNot hr
