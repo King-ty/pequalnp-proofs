@@ -1,6 +1,4 @@
-import Mathlib
 import PEqualNP.Defs
-import PEqualNP.Library.LRAT.LinkN2
 namespace PEqualNP.Outside.V_meta_129565__k11
 open PEqualNP.CircuitLowerBounds
 abbrev Sig := BitVec 64
