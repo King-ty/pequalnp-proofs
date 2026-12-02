@@ -6018,55 +6018,185 @@ theorem failAt_sound {T : Sig} {ws : List Sig} {a b : Row} {cap : Nat}
   exact hd (beq_iff_eq.mp (List.all_eq_true.mp h.2 v (List.mem_toFinset.mp hv)))
 
 
-def separatesFail (T : Sig) (ws : List Sig) : Bool :=
-  (List.finRange 64).any fun p => (List.finRange 64).any fun q => failAt T ws p q
-theorem separatesFail_sound {T : Sig} {ws : List Sig} {cap : Nat}
-    (hf : separatesFail T ws = true) : Impossible true T cap ws.toFinset := by
-  obtain ⟨p, _, hp⟩ := List.any_eq_true.mp hf
-  obtain ⟨q, _, hq⟩ := List.any_eq_true.mp hp
-  exact failAt_sound hq
+private def rowPairs : List (Row × Row) := [(26, 58), (45, 47), (0, 8), (7, 15), (32, 34), (5, 37), (11, 15), (1, 5), (38, 39), (14, 15), (4, 5), (0, 13), (7, 39), (18, 50), (24, 56), (37, 40), (37, 45)]
+def terminal (leaf : Nat → List Nat → Bool) (goal : Sig) (cap : Nat) (ws : List Sig) : Bool :=
+  (decide ws.Nodup && leaf cap (ws.map BitVec.toNat)) ||
+  rowPairs.any (fun z => failAt goal ws z.1 z.2)
 
-def treeTest (leaf : Nat → List Nat → Bool) (goal : Sig) : Nat → Nat → List Sig → Bool
-  | 0, cap, ws =>
-    (decide ws.Nodup && leaf cap (ws.map BitVec.toNat)) || separatesFail goal ws
-  | d + 1, cap, ws =>
-    (decide ws.Nodup && leaf cap (ws.map BitVec.toNat)) || separatesFail goal ws ||
-      stepOK goal cap ws (treeTest leaf goal d (cap - 1))
-
-theorem treeSound {leaf : Nat → List Nat → Bool} {goal : Sig}
+theorem terminal_sound {leaf : Nat → List Nat → Bool} {goal : Sig}
     (sound : ∀ {cap : Nat} {l : List Nat}, (l.map W).Nodup → leaf cap l = true →
-      Impossible true goal cap (l.map W).toFinset) {depth cap : Nat} {ws : List Sig}
-    (h : treeTest leaf goal depth cap ws = true) : Impossible true goal cap ws.toFinset := by
-  have stop {cap : Nat} {ws : List Sig}
-      (h : (decide ws.Nodup && leaf cap (ws.map BitVec.toNat)) = true) :
-      Impossible true goal cap ws.toFinset := by
-    have eq : (ws.map BitVec.toNat).map W = ws := by
-      simp [List.map_map, Function.comp_def, W]
-    obtain ⟨hn, hl⟩ := Bool.and_eq_true_iff.mp h
-    have ok : ((ws.map BitVec.toNat).map W).Nodup := eq.symm ▸ of_decide_eq_true hn
-    simpa only [eq] using sound ok hl
-  induction depth generalizing cap ws with
-  | zero =>
-    rcases Bool.or_eq_true_iff.mp h with hl | hf
-    · exact stop hl
-    · exact separatesFail_sound hf
-  | succ d ih =>
-    rcases Bool.or_eq_true_iff.mp h with keep | go
-    · rcases Bool.or_eq_true_iff.mp keep with hl | hf
-      · exact stop hl
-      · exact separatesFail_sound hf
-    · exact checkedStep go (fun _ he => ih he)
+      Impossible true goal cap (l.map W).toFinset) {cap : Nat} {ws : List Sig}
+    (h : terminal leaf goal cap ws = true) : Impossible true goal cap ws.toFinset := by
+  rcases Bool.or_eq_true_iff.mp h with hl | hf
+  · have e : (ws.map BitVec.toNat).map W = ws := by simp [List.map_map, Function.comp_def, W]
+    obtain ⟨hn, hl⟩ := Bool.and_eq_true_iff.mp hl
+    have ok : ((ws.map BitVec.toNat).map W).Nodup := e.symm ▸ of_decide_eq_true hn
+    simpa only [e] using sound ok hl
+  · obtain ⟨_, _, hq⟩ := List.any_eq_true.mp hf
+    exact failAt_sound hq
 
+abbrev States := List (Nat × List Sig)
+def inStates (states : States) (cap : Nat) (w : List Sig) : Bool :=
+  states.any (fun row => row.1 == cap && row.2.toFinset == w.toFinset)
+def memoRow (leaf : Nat → List Nat → Bool) (goal : Sig) (states : States) (row : Nat × List Sig) : Bool :=
+  decide (0 < row.1) && stepOK goal row.1 row.2 (fun v =>
+    terminal leaf goal (row.1 - 1) v || inStates states (row.1 - 1) v)
+def memoOK (leaf : Nat → List Nat → Bool) (goal : Sig) (states : States) : Bool :=
+  states.all (memoRow leaf goal states)
 
-private def targetBase : List (Nat × Nat × Nat) := [(0, 4, 5), (1, 0, 2), (2, 1, 5), (3, 0, 8), (4, 34, 50), (5, 5, 37)]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-private theorem targetOK : baseOK targetPlain [0,1,2,3,4,5] targetBase = true := by decide +kernel
+theorem memoSound {leaf : Nat → List Nat → Bool} {goal : Sig} {states : States}
+    (sound : ∀ {cap : Nat} {l : List Nat}, (l.map W).Nodup → leaf cap l = true →
+      Impossible true goal cap (l.map W).toFinset) (all : memoOK leaf goal states = true) :
+    ∀ (cap : Nat) (ws : List Sig), inStates states cap ws = true → Impossible true goal cap ws.toFinset := by
+  intro cap
+  induction cap using Nat.strong_induction_on with
+  | ind cap ih =>
+    intro ws hm
+    obtain ⟨row, hrow, eq⟩ := List.any_eq_true.mp hm
+    obtain ⟨hc, hs⟩ := Bool.and_eq_true_iff.mp eq
+    have ec : row.1 = cap := beq_iff_eq.mp hc
+    have es : row.2.toFinset = ws.toFinset := beq_iff_eq.mp hs
+    obtain ⟨hpos, step⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp all row hrow)
+    have hp : 0 < row.1 := of_decide_eq_true hpos
+    rw [← ec, ← es]
+    apply checkedStep step
+    intro v hv
+    rcases Bool.or_eq_true_iff.mp hv with he | he
+    · exact terminal_sound sound he
+    · exact ih _ (by omega) v he
+private def expand : States → List Nat → States
+  | ss, [] => ss
+  | ss, n :: tail =>
+    let (k,w) := ss.getD (n/4096) (0,[])
+    let z := childTwo w (w.getD (n/256%16) zero) (w.getD (n/16%16) zero) (n/4%4) (n.testBit 0) (n.testBit 1)
+    expand ((k-1,z)::ss) tail
+private def nodes : States := expand [(8,theInputs)] [32, 4403, 8503, 8235, 12335, 16403, 20515, 21312, 28695, 32807, 29504, 24873, 24890, 8249, 20538, 28697, 24634, 24605, 28705, 37170, 41249, 41009, 53810, 49173, 20792, 16428]
+
+section
 set_option maxRecDepth 2097152 in
 set_option maxHeartbeats 0 in
-private theorem rootCert : treeTest leafOk (W targetPlain) 6 8 theInputs = true := by decide +kernel
+private theorem targetOK : baseOK targetPlain [0,1,2,3,4,5] [(0, 4, 5), (1, 0, 2), (2, 1, 5), (3, 0, 8), (4, 34, 50), (5, 5, 37)] = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem allFromIndex {α : Type} (xs : List α) (base : α) (check : α → Bool)
+    (hs : ∀ i, i < xs.length → check (xs.getD i base) = true) : xs.all check = true := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih =>
+    apply Bool.and_eq_true_iff.mpr
+    refine ⟨hs 0 (by simp), ih ?_⟩
+    intro j hj
+    exact hs (j+1) (by simp [hj])
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem noIndices {P : Nat → Prop} : ∀ j, j < 0 → P j := by intro j h; omega
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem nextIndex {P : Nat → Prop} {k} (before : ∀ j, j < k → P j) (atK : P k) :
+    ∀ j, j < k + 1 → P j := by
+  intro j hj
+  by_cases h : j < k
+  · exact before j h
+  · have e : j = k := by omega
+    exact e.symm ▸ atK
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private def atRow (i : Nat) : Bool := memoRow leafOk (W targetPlain) nodes (nodes.getD i (0,[]))
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row0 : atRow 0 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row1 : atRow 1 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row2 : atRow 2 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row3 : atRow 3 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row4 : atRow 4 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row5 : atRow 5 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row6 : atRow 6 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row7 : atRow 7 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row8 : atRow 8 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row9 : atRow 9 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row10 : atRow 10 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row11 : atRow 11 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row12 : atRow 12 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row13 : atRow 13 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row14 : atRow 14 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row15 : atRow 15 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row16 : atRow 16 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row17 : atRow 17 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row18 : atRow 18 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row19 : atRow 19 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row20 : atRow 20 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row21 : atRow 21 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row22 : atRow 22 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row23 : atRow 23 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row24 : atRow 24 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row25 : atRow 25 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem row26 : atRow 26 = true := by decide +kernel
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem rangeCert : ∀ j, j < 27 → atRow j = true := (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex (nextIndex noIndices row0) row1) row2) row3) row4) row5) row6) row7) row8) row9) row10) row11) row12) row13) row14) row15) row16) row17) row18) row19) row20) row21) row22) row23) row24) row25) row26)
+set_option maxRecDepth 2097152 in
+set_option maxHeartbeats 0 in
+private theorem rootCert : memoOK leafOk (W targetPlain) nodes = true := by
+  apply allFromIndex nodes (0,[])
+  intro j hj
+  apply rangeCert
+  have hn : nodes.length = 27 := by decide +kernel
+  omega
+end
 private theorem targetLB : LowN true [0,1,2,3,4,5] targetPlain 9 :=
-  lowOf targetOK (treeSound leafSound rootCert)
+  lowOf targetOK (memoSound leafSound rootCert 8 theInputs (by decide +kernel))
 
 private def targetRaw : Nat := 18446604107169103891
 private def targetCircuit : PEqualNP.CircuitLowerBounds.Circuit := ⟨[⟨.and, [0, 2]⟩, ⟨.and, [4, 5]⟩, ⟨.not, [3]⟩, ⟨.or, [3, 5]⟩, ⟨.and, [6, 9]⟩, ⟨.or, [6, 1]⟩, ⟨.or, [8, 1]⟩, ⟨.not, [11]⟩, ⟨.or, [13, 10]⟩, ⟨.and, [14, 12]⟩, ⟨.or, [15, 7]⟩], 16⟩
