@@ -3325,6 +3325,705 @@ theorem s2_L : LowN true s2_R s2_T 5 := lowSearch s2_B s2_l_4 (by decide +kernel
 end Bank126260
 
 namespace Bank128317
+def Slice (u : Bool) (raw : List Sig) (T d : Sig) (L : Nat) : Prop :=
+  ∃ (f : Row → Row) (roots : List Sig), (∀ r, bit (f r) d = true) ∧
+    (∀ a ∈ raw, Available u (roots.map observe) (restrictRows f (observe a))) ∧
+    ¬Constant (restrictRows f (observe T)) ∧
+    ∀ p bank, Reach u (roots.map observe) p bank → Available u bank (restrictRows f (observe T)) → L ≤ p
+def SliceN (u : Bool) (R : List Nat) (T : Nat) (s : SliceD) : Prop :=
+  Slice u (rootsW R) (W T) (W s.1) s.2.1 ∧ ∀ v ∈ s.2.2, v ∈ R
+def keepB (u : Bool) (d : Nat) (P : List Nat) (ka : Bool) (a : Nat) : Bool := bif ka then av u d P a else true
+def same (u : Bool) (p : Nat × Nat) (v : Nat) : Bool :=
+  bif u then Nat.testBit v p.1 == Nat.testBit v p.2 else !(Nat.testBit v p.1) || Nat.testBit v p.2
+def sepEval (u : Bool) (rest : List Nat) (a b z : Nat) (ka kb : Bool) (p : Nat × Nat) : Bool :=
+  same u p z && (!ka || same u p a) && (!kb || same u p b) && rest.all (same u p)
+def findW (l : List Nat) (p n : Nat) : Nat := (l.find? (fun x => Nat.testBit x p && !(Nat.testBit x n))).getD 0
+def kwList (l : List Nat) (q : KwD) : Bool :=
+  let a := findW l q.1 q.2.2.1
+  let b := findW l q.1 q.2.2.2.2.1
+  only l q.1 q.2.2.1 a && only l q.2.2.2.1 q.2.1 a &&
+  (bif Nat.beq q.1 q.2.2.2.2.2 && Nat.beq q.2.1 q.2.2.2.2.1 then !(Nat.testBit a q.1 && !(Nat.testBit a q.2.1))
+   else only l q.1 q.2.2.2.2.1 b && only l q.2.2.2.2.2 q.2.1 b && !(Nat.beq a b))
+def picks : List Nat → List (Nat × List Nat)
+  | [] => []
+  | x::xs => (x,xs) :: (picks xs).map fun p => (p.1,x::p.2)
+def pairs : List Nat → List (Nat × Nat × List Nat)
+  | [] => []
+  | x::xs => ((picks xs).map fun p => (x,p.1,p.2)) ++ (pairs xs).map fun p => (p.1,p.2.1,x::p.2.2)
+def beqL : List Nat → List Nat → Bool
+  | [],[] => true
+  | x::xs,y::ys => Nat.beq x y && beqL xs ys
+  | _,_ => false
+theorem beqL_ok {a b : List Nat} (h : beqL a b = true) : a = b := by
+  induction a generalizing b with
+  | nil => cases b with
+    | nil => rfl
+    | cons => simp [beqL] at h
+  | cons x xs ih => cases b with
+    | nil => simp [beqL] at h
+    | cons y ys =>
+      simp only [beqL,Bool.and_eq_true] at h
+      rw [Nat.eq_of_beq_eq_true h.1,ih h.2]
+def ins (z : Nat) : List Nat → List Nat
+  | [] => [z]
+  | x::xs => bif Nat.ble z x then z::x::xs else x :: ins z xs
+def kidN (rest : List Nat) (a b z : Nat) (ka kb : Bool) : List Nat :=
+  ins z (bif ka then ins a (bif kb then ins b rest else rest) else bif kb then ins b rest else rest)
+def keeps : List (Bool × Bool) := [(true,true),(true,false),(false,true),(false,false)]
+theorem RTree.all_map {α β : Type} {f : α → β} {P : α → Prop} {Q : β → Prop} {t : RTree α}
+    (ht : t.All P) (hf : ∀ x, P x → Q (f x)) : (t.map f).All Q := by
+  induction t with
+  | empty => trivial
+  | leaf v => exact hf v ht
+  | node l r ihl ihr => exact ⟨ihl ht.1, ihr ht.2⟩
+def BTree.get {α : Type} : BTree α → Nat → List α
+  | .leaf xs, _ => xs
+  | .node l r, i => bif Nat.beq (Nat.land i 1) 0 then l.get (Nat.shiftRight i 1) else r.get (Nat.shiftRight i 1)
+def h6Aux (acc : Nat) : List Nat → Nat
+  | [] => Nat.land acc 63
+  | x :: xs =>
+    let v := Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29) (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63
+    h6Aux (Nat.land (Nat.xor (Nat.mul acc 3) v) 63) xs
+def h6 (s : List Nat) : Nat := h6Aux 0 s
+abbrev StP := List Nat × List Nat
+def kidOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (rest : List Nat) (hints : List Nat)
+    (a b z : Nat) (kk : Bool × Bool) : Bool :=
+  Nat.blt k (Nat.add (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) 0) ||
+  hints.any (hintOK u k next t rest a b z kk.1 kk.2)
+def opsOf (u : Bool) : List Nat := bif u then [0,1,2,3] else [0,1]
+def pairOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (s : List Nat)
+    (p : Nat × Nat × List Nat) (hints : List Nat) : Bool :=
+  (opsOf u).all fun o =>
+    let z := nb o p.1 p.2.1
+    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+      keeps.all (kidOK u k next t p.2.2 hints p.1 p.2.1 z)
+theorem cutsGoodT {u R T} {Z : List SliceD} {C : RTree (Nat × List (Nat × Nat × Nat))}
+    (hZ : ∀ s ∈ Z, SliceN u R T s)
+    (hC : C.allB (fun c => Nat.blt c.1 Z.length) = true) : (C.map (mkCut u Z)).All (CutP u R T) := by
+  refine RTree.all_map (RTree.allB_ok hC) ?_
+  intro q hq
+  have hi : q.1 < Z.length := by simpa only [Nat.blt_eq] using hq
+  have hm : Z.getD q.1 (0,0,[]) ∈ Z := by
+    rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
+    exact List.getElem_mem hi
+  obtain ⟨⟨f,roots,dom,base,nc,lo⟩,hv⟩ := hZ _ hm
+  have ps : PS u f (roots.map observe) (initPool (Z.getD q.1 (0,0,[])).1 (Z.getD q.1 (0,0,[])).2.2) := by
+    intro v hv'
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hv'
+    rw [rf_land dom]
+    exact base _ (List.mem_map_of_mem (hv j hj))
+  obtain ⟨bank,b1,b2⟩ := mkPool_ok q.2 (Reach.start (u:=u) (roots:=roots.map observe)) ps
+  refine ⟨f,roots,bank,dom,nc,?_,b2,lo⟩
+  simpa [mkCut] using b1
+def LevelNT (u : Bool) (T k : Nat) (D : BTree StP) : Prop :=
+  ∀ b, ∀ p ∈ D.get b, Impossible u (W T) k ((p.1).map W).toFinset
+def bad2 (f : Nat → Bool) : List Nat → Option (List Nat)
+  | [] => some []
+  | x :: xs =>
+    match bad2 f xs with
+    | none => none
+    | some bs =>
+      bif f x then some bs
+      else match bs with
+        | [] => some [x]
+        | [y] => some [x, y]
+        | _ => none
+theorem bad2_ok {f : Nat → Bool} {l bs : List Nat} (h : bad2 f l = some bs) :
+    ∀ x ∈ l, x ∉ bs → f x = true := by
+  induction l generalizing bs with
+  | nil => intro x hx; cases hx
+  | cons a xs ih =>
+    unfold bad2 at h
+    cases hb : bad2 f xs with
+    | none => rw [hb] at h; cases h
+    | some bs' =>
+      rw [hb] at h; dsimp at h
+      cases hfa : f a
+      · rw [hfa, Bool.cond_false] at h
+        cases bs' with
+        | nil =>
+          injection h with h; subst h; intro x hx hnx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact False.elim (hnx (by simp))
+          · exact ih hb x hx (by simp)
+        | cons y ys =>
+          cases ys with
+          | nil =>
+            injection h with h; subst h; intro x hx hnx
+            rcases List.mem_cons.mp hx with rfl | hx
+            · exact False.elim (hnx (by simp))
+            · exact ih hb x hx (fun hxy => hnx (by simp at hxy ⊢; right; exact hxy))
+          | cons _ _ => cases h
+      · rw [hfa, Bool.cond_true] at h
+        injection h with h; subst h; intro x hx hnx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact hfa
+        · exact ih hb x hx hnx
+def allIn2 (a b : Nat) : List Nat → Bool
+  | [] => true
+  | x :: xs => (Nat.beq x a || Nat.beq x b) && allIn2 a b xs
+theorem allIn2_ok {a b : Nat} {bs : List Nat} (h : allIn2 a b bs = true) :
+    ∀ x ∈ bs, x = a ∨ x = b := by
+  induction bs with
+  | nil => intro x hx; cases hx
+  | cons y ys ih =>
+    simp only [allIn2, Bool.and_eq_true, Bool.or_eq_true] at h
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact h.1.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true
+    · exact ih h.2 x hx
+theorem not_mem1_ok {x : Nat} {l : List Nat} (h : !(mem1 x l) = true) : x ∉ l := by
+  intro hm
+  have : mem1 x l = true := List.any_eq_true.mpr ⟨x, hm, Nat.beq_refl x⟩
+  rw [this] at h; exact Bool.noConfusion h
+theorem sumc_perm {d : Nat} {l1 l2 : List Nat} (hp : l1.Perm l2) : sumc d l1 = sumc d l2 := by
+  induction hp with
+  | nil => rfl
+  | cons x _ ih => simp only [sumc, ih]
+  | swap x y l => simp only [sumc, Nat.add_eq]; omega
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+def splitHints (t : Tabs) : List Nat → Bool × List (Nat × Nat) × List CutV × List KwD
+  | [] => (false, [], [], [])
+  | i :: hs =>
+    let r := splitHints t hs
+    bif Nat.beq i 0 then (true, r.2.1, r.2.2.1, r.2.2.2)
+    else bif Nat.blt (i - 1) t.ns then
+      match t.seps.get? (i - 1) with
+      | some q => (r.1, q :: r.2.1, r.2.2.1, r.2.2.2)
+      | none => r
+    else bif Nat.blt (i - 1 - t.ns) t.nc then
+      match t.cuts.get? (i - 1 - t.ns) with
+      | some c => (r.1, r.2.1, c :: r.2.2.1, r.2.2.2)
+      | none => r
+    else
+      match t.kws.get? (i - 1 - t.ns - t.nc) with
+      | some q => (r.1, r.2.1, r.2.2.1, q :: r.2.2.2)
+      | none => r
+theorem splitHints_ok {t : Tabs} {hs : List Nat} :
+    ((splitHints t hs).1 = true → ∃ i ∈ hs, Nat.beq i 0 = true) ∧
+    (∀ q ∈ (splitHints t hs).2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = true ∧ t.seps.get? (i - 1) = some q) ∧
+    (∀ c ∈ (splitHints t hs).2.2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = true ∧ t.cuts.get? (i - 1 - t.ns) = some c) ∧
+    (∀ q ∈ (splitHints t hs).2.2.2, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = false ∧ t.kws.get? (i - 1 - t.ns - t.nc) = some q) := by
+  induction hs with
+  | nil => simp [splitHints]
+  | cons i hs ih =>
+    obtain ⟨h0, h1, h2, h3⟩ := ih
+    have lift0 : (splitHints t hs).1 = true → ∃ j ∈ i :: hs, Nat.beq j 0 = true :=
+      fun h => let ⟨j, hj, e⟩ := h0 h; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift1 : ∀ q ∈ (splitHints t hs).2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = true ∧ t.seps.get? (j - 1) = some q :=
+      fun q hq => let ⟨j, hj, e⟩ := h1 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift2 : ∀ c ∈ (splitHints t hs).2.2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = true ∧ t.cuts.get? (j - 1 - t.ns) = some c :=
+      fun c hc => let ⟨j, hj, e⟩ := h2 c hc; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift3 : ∀ q ∈ (splitHints t hs).2.2.2, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = false ∧ t.kws.get? (j - 1 - t.ns - t.nc) = some q :=
+      fun q hq => let ⟨j, hj, e⟩ := h3 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    unfold splitHints
+    cases hi0 : Nat.beq i 0
+    · simp only [Bool.cond_false]
+      cases hi1 : Nat.blt (i - 1) t.ns
+      · simp only [Bool.cond_false]
+        cases hi2 : Nat.blt (i - 1 - t.ns) t.nc
+        · simp only [Bool.cond_false]
+          cases hg : t.kws.get? (i - 1 - t.ns - t.nc) with
+          | none => exact ⟨lift0, lift1, lift2, lift3⟩
+          | some q0 =>
+            refine ⟨lift0, lift1, lift2, fun q hq => ?_⟩
+            rcases List.mem_cons.mp hq with rfl | hq
+            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
+            · exact lift3 q hq
+        · simp only [Bool.cond_true]
+          cases hg : t.cuts.get? (i - 1 - t.ns) with
+          | none => exact ⟨lift0, lift1, lift2, lift3⟩
+          | some c0 =>
+            refine ⟨lift0, lift1, fun c hc => ?_, lift3⟩
+            rcases List.mem_cons.mp hc with rfl | hc
+            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
+            · exact lift2 c hc
+      · simp only [Bool.cond_true]
+        cases hg : t.seps.get? (i - 1) with
+        | none => exact ⟨lift0, lift1, lift2, lift3⟩
+        | some q0 =>
+          refine ⟨lift0, fun q hq => ?_, lift2, lift3⟩
+          rcases List.mem_cons.mp hq with rfl | hq
+          · exact ⟨i, List.mem_cons_self .., hi0, hi1, hg⟩
+          · exact lift1 q hq
+    · simp only [Bool.cond_true]
+      exact ⟨fun _ => ⟨i, List.mem_cons_self .., hi0⟩, lift1, lift2, lift3⟩
+abbrev SepS := (Nat × Nat) × List Nat
+abbrev CutS := Nat × Nat × Nat × List Nat × List Nat × Nat
+abbrev SepP := (Nat × Nat) × Bool × Bool
+abbrev CutP0 := Nat × Nat × Nat × List Nat × Nat × Nat × Bool × Bool
+def mkSepsS (u : Bool) (s : List Nat) (ss : List (Nat × Nat)) : List SepS :=
+  ss.filterMap fun q => match bad2 (same u q) s with | some bs => some (q, bs) | none => none
+def mkCutsS (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
+  let sLen1 := Nat.add s.length 1
+  cs.filterMap fun c => match c with
+    | (d, L, pr, P) =>
+      bif Nat.blt (Nat.add k pr) (Nat.add L sLen1) then
+        match bad2 (av u d P) s with | some bs => some (d, L, pr, P, bs, sumc d s) | none => none
+      else none
+def mkSepsP (a b : Nat) (sepsS : List SepS) : List SepP :=
+  sepsS.filterMap fun q => bif allIn2 a b q.2 then some (q.1, !(mem1 a q.2), !(mem1 b q.2)) else none
+def mkCutsP (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
+  cutsS.filterMap fun c => match c with
+    | (d, L, pr, P, bs, tot) =>
+      bif allIn2 a b bs then some (d, Nat.add k pr, Nat.add L tot, P, cn d a, cn d b, !(mem1 a bs), !(mem1 b bs)) else none
+def mkSepsZ (u : Bool) (z : Nat) (sepsP : List SepP) : List (Bool × Bool) :=
+  sepsP.filterMap fun q => bif same u q.1 z then some q.2 else none
+def mkCutsZ (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
+  cutsP.filterMap fun c => match c with
+    | (d, kp, lt, P, ca, cb, ava, avb) =>
+      let ltz := Nat.add lt (cn d z)
+      bif Nat.blt kp ltz then
+        let avz := av u d P z
+        bif avz || (ava && avb) then some (kp, ltz, ca, cb, ava, avb, avz) else none
+      else none
+def pairOKF (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
+  let a := p.1; let b := p.2.1; let rest := p.2.2
+  let sepsP := mkSepsP a b sepsS
+  let cutsP := mkCutsP k a b cutsS
+  (opsOf u).all fun o =>
+    let z := nb o a b
+    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+      let sepsZ := mkSepsZ u z sepsP
+      sepsZ.any (fun q => q.1 && q.2) ||
+        let remK := keeps.filter fun kk =>
+          !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
+            sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
+        remK.isEmpty ||
+          let cutsZ := mkCutsZ u z cutsP
+          remK.all fun kk =>
+            cutsZ.any (fun c => match c with
+              | (kp, ltz, ca, cb, ava, avb, avz) =>
+                (!kk.1 || ava) && (!kk.2 || avb) &&
+                Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
+                  (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
+            (un && (let kid := kidN rest a b z kk.1 kk.2; (next.get (h6 kid)).any (fun q => beqL kid q.1))) ||
+            (!u && !kws.isEmpty && (let kid := kidN rest a b z kk.1 kk.2; Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid)))
+def stOKF (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
+  asc st.1 && !(mem1 T st.1) &&
+  let sh := splitHints t st.2
+  (pairs st.1).all (pairOKF u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsS u k st.1 sh.2.2.1) sh.2.2.2 st.1)
+theorem pairs_perm : ∀ (l : List Nat), ∀ q ∈ pairs l, (q.1 :: q.2.1 :: q.2.2).Perm l
+  | [], _, hq => by cases hq
+  | x :: xs, q, hq => by
+    simp only [pairs, List.mem_append, List.mem_map] at hq
+    rcases hq with ⟨⟨y, r⟩, hy, rfl⟩ | ⟨⟨a, b, r⟩, hab, rfl⟩
+    · have hp1 : ∀ (m : List Nat), ∀ pr ∈ picks m, (pr.1 :: pr.2).Perm m := by
+        intro m; induction m with
+        | nil => intro pr hpr; cases hpr
+        | cons z zs ihz =>
+          intro pr hpr; simp only [picks, List.mem_cons, List.mem_map] at hpr
+          rcases hpr with rfl | ⟨⟨w, rw_⟩, hw, rfl⟩
+          · exact List.Perm.refl _
+          · exact (List.Perm.swap _ _ _).trans ((ihz _ hw).cons z)
+      exact (hp1 xs _ hy).cons x
+    · have h1 := (pairs_perm xs (a, b, r) hab).cons x
+      exact ((List.Perm.swap x b r).cons a).trans ((List.Perm.swap x a (b :: r)).trans h1)
+theorem stOKF_sound {u T t k next st} (h : stOKF u T t k next st = true) :
+    stOK u T t k next st = true := by
+  unfold stOKF at h; simp only [Bool.and_eq_true] at h
+  obtain ⟨⟨ha, hT⟩, hpairs⟩ := h
+  unfold stOK; simp only [Bool.and_eq_true, ha, hT, true_and]
+  obtain ⟨nd, _⟩ := asc_nodup ha
+  obtain ⟨hsh0, hsh1, hsh2, hsh3⟩ := splitHints_ok (t := t) (hs := st.2)
+  rw [List.all_eq_true]; intro p hp
+  have hpf := List.all_eq_true.mp hpairs p hp
+  have hperm : (p.1 :: p.2.1 :: p.2.2).Perm st.1 := pairs_perm st.1 p hp
+  have hndp : (p.1 :: p.2.1 :: p.2.2).Nodup := hperm.nodup_iff.mpr nd
+  simp only [List.nodup_cons, List.mem_cons, not_or] at hndp
+  have hlen : p.2.2.length + 2 = st.1.length := by have := hperm.length_eq; simp at this; omega
+  unfold pairOK; unfold pairOKF at hpf; rw [List.all_eq_true] at hpf ⊢
+  intro o ho; have hfo := hpf o ho; simp only [Bool.or_eq_true] at hfo ⊢
+  rcases hfo with ((hz | h0) | hf) | hrest
+  · exact Or.inl (Or.inl (Or.inl hz))
+  · exact Or.inl (Or.inl (Or.inr h0))
+  · exact Or.inl (Or.inr hf)
+  · right; rw [List.all_eq_true]; intro kk hkk; simp only [kidOK, Bool.or_eq_true]
+    cases hbud : Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2)))
+    · right
+      let sepsZ := mkSepsZ u (nb o p.1 p.2.1) (mkSepsP p.1 p.2.1 (mkSepsS u st.1 (splitHints t st.2).2.1))
+      have sep_hit : ∀ qr ∈ sepsZ, (!kk.1 || qr.1) && (!kk.2 || qr.2) = true →
+          st.2.any (hintOK u k next t p.2.2 p.1 p.2.1 (nb o p.1 p.2.1) kk.1 kk.2) = true := by
+        intro qr hqr hqok
+        simp only [sepsZ, mkSepsZ, mkSepsP, mkSepsS, List.mem_filterMap] at hqr
+        obtain ⟨⟨q0, sa, sb⟩, ⟨⟨q1, bs⟩, ⟨q2, hq2, hbad⟩, hall⟩, hsz⟩ := hqr
+        cases hbd : bad2 (same u q2) st.1 with
+        | none => rw [hbd] at hbad; cases hbad
+        | some bs' =>
+          rw [hbd] at hbad; cases hbad
+          cases ha2 : allIn2 p.1 p.2.1 bs with
+          | false => rw [ha2, Bool.cond_false] at hall; cases hall
+          | true =>
+            rw [ha2, Bool.cond_true] at hall; cases hall
+            cases hsz' : same u q1 (nb o p.1 p.2.1) with
+            | false => rw [hsz', Bool.cond_false] at hsz; cases hsz
+            | true =>
+              rw [hsz', Bool.cond_true] at hsz; cases hsz
+              obtain ⟨i, hi, hi0, hi1, hg⟩ := hsh1 q1 hq2
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_true, hg, sepEval, hsz', true_and, Bool.and_eq_true]
+              simp only [Bool.and_eq_true] at hqok
+              refine ⟨⟨?_, ?_⟩, ?_⟩
+              · cases hkk1 : kk.1
+                · rfl
+                · rw [hkk1] at hqok
+                  have h1 : !(mem1 p.1 bs) = true := by simpa using hqok.1
+                  simpa using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
+              · cases hkk2 : kk.2
+                · rfl
+                · rw [hkk2] at hqok
+                  have h2 : !(mem1 p.2.1 bs) = true := by simpa using hqok.2
+                  simpa using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
+              · rw [List.all_eq_true]; intro x hx
+                apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
+                intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
+                · exact hndp.1.2 hx
+                · exact hndp.2.1 hx
+      rcases hrest with hsepsAll | hrest
+      · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hsepsAll
+        simp only [Bool.and_eq_true] at hqok
+        exact sep_hit qr hqr (by simp [hqok.1, hqok.2])
+      · cases hseps1 : sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2))
+        · have hmemRem : kk ∈ keeps.filter (fun kk =>
+              !(Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2))) ||
+                sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))) := by
+            rw [List.mem_filter]; refine ⟨hkk, ?_⟩; simp only [hbud, Bool.false_or, hseps1, Bool.not_false]
+          rcases hrest with hempty | hallRem
+          · rw [List.isEmpty_iff] at hempty; rw [hempty] at hmemRem; cases hmemRem
+          · have hkk_ok := List.all_eq_true.mp hallRem kk hmemRem
+            simp only [Bool.or_eq_true] at hkk_ok
+            rcases hkk_ok with (hcut | hnext) | hkw
+            · obtain ⟨cz, hcz, hczok⟩ := List.any_eq_true.mp hcut
+              simp only [mkCutsZ, mkCutsP, mkCutsS, List.mem_filterMap] at hcz
+              obtain ⟨⟨d, kp, lt, P, ca, cb, ava, avb⟩, ⟨⟨d1, L, pr, P1, bs, tot⟩, ⟨⟨d2, L2, pr2, P2⟩, hc2, hbad⟩, hall⟩, hczm⟩ := hcz
+              cases hlt0 : Nat.blt (Nat.add k pr2) (Nat.add L2 (Nat.add st.1.length 1)) with
+              | false => rw [hlt0, Bool.cond_false] at hbad; cases hbad
+              | true =>
+                rw [hlt0, Bool.cond_true] at hbad
+                cases hbd : bad2 (av u d2 P2) st.1 with
+                | none => rw [hbd] at hbad; cases hbad
+                | some bs' =>
+                  rw [hbd] at hbad; cases hbad
+                  cases ha2 : allIn2 p.1 p.2.1 bs with
+                  | false => rw [ha2, Bool.cond_false] at hall; cases hall
+                  | true =>
+                    rw [ha2, Bool.cond_true] at hall; cases hall
+                    cases hlt1 : Nat.blt (Nat.add k pr2) (Nat.add (Nat.add L2 (sumc d2 st.1)) (cn d2 (nb o p.1 p.2.1))) with
+                    | false => rw [hlt1, Bool.cond_false] at hczm; cases hczm
+                    | true =>
+                      rw [hlt1, Bool.cond_true] at hczm
+                      cases hav0 : av u d2 P2 (nb o p.1 p.2.1) || (!(mem1 p.1 bs) && !(mem1 p.2.1 bs)) with
+                      | false => rw [hav0, Bool.cond_false] at hczm; cases hczm
+                      | true =>
+                        rw [hav0, Bool.cond_true] at hczm; cases hczm
+                        obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh2 (d2, L2, pr2, P2) hc2
+                        rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+                        simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_true, hg, cutEval, Bool.and_eq_true]
+                        have hsum : sumc d2 st.1 = cn d2 p.1 + cn d2 p.2.1 + sumc d2 p.2.2 := by
+                          rw [←sumc_perm hperm]; simp only [sumc, Nat.add_eq]; omega
+                        have hrest_av : p.2.2.all (av u d2 P2) = true := by
+                          rw [List.all_eq_true]; intro x hx
+                          apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
+                          intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
+                          · exact hndp.1.2 hx
+                          · exact hndp.2.1 hx
+                        simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.add_eq] at hczok hlt0
+                        have hka : keepB u d2 P2 kk.1 p.1 = true := by
+                          cases hkk1 : kk.1
+                          · rfl
+                          · rw [hkk1] at hczok
+                            have h1 : !(mem1 p.1 bs) = true := by simpa using hczok.1.1
+                            simpa [keepB] using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
+                        have hkb : keepB u d2 P2 kk.2 p.2.1 = true := by
+                          cases hkk2 : kk.2
+                          · rfl
+                          · rw [hkk2] at hczok
+                            have h2 : !(mem1 p.2.1 bs) = true := by simpa using hczok.1.2
+                            simpa [keepB] using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
+                        have hsc : (bif av u d2 P2 (nb o p.1 p.2.1) then k + pr2 else k + pr2 + 1) <
+                            L2 + ((sumc d2 p.2.2 + cn d2 (nb o p.1 p.2.1)) + (keepC d2 kk.1 p.1 + keepC d2 kk.2 p.2.1)) := by
+                          have h1 := hczok.2
+                          cases hkk1 : kk.1 <;> cases hkk2 : kk.2 <;> simp only [hkk1, hkk2, keepC, Bool.cond_true, Bool.cond_false] at h1 ⊢ <;> omega
+                        refine ⟨?_, ⟨⟨⟨⟨?_, ?_⟩, hka⟩, hkb⟩, hrest_av⟩⟩
+                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]; omega
+                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]
+                          cases havz : av u d2 P2 (nb o p.1 p.2.1) <;> simp only [havz, Bool.cond_true, Bool.cond_false] at hsc <;> omega
+                        · cases havz : av u d2 P2 (nb o p.1 p.2.1)
+                          · rw [havz, Bool.false_or, Bool.and_eq_true] at hav0
+                            simp only [havz, Bool.cond_false, Bool.and_eq_true, Nat.blt_eq, Nat.add_eq] at hsc ⊢
+                            exact ⟨⟨hsc, bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.1)⟩,
+                              bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.2)⟩
+                          · rfl
+            · simp only [Bool.and_eq_true] at hnext
+              obtain ⟨i, hi, hi0⟩ := hsh0 hnext.1
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_true]; exact hnext.2
+            · simp only [Bool.and_eq_true] at hkw
+              obtain ⟨q, hq, hqok⟩ := List.any_eq_true.mp hkw.2.2
+              obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh3 q hq
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_false, hg, Bool.and_eq_true]
+              exact ⟨⟨hkw.1.1, hkw.2.1⟩, hqok⟩
+        · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hseps1
+          exact sep_hit qr hqr hqok
+    · exact Or.inl (by simpa [Nat.add_zero] using hbud)
+def stK {α : Type} (n : Nat) (f : Nat → α) : α :=
+  Nat.rec (motive := fun _ => α) (f 0) (fun m _ => f m) (Nat.succ n)
+theorem stK_eq {α : Type} (n : Nat) (f : Nat → α) : stK n f = f n := by
+  cases n <;> rfl
+def avF (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : Bool :=
+  stK (Nat.land v d) fun m =>
+    Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool)
+        (Bool.rec (motive := fun _ => Bool)
+          (P.any (Nat.beq m))
+          (stK (Nat.xor d m) fun dm => P.any (fun x => Nat.beq x m || Nat.beq x dm)) u)
+        true (Nat.beq m d))
+      true (Nat.beq m 0)
+theorem avF_eq (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : avF u d P v = av u d P v := by
+  unfold avF av
+  dsimp only
+  simp only [stK_eq]
+  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> cases u <;> simp [h0, hd]
+def cnF (d v : Nat) : Nat :=
+  stK (Nat.land v d) fun m =>
+    Bool.rec (motive := fun _ => Nat)
+      (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq m d))
+      1 (Nat.beq m 0)
+theorem cnF_eq (d v : Nat) : cnF d v = cn d v := by
+  unfold cnF cn
+  dsimp only
+  simp only [stK_eq]
+  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> simp [h0, hd]
+def btreeGetF {α : Type} : BTree α → Nat → List α
+  | .leaf xs, _ => xs
+  | .node l r, i => stK i fun i =>
+    Bool.rec (motive := fun _ => List α)
+      (btreeGetF r (Nat.shiftRight i 1))
+      (btreeGetF l (Nat.shiftRight i 1))
+      (Nat.beq (Nat.land i 1) 0)
+theorem btreeGetF_eq {α : Type} (t : BTree α) (i : Nat) : btreeGetF t i = t.get i := by
+  induction t generalizing i with
+  | leaf xs => rfl
+  | node l r ihl ihr =>
+    unfold btreeGetF BTree.get
+    rw [stK_eq]
+    cases Nat.beq (Nat.land i 1) 0 <;> simp [ihl, ihr]
+def h6AuxF (acc : Nat) : List Nat → Nat
+  | [] => Nat.land acc 63
+  | x :: xs =>
+    stK (Nat.land (Nat.xor (Nat.mul acc 3)
+      (Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29)
+        (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63)) 63) fun acc' =>
+      h6AuxF acc' xs
+theorem h6AuxF_eq (acc : Nat) (l : List Nat) : h6AuxF acc l = h6Aux acc l := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons x xs ih =>
+    unfold h6AuxF h6Aux
+    rw [stK_eq]
+    exact ih _
+def sumcF (d : Nat) : List Nat → Nat
+  | [] => 0
+  | v :: l => Nat.add (cnF d v) (sumcF d l)
+theorem sumcF_eq (d : Nat) (l : List Nat) : sumcF d l = sumc d l := by
+  induction l with
+  | nil => rfl
+  | cons v l ih => simp [sumcF, sumc, cnF_eq, ih]
+def mkCutsSF (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
+  let sLen1 := Nat.add s.length 1
+  cs.filterMap fun c => match c with
+    | (d, L, pr, P) =>
+      Bool.rec (motive := fun _ => Option CutS) none
+        (match bad2 (avF u d P) s with | some bs => some (d, L, pr, P, bs, sumcF d s) | none => none)
+        (Nat.blt (Nat.add k pr) (Nat.add L sLen1))
+theorem mkCutsSF_eq (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) :
+    mkCutsSF u k s cs = mkCutsS u k s cs := by
+  unfold mkCutsSF mkCutsS
+  dsimp only
+  congr 1; funext c
+  rcases c with ⟨d, L, pr, P⟩
+  have hav : avF u d P = av u d P := funext (avF_eq u d P)
+  cases h : Nat.blt (Nat.add k pr) (Nat.add L (Nat.add s.length 1)) <;> simp [h, hav, sumcF_eq]
+def mkCutsPF (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
+  cutsS.filterMap fun c => match c with
+    | (d, L, pr, P, bs, tot) =>
+      Bool.rec (motive := fun _ => Option CutP0) none
+        (some (d, Nat.add k pr, Nat.add L tot, P, cnF d a, cnF d b, !(mem1 a bs), !(mem1 b bs)))
+        (allIn2 a b bs)
+theorem mkCutsPF_eq (k a b : Nat) (cutsS : List CutS) :
+    mkCutsPF k a b cutsS = mkCutsP k a b cutsS := by
+  unfold mkCutsPF mkCutsP
+  congr 1; funext c
+  rcases c with ⟨d, L, pr, P, bs, tot⟩
+  cases h : allIn2 a b bs <;> simp [h, cnF_eq]
+def mkCutsZF (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
+  cutsP.filterMap fun c => match c with
+    | (d, kp, lt, P, ca, cb, ava, avb) =>
+      stK (Nat.add lt (cnF d z)) fun ltz =>
+        Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
+          (let avz := avF u d P z
+           Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
+             (some (kp, ltz, ca, cb, ava, avb, avz)) (avz || (ava && avb)))
+          (Nat.blt kp ltz)
+theorem mkCutsZF_eq (u : Bool) (z : Nat) (cutsP : List CutP0) :
+    mkCutsZF u z cutsP = mkCutsZ u z cutsP := by
+  unfold mkCutsZF mkCutsZ
+  congr 1; funext c
+  rcases c with ⟨d, kp, lt, P, ca, cb, ava, avb⟩
+  dsimp only
+  simp only [stK_eq, cnF_eq, avF_eq]
+  cases Nat.blt kp (Nat.add lt (cn d z))
+  · rfl
+  · cases av u d P z <;> cases ava <;> cases avb <;> rfl
+def pairOKK (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
+  let a := p.1; let b := p.2.1; let rest := p.2.2
+  let sepsP := mkSepsP a b sepsS
+  let cutsP := mkCutsPF k a b cutsS
+  (opsOf u).all fun o =>
+    stK (nb o a b) fun z =>
+      mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+        let sepsZ := mkSepsZ u z sepsP
+        sepsZ.any (fun q => q.1 && q.2) ||
+          let remK := keeps.filter fun kk =>
+            !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
+              sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
+          remK.isEmpty ||
+            let cutsZ := mkCutsZF u z cutsP
+            remK.all fun kk =>
+              cutsZ.any (fun c => match c with
+                | (kp, ltz, ca, cb, ava, avb, avz) =>
+                  (!kk.1 || ava) && (!kk.2 || avb) &&
+                  Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
+                    (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
+              (let kid := kidN rest a b z kk.1 kk.2
+               (un && stK (h6AuxF 0 kid) fun hk => (btreeGetF next hk).any (fun q => beqL kid q.1)) ||
+               (!u && !kws.isEmpty && (Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid))))
+theorem pairOKK_eq (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) :
+    pairOKK u k next un sepsS cutsS kws s p = pairOKF u k next un sepsS cutsS kws s p := by
+  unfold pairOKK pairOKF
+  dsimp only
+  simp only [mkCutsPF_eq]
+  congr 1; funext o
+  simp only [stK_eq, mkCutsZF_eq, h6AuxF_eq, btreeGetF_eq, h6, Bool.or_assoc]
+def stOKK (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
+  asc st.1 && !(mem1 T st.1) &&
+  let sh := splitHints t st.2
+  (pairs st.1).all (pairOKK u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsSF u k st.1 sh.2.2.1) sh.2.2.2 st.1)
+theorem stOKK_eq (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) :
+    stOKK u T t k next st = stOKF u T t k next st := by
+  unfold stOKK stOKF
+  simp only [mkCutsSF_eq]
+  congr 1; congr 1; funext p
+  exact pairOKK_eq ..
+def stOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (p : StP) : Bool :=
+  stOKK u T t k next p
+def levelOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (D : List StP) : Bool :=
+  D.all (stOKP u T t k next)
+theorem levelLeaf {u R T E t k next xs} (hB : baseOK T R E = true) (ht : TabsP u R T t)
+    (hI : LevelNT u T k next) (h : levelOKP u T t k next xs = true) :
+    LevelNT u T (k+1) (.leaf xs) := by
+  intro _ p hp
+  exact stStep hB ht hI (stOKF_sound (stOKK_eq u T t k next p ▸ List.all_eq_true.mp h p hp))
+theorem levelEmpty {u T k} : LevelNT u T k (.leaf []) := by
+  intro _ _ hp; cases hp
+theorem levelNode {u T k l r} (hl : LevelNT u T k l) (hr : LevelNT u T k r) :
+    LevelNT u T k (.node l r) := by
+  intro b p hp
+  unfold BTree.get at hp
+  cases hb : Nat.beq (Nat.land b 1) 0
+  · rw [hb, Bool.cond_false] at hp; exact hr _ p hp
+  · rw [hb, Bool.cond_true] at hp; exact hl _ p hp
+theorem lowSearchT {u R T E K D} (hB : baseOK T R E = true) (hI : LevelNT u T K D)
+    (b : Nat) (h : (D.get b).any (fun p => beqL (R.map xN) (p.1)) = true) : LowN u R T (K+1) := by
+  apply lowOf hB
+  obtain ⟨q, hq, e⟩ := List.any_eq_true.mp h
+  have := hI b q hq
+  rw [←beqL_ok e] at this
+  simpa only [rootsW,List.map_map,Function.comp_def] using this
+abbrev RE {α : Type} : RTree α := RTree.empty
+abbrev RL {α : Type} := @RTree.leaf α
+abbrev RN {α : Type} := @RTree.node α
+abbrev BL {α : Type} := @BTree.leaf α
+abbrev BN {α : Type} := @BTree.node α
+abbrev LL {u R T E t k next xs} := @levelLeaf u R T E t k next xs
+abbrev LN {u T k l r} := @levelNode u T k l r
+abbrev K := levelOKP
+-- Generic verifier adapted from b-chase's V_meta_127691__k13 (Apache-2.0).
+-- All row-specific search states, hints and circuit gates are regenerated.
+theorem phaseSlice {R T R' G E' d L vs w} {flip : Bool}
+    (hB : baseOK G R' E' = true) (hL : LowN true R' G L)
+    (h : sliceChk R (if flip then Nat.xor T full else T) R' G d vs w = true) :
+    SliceN true R T (d,L,vs) := by
+  have b := baseOK_ok hB
+  simp only [sliceChk, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
+    beq_iff_eq, Bool.not_eq_true', List.any_eq_true, Nat.blt_eq, List.contains_eq_mem,
+    decide_eq_true_eq] at h
+  obtain ⟨⟨hv,hr⟩,hR⟩ := h
+  let f : Row → Row := fun r => ⟨rowOf vs w r.val,(hr r.val r.isLt).1.1⟩
+  have fe (r : Row) (a : Nat) : bit (f r) (W a) = a.testBit (rowOf vs w r.val) := bit_W _ _
+  let v := restrictRows f (observe (W T))
+  have e : (if flip then inv v else v) = observe (W G) := by
+    funext r
+    have eq := (hr r.val r.isLt).2
+    change (if flip then Nat.xor T full else T).testBit (f r).val = G.testBit r.val at eq
+    have hf : full.testBit (f r).val = true := by rw [← bit_W (f r) full, W_full, bit_one]
+    have obs : v r = T.testBit (f r).val := bit_W _ _
+    change (if flip then inv v else v) r = bit r (W G)
+    rw [bit_W, ← eq]
+    cases flip
+    · exact obs
+    · change Bool.not (v r) = (Nat.xor T full).testBit (f r).val
+      rw [obs, tb_xor, hf]
+      cases T.testBit (f r).val <;> rfl
+  refine ⟨⟨f,rootsW R',?_,?_,?_,?_⟩,hv⟩
+  · intro r
+    rw [fe]
+    exact (hr r.val r.isLt).1.2
+  · intro a ha
+    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
+    rcases hR i hi with (h | h) | ⟨j,hj,h⟩
+    · exact Or.inr (Or.inl ⟨false,funext fun r => (fe r _).trans (h r.val r.isLt)⟩)
+    · exact Or.inr (Or.inl ⟨true,funext fun r => (fe r _).trans (h r.val r.isLt)⟩)
+    · have eq : restrictRows f (observe (W (xN i))) = observe (W (xN j)) := by
+        funext r
+        exact (fe r _).trans ((h r.val r.isLt).trans (bit_W r _).symm)
+      rw [eq]
+      exact Or.inl (List.mem_map_of_mem (List.mem_map_of_mem hj))
+  · intro hc
+    apply observe_proper b.prop
+    rw [← e]
+    cases flip
+    · exact hc
+    · exact inv_constant hc
+  · intro p bank run hit
+    apply hL p bank run
+    rw [← e]
+    cases flip
+    · exact hit
+    · exact avail_inv rfl hit
+theorem lowProjected {R T E d L vs k}
+    (hB : baseOK T R E = true) (sl : SliceN true R T (d,L,vs))
+    (h : k < L + sumc d (R.map xN)) : LowN true R T (k+1) := by
+  have root := baseOK_ok hB
+  obtain ⟨⟨f,roots,dom,rest,nc,lo⟩,_⟩ := sl
+  apply lowOf hB
+  intro j hj live
+  have run := list_run live (rootsW R) root.nodup rfl
+  have supply' : supply true (roots.map observe)
+      (((rootsW R).map observe).map (restrictRows f)) := by
+    intro v hv
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hv
+    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp ha
+    exact rest w hw
+  have cost' : sumc d (R.map xN) ≤ mass (((rootsW R).map observe).map (restrictRows f)) := by
+    simpa only [rootsW, RF, List.map_map, Function.comp_def] using sumc_ok dom (R.map xN)
+  have bound := projected_bound f run nc Reach.start supply' lo
+  change L + mass (((rootsW R).map observe).map (restrictRows f)) ≤ 0+j at bound
+  omega
 def s0_T : Nat := 0x1818181818181818
 def s0_R : List Nat := [0,1,2]
 def s0_E : List (Nat × Nat × Nat) := [(0,2,3),(1,1,3),(2,0,4)]
@@ -3724,6 +4423,82 @@ theorem s24_L : LowN true s24_R s24_T 5 := lowSearch s24_B s24_l_4 (by decide +k
 end Bank128517
 
 namespace Bank127230
+def WT : Nat := 0xffffffffff66ff66ffffffffff44ff00ffffffffff33ff22ffffffffff00ffccffffffffdddddd00ffffffffcccccceeffffffffcc44cc00ffffffffcc00cc00ffffffffbbbb8888ffffffffbbbb0000ffffffffb0b0b0b0ffffffffaaaa8888ffffffff8888ccccffffffff888888ccffffffff55555544ffffffff55550000ffffffff4444ccccffffffff44005500ffffffff40404040ffffffff3333ff44ffffffff3333ff22ffffffff33333322ffffffff0f0fccccffffffff00aa00eeffffffff00550044ffffffff0000f0f0ffffffff00000044ffffffccffffff44ffffffccff55ff44ffffffaaff33ff22ffffff88ffffff88ffffff550000cc44ffffff00ffffffaaffffff00ffffff44fffff0f0ffffccccffffceceffffceceffffccccffffeeeeffffccccffff8888ffffccccffff4444ffffcccc55554444ffffc8c8ffffc8c8ffffc4c4ffffc4c4ffffc0c0ffffc0c0ffffbbbbffff0000ffffbbbb00000000ffffbabaffffbabaffffaaaaffffeeeeffffaaaaffff2222ffffaaaa33332222ffff333300000000ffff0f0fffff0000ffff00bb00000000ffff0000ffffff44ffff0000ffffeeeeffff0000ffff4444ffff000044440000fff4fff4fff4fff4fff2ff22fff2ff22fff0fff0fffbff00fff0fff0ffc0ffccfff0fff0ff40ff44fff0ff20fff0ff20fff000d0fff000d0fff00010fff00010ffeeffeeffeeff00ffeeff22ffeeff22ffee000effee000effdcffdcffdcffdcffd0ffd0ffd0ffd0ffccffccff00ff44ffccff00ffccff44ffc8ffc8ffc8ffc8ffbbffbbffbbffaaffbaffbaffbaffbaffafffaaffafffaaffaf0000ffaf0000ffaaffeeffaaffeeffaaffaaffeeffeeffaaffaaff22ff22ffaaff22ffaaff22ffaa008affaa008aff55ff55ff66ff66ff55ff00ff55ff44ff54ff54ff54ff54ff50ff50ff40ff44ff40ff40ff40ff40ff3cff3cff3cff3cff33ff00ff33ff22ff310000ff310000ff300010ff300010ff20ff20ff20ff20ff200000ff200000ff04ff04ff04ff04ff00fff0ff00fff0ff00ffeeff00ffeeff00ffccff00ff44ff00ff00ffffffccff00ff00ffffff44ff00ff00ffeeffeeff00ff00ffccff44ff00ff00ff55ff44ff00ff00ff33ff22ff00bb00ff00bb00fefe3030fefe3030fcfefcfefcfefcfefcfcf8f8fcfcf8f8fcfca8a8fcfca8a8fcf0fcf0fcf0fcf0fca8fca8fca8fca8fafafafafbfbaaaafafac8c8fafac8c8fafaaaaafafaaaaafaeafaeafaeafaeaf5f5c4c4f5f5c4c4f2f2f2f2f2f2f2f2f1f1c0c0f1f1c0c0f0fff0f0f0fff0f0f0f0fffaf0f0fffaf0f0fff4f0f0fff4f0f0f0f0fbfbfb00f0f0f0f0fb40fb40f0f0f0f0f2f22222f0f0f0f0f040ff44f0f0f0f0e2e2e2e2f0f0f0f0e0e0eeeef0f0f0f0c0c0c0eaf0f0f0f0c0c08888f0f0f0f060606060f0f0f0f050505050f0f0f0f04040ff44f0f0f0f04040eaeaf0f0f0f0404040f0f0f0f0f040404050f0f0f0f040404044f0f0f0f00000ff44f0f0f0f00000eeeef0f0a0a0f0f0a0a0f0f02020f0f02020f0a0ffaaf0a0ffaaf040f040f040f040f010f010f010f010efeeefeeefeeefeeeeeeeeeeeeeecccceeeeaeaeeeeeaeaeecececececececece2e2e2e2e2e2e2e2dddcdddcdddcdddccfcfcececfcfcececfcf8a8acfcf8a8acfcccfcccfcccfccccfeccfeccfeccfeccdcccdcccdcccdcccccffffcccceeeeccccccccffffffeecccccccceeee2222cccccccccccc00aacccccccccc00cc44cccccccc00004444cccc0c0ccccc0c0ccccc0000cccc8888cccc0000cccc4444cc44cc44cc44cc44c0ffc0c0c0ffc0c0c0c0f0f0c0c0f0f0c0c0d0d0c0c0d0d0c0c0c4c4c0c0c4c4bebebebebebebebebbbbbbbbbbbb4444bbbbbbbb88888888bbbbbbbb0000ff44bbbbbbbb000000aabb11bb11bb11bb00bb00bb00bb00aa00b4b4b4b4b4b4b4b4afafafaaafafafaaafaaafaaafaaafaaaaafaaaaaaafaaaaaaaabbbb00000000aaaaaaaaffffeeeeaaaaaaaaaaeeaaeeaaaaaaaa8888ccccaaaaaaaa888888aaaaaaaaaa66666666aaaa6666aaaa6666aaaa2222ffffff22aa88aa88aa88aa00aa22aa22aa22aa00aa00aa00aa00bb00a2a2a2a2a2a2a2a290909090909090908c8c8c8c8c8c8c8c88cc88cc88cc88cc8888c8c88888c8c888888888ffffff88777766667777666670707070707070705555dddd5555dd005555666655556666555555555555dd00555555555555cccc5555555555445544555555554444ff44555555554444cccc55555454555554545555000055554444554455445544550050505050404044444c4c4c4c4c4c4c4c444454544444545444444444eeeeeeee444444444444440044004400440055003333ffff3333ff443333ffff3333ff223333ffff3311ff443333ffff3300ff443333ff773333ff443333ff223333ff223333666633336666333333bb333333aa3333333333bb33aa333333333333ffaa333333333333ff66333333333333ff44333333333333aaaa333333332222eeee333333330000ff44333333330000eeee333333330000444433333333000000cc3333323233333232333300003333222233330000333300223320332033203320331133113311ff44331033103310331030323032303230323030f0f03030f0f0301030103010301022223232222232321e1e1e1e1e1e1e1e14141414141414140f5a0f5a0f5a0f5a0f500f500f500f500f0fff4f0000ff440f0ff0f00f0ff0f00f0f0f0fffffff440f0f0f0fffffff000f0f0f0fbfbfaaaa0f0f0f0fbf0fbb000f0f0f0f0f0f44440f0f0f0f0c0c0ccc0f0f0f0f0c0c0c000f0f0f0f0404ff040f0f0f000f0f0f000f040f040f040f040f000f00bf00bb000f000f000f000f000f000f000400ff000a0acece0a0acece0a0a0a0a0a0aaaaa0707070706066666030300000303000000ff00ff0044004400ff00ee00ff00ee00ff00cc00ff00cc00ff00aa00ff00aa00ff000000ff00cc00fc00fc00fc00fc00f000f000c000cc00ea00ea00ea00ea00d000d000d000d000c800c800c800c800bb00bb00bb00aa00ba00ba00ba00ba00b000b000b000b000af00aa00af00aa00aa00ee00aa00ee00aa00aa00ee00ee0055004400550044003c003c003c003c00320032003200320030003000300030000f0000000f0000000affaa000affaa0000fffc0000fffc0000ffcc0000ffcc0000ffcc0000ff440000ff000000ff440000f4f40000f4f40000f0f00000cccc0000ccee0000ccee0000cccc000044440000c4c40000c4c40000aaaacccceeee000054540000545400005050000050500000323200003232000000ff000000aa000000440000004400000000ffffffee00000000ffeeffee00000000ffccff4400000000ffbbffaa00000000ff66ff6600000000ff00ff4400000000ff00bb0000000000f8f8888800000000f0f0cccc00000000f0f0aaaa00000000f0f0202000000000f0f0000000000000cccceeee00000000cccc888800000000cccc444400000000b0b0b0b000000000aa00bb00000000005555444400000000333333220000000000ff00aa0000000000440044000000000000ffccffffffffffeeffeeffffffffeeeeaaaaffffffffaaaa2222ffffffff66666666ffffffff444444ccffffffff44440000ffffffff33330000ffffffff04040404ffffffff00cc00ccffffffff00008888ffffffff000000eefffffff0fffffff0ffffffeeffffffeeffffff55cccccc44ffffff33ffffff22ffffff00ffffffccfffffcfcfffffcfcffffaeaeffffaeaeffff3333ffff3300ffff3232ffff3232ffff3030ffff3030ffff0a0affff0a0affff0404ffff0404ffff00ffffff00ccffff0000ffffff00fffc0000fffc0000ffeec0c4ffeec0c4ffccffccff44ff44ffccff00ffccff00ffbbffbbffbbff00ffaaffaaffaaff00ffa00000ffa00000ff55ff55ff00ff44ff44ff44ff44ff00ff33ff33ff22ff22ff33ff00ff33ff00ff10ff10ff10ff10ff0eff0eff0eff0eff00ff22ff00ff22ff00ff00ff00ffccfefef0f0fefef0f0fcfcccccfcfcccccfcecfcecfcecfcecfafafafaeaeaeeeef5f5f4f4f5f5f4f4f3f3a2a2f3f3a2a2f1f1f0f0f1f1f0f0f0faf0faf0faf0faf0f0f8f8f0f0f8f8f0f0f4f4f0f0f4f4f0f0f0f0fbf0bb00f0f0f0f0f3f3f300f0f0f0f0f3f3a2a2f0f0f0f0f0c0f0c0f0f0f0f0e0e0e0e0f0f0f0f0c0c00000f0f0f0f050504040f0f0f0f04040ff40eeeeeeeeeeeeeeaaeeeeeeeeeeeeee00eeeeeeeeeeee2222eeeeeeeeeeee0000dddddddddddd0000cfcf0000cfcf0000ccfcccfcccfcccfccccccccccceecceecccccccc88888888cc44cc44cc44cc00bbbbffff0000ff44bbbbbbbbbbbb8888afafaaaaafafaaaaaafaaafaaafaaafaaaaafafaaaaafafaaaaaaaeeaaaaaaeeaaaaaaaabbbbbbaaaaaaaaaabbbbbb00aaaaaaaaaaaaaaeeaaaaaaaaaaaa0000aaaaaaaa22222222aa00aa00aa00aa005555ff555555ff4455555555555555cc5555555555555544555544445555ff445511551155115500550055005500550050505454505054544444f4f44444f4f43333ffff3333ffcc3333ff770000ff443333777700004444331133113311330022222222ffffff2211111111111111000f0f0f0fbf04bf040f0f0f0f3f3f3f2a0f0f0f0f3f3f22220f0f0f0f0f0c0f0c0f0f0f0f0f04ff440f0f0f0f0e0eeeee0f0f0f0f0e0e0e0e0f0f0f0f040444440f0f0c0c0f0f0c0c0f0f0a0a0f0f0a0a00ff00ff00ff00aa00ff00ff00cc00cc00ff00f000ff00f000ce00ce00ce00ce0055000000550000000effee000effee0000ffff0000ffcc0000ffff0000aaaa0000ffe00000ffe00000ff300000ff300000ff220000ff220000d0d00000d0d00000cece0000cece0000c8c80000c8c8000022220000222200000c0c00000c0c000000ee000000ee00000000ffffeeee00000000ffff888800000000ff55ff4400000000ff33ff2200000000ff33ff0000000000bbbbaaaa00000000888888880000000000ff00cc0000000000ee00eeffffffffffffeeeeffffffffffff00ccffffffffff00ff44ffffffffcccccc88ffffffffcccccc44ffffffffaaaaeeeeffffffff00aa00aaffff00ccffff00ccffff0000ffffaaaaffff0000ffff00ccfff2fff2fff2fff2ffeaffeaffeaffeaffe00000ffe00000ffaa000affaa000aff77ff77ff66ff66ff33ff33ff33ff22ff32ff32ff32ff32ff22ff22ffffff22ff0fff00ff0fff00ff00ff00ffffff22fafa3232fafa3232f8f8f8f8f8f888aaf3f3f2f2f3f3f2f2f0f0f0f0f3f30000f0f0f0f0c0c0c000f0f0c0c0f0f0c0c0f020f020f020f020eeeeeeeeeeeeeecccfcfcccccfcfcccccf8acf8acf8acf8acccccccceeeeeeeecccccccccccccc44cccccccc44444444cc00cc00cc00cc00bbbbbbbbbb00bb00b8b8b8b8b8b8b8b8aaaaffffaaaaeeeeaaaaaaaa00008888aa00bb00aa00bb00aa00aa00bb00bb00a0a0a0a0a0a0a0a0888888888888aaaa777777777777666670707070606060605555ff554444ff44555555555555ff44555555445555554455554444ff55ff444444ffff4444ff444444eeee4444eeee444444444444eeee444444444444cccc44444444444444cc3333ff333333ff22333333333333ff00333333333333cccc33333333333333cc33333333333333aa333233323332333222222222ffff2222222222222222eeee11110000111100000f0f0f0fbfbfbf000f0f0f0fbfbf0000040404040404040400fe00fe00fe00fe00fa00fa00fa00fa00550055004400440050fff00050fff000440044004400440000ffff0000eeee0000ccccaaaaeeee0000cccc0000eeee0000aaaa0000eeee00000000ffffff4400000000ffff444400000000ffccffcc00000000bbbbbbaa00000000bbbb000000000000aaaaeeee000000003333ffccffffffffffccff00ffffffffff22ff22ffffffffcccceeeeffffffffcccc0088ffffffff4444ff44ffffffff33332222ffffffff0000ff00fffffafafffffafaffff0000ffff2222ffa0ffa0ffa0ffa0ff66ff66ff66ff66ff000000ff000000f8f8f8f8f8f8f888f0f0f0f0f0f0ccccf0f0f0f0c0c0eaeaf0f0f0f0c0c0c4c4f0f0f0f0c0c08080f0f00000f0f00000f000f000f000f000eeee0000eeee0000cececececececececceecceecceecceeccccfcfcccccfcfccccccceecccccceecccccccccccccceecccccccccccccc88cccccccccc44cc44cccccc44cccccc44cccc0000cccc0088c4c4c4c4c4c4c4c4bbbbaaaabbbbaaaabbbb0000bbbb0000aaaaaaaaaaaa88887777777777774444555555556666666644444444444400003333333322222222333322223333ff220f0f0f0f0f0fcccc0f0f0f0f0c0c08080f0f0f0f050504040f020f020f020f02030203020302030200ff00ff00ee00ee0000ffee0000ffee00000000bbbbbb00ffffffffffaaffaaffffff55ffccff44ffffaaaaffff8888ffff5555cccc4444ffff0c0cffff0c0cffff0000ffffccccff00ff00ff44ff44f0fef0fef0fef0fef0f0fcfcf0f0fcfcf0f0f0f0fafafafaf0f0f0f0f040f040f0f0f0f0c0c0c0f0f0f0f0f0c0c0c0ccf0e0f0e0f0e0f0e0ddddddddddddccccc0c4c0c4c0c4c0c4aaaaaaaaaaaa2222777777777777770077777777777722223c3c3c3c3c3c3c3c333333223333332230203020302030200f0f0f0f0f040f040000fafa0000fafa00008888000088880000000000cc00cc0000000000aa00aaffffaaaacccc8888ffff3333ffff2222ff220000ff220000ff00ff55ff00ff44f0f0f0f0f0f0aaaaf0f0f0f0c0c04040eeeeeeeeeeeeaaaadcdcdcdcdcdcdcdccccceeeecccceeeeaaaa8888aaaa8888555555550000444455505550555055504040404040404040333333333333ffcc101010101010101000ff00ff00ff00cc0000ff550000ff440000555500004444ffffffffffff8888ffffffffff55ff44ffffff55ffffff44ffff8888ffff8888ffff5555ffff4444fff00050fff00050ffccffccffccff44ff300000ff300000ff00ffffff00ff44fafafafafafaaaaaf8f8f8f8f8f8f8f8f0f0f0f0f0f0c0c0f0f0f0f0f0f02020cccccc88cccccc88bbbbbb00bbbbbb00aeaeaeaeaeaeaeae333333333333332233330000333300000f0f0f0f0f0f0c0c0000000033333300ffffffffffccff44ffccff44ffccff44ff50ff50ff50ff50f0f0f0f0f0f0ff00eaeaeaeaeaeaeaeaaaaa2222aaaa222288888888888888cc0f0f0f0f3f3f3f000f0f0f0f0f0fff000f0f0f0f000000000000ffff000044440000fcfc0000fcfc0000000033332222ffffffff0000aaaaffff00aaffff00aafcfcfcfcccccccccc0d0c0d0c0d0c0d0aaaaaaaaeeeeeeee5454545454545454333333333333ff220f0f0f0f3f3f2a2a0f0f0f0f0c0ccccc00cc00cc00cc00cc005000500050005000000000ffffffcc00000000ffffff2200000000ffff222200000000bb00bb000000000000004444ffffffffffff00aaffffffff0000eeeeff33ff22ff33ff22ff00ff00ff22ff22f0f0f0f0f0f0fcfcf0f0f0f0f0f03030f0f0f0f000000000ccccccccffffffccccccccccffffeeee5555000055550000444444444444ff4400f000f000f000f00000ffff0000ff00000000ff000000ccffffffccffffffccddddddddddddddcccccccccccccceeee44444444ffffff440a0a0a0a0a0a0a0a000000cc000000cc00000000eeeeeeeeffffffffffccffccffffffff22222222fffff0f0fffff0f0ffff0000ffff00aafffcfffcfffcfffcffee0000ffee0000ff00ff00ff00ff44fefefefefefefefef0f0f0f0fbfb0000bbbbbbbb000000000f0f00000f0f00000000ffff0000ff44000000aa000000aa00000000ff00ff000000000044444444ffffffff55554444ffe0ffe0ffe0ffe0cccc4444cccc444400000000ffffffaa0000000022222222ffffff22ffffff22fffafffafffafffaffccffccffccff00ff55ff55ff55ff44888888888888ccccffffffffffffff22ffffffff000000ccff33ff33ff33ff00f0f0f0f040404444bb00bb00bb00bb00babababababababab0b0b0b0b0b0b0b00f0f0f0f3f3f000000000000000000aaffffffff000000aaff55ff55ff55ff00f3f2f3f2f3f2f3f233333333000000000f0e0f0e0f0e0f0e0c0c0c0c0c0c0c0c00000000aaaaaaaaffffffffcccc4444ff30ff30ff30ff30f4f4f4f4f4f4f4f4bbbbbbbbbbbb00005555555555550000ffffffffffffffcce0e0e0e0e0e0e0e0cccc0000cccc00000000fff00000fff000000000ffffccccc0c0c0c0c0c0c0c0ffffffffffffff44ffffffff00004444ffffffaaffffffaaffffeeeeffffeeee505050505050505000ee00ee00ee00ee000000000000ff4400000000000000ccffffffffcccccc0000aa00aa00aa00aa0000f0f00000f0f0ff55ff44ff55ff44cccccccccccc4444c8c8c8c8c8c8c8c833303330333033300f0f0f0f0f0f0a0af8f8f8f8f8f8888877777777666666660e0e0e0e0e0e0e0effffffff0000ff44aaaaaaaaaaaaaa0000000000ff44ff44ffccffccffccffcc32323232323232320000ffaa0000ffaaffffffffffffffaaffffff44ffffff44f0a0f0a0f0a0f0a0aaaaeeeeaaaaeeee00000000ffff0000dddddddddddddd00ff00ff44ff00ff443333333333330000000000000000eeeeffffffffffff4444fffffffff0f0f0f0f0f0f0f0f0f0a0a00000eeee0000eeeeffffffffcccc888800004444000044446666666666666666aaaaaaaa888888880000ff440000ff44ffff4444ffff4444aaaaaaaaaaaaeeee0000aaaa0000aaaa0f0f0f0f0f0f0f005555555555555500555555555555444400000000ffffaaaabbbbbbbbbbbbaaaa88888888888888aa000000000000aaaa0f0f0f0f04040404ffffffffcccc0000ff55ff55ff44ff4400ff000000ff0000ffffffff88888888cfcecfcecfcecfce0000ffff0000ccccffffffffeeeeeeeefafafafafafafafaffffffffffff2222cccccccccccc8888ffffffffaaaaaaaabbbbbbbbbbbbbb0033223322332233220f0a0f0a0f0a0f0af0f0f0f0c0c0cccc5555444455554444fff00000fff000000000ff000000ff0000000000ccccccccffffffffffffccccffffffffff44ff44ffff2222ffff2222f0f0f0f0f0f0f0003333222233332222fcfcfcfcfcfcfcfc00000000f0f0f0f0ffaa0000ffaa0000cccc8888cccc8888ff22ff22ff22ff22ffffffff0000ccccbbbbbbbbbbbbbbaaffeeffeeffeeffee3333333333332222f0f0f0f0404040400f0f0f0f0c0c0c0c000000000000ff00cccccccccccccc00ffffccccffffcccccccccccccccc0000303030303030303033333333333333005555555544444444ffffffffff00ff0022222222222222220f0f0f0f0f0f000000000000ffffff00fff0fff0fff0fff0000000000000ccccff44ff44ff44ff44ffffffffffffaaaaffaaffaaffaaffaaffffaaaaffffaaaa0000cccc0000ccccffffffff444444448888888888888888f0f0f0f0c0c0c0c0eeeeeeeeeeeeeeeef0f0f0f0f0f00000ffffff00ffffff004444444444444444ffffffffffffff00ffffffffccccccccffffffffffff0000ffff0000ffff0000ff00ff00ff00ff00ffffffff00000000f0f0f0f0f0f0f0f0aaaaaaaaaaaaaaaacccccccccccccccc
+def sp : Nat → Nat → List Nat → List Nat
+  | 0, _, r => r
+  | n + 1, w, r => Nat.mod w 18446744073709551616 :: sp n (Nat.div w 18446744073709551616) r
+def unW : List Nat → List Nat
+  | [] => []
+  | c :: cs => sp 64 c (unW cs)
+def gW (i : Nat) : Nat := Nat.land (Nat.shiftRight WT (Nat.mul 64 i)) 18446744073709551615
+def rdI : Nat → List Nat → List Nat
+  | 0, _ => []
+  | _ + 1, [] => []
+  | f + 1, b :: r =>
+    if Nat.blt b 8 then b :: rdI f r
+    else if Nat.blt b 13 then
+      match r with
+      | x :: r => Nat.add (Nat.add 8 (Nat.mul 16 (Nat.sub b 8))) x :: rdI f r
+      | [] => []
+    else if Nat.blt b 15 then
+      match r with
+      | x :: y :: r => Nat.add (Nat.add 88 (Nat.mul 256 (Nat.sub b 13))) (Nat.add (Nat.mul 16 x) y) :: rdI f r
+      | _ => []
+    else
+      match r with
+      | x :: y :: z :: r => Nat.add (Nat.mul 256 x) (Nat.add (Nat.mul 16 y) z) :: rdI f r
+      | _ => []
+def frc {α : Type} (x : Nat) (k : Nat → α) : α :=
+  match x with
+  | 0 => k 0
+  | n + 1 => k (Nat.succ n)
+def grS : Nat → Nat → List Nat → List Nat → List (List Nat)
+  | 0, _, _, _ => []
+  | _ + 1, _, [], _ => []
+  | f + 1, 0, n :: r, _ => grS f n r []
+  | f + 1, 1, i :: r, acc => frc (gW i) (fun w => (w :: acc) :: grS f 0 r [])
+  | f + 1, c + 2, i :: r, acc => frc (gW i) (fun w => grS f (c + 1) r (w :: acc))
+def dS (F : Nat) (c : List Nat) : List (List Nat) := grS F 0 (rdI F (unpack16 (unW c))) []
+def rdH (pal : List (List Nat)) (prev nw : Nat) : Nat → List Nat → List Nat → List Nat
+  | 0, _, acc => acc.reverse
+  | _ + 1, [], acc => acc.reverse
+  | n + 1, b :: bs, acc =>
+    if Nat.blt b 10 then
+      let h := get16D pal b
+      rdH pal h nw n bs (h :: acc)
+    else if Nat.blt b 13 then
+      match bs with
+      | x :: rest =>
+        let h := get16D pal (Nat.add 10 (Nat.add (Nat.mul 16 (Nat.sub b 10)) x))
+        rdH pal h nw n rest (h :: acc)
+      | [] => acc.reverse
+    else if Nat.beq b 13 then frc nw (fun v => rdH pal v (Nat.succ v) n bs (v :: acc))
+    else if Nat.beq b 14 then
+      match bs with
+      | r :: rest =>
+        if Nat.blt r 14 then rdH pal prev nw n rest (pushRep prev (Nat.add r 2) acc)
+        else
+          match rest with
+          | x :: y :: rest2 =>
+            if Nat.beq r 14 then rdH pal prev nw n rest2 (pushRep prev (Nat.add 16 (Nat.add x (Nat.mul 16 y))) acc)
+            else
+              let h := get16D pal (Nat.add 58 (Nat.add x (Nat.mul 16 y)))
+              rdH pal h nw n rest2 (h :: acc)
+          | _ => acc.reverse
+      | [] => acc.reverse
+    else
+      match bs with
+      | x :: y :: z :: rest =>
+        let h := Nat.add x (Nat.mul 16 (Nat.add y (Nat.mul 16 z)))
+        if Nat.beq h 4095 then
+          match rest with
+          | a :: b :: c :: d :: e :: rest2 =>
+            let h := Nat.add a (Nat.mul 16 (Nat.add b (Nat.mul 16 (Nat.add c (Nat.mul 16 (Nat.add d (Nat.mul 16 e)))))))
+            rdH pal h nw n rest2 (h :: acc)
+          | _ => acc.reverse
+        else rdH pal h nw n rest (h :: acc)
+      | _ => acc.reverse
+def dH (P : List (List Nat)) (nw n : Nat) (c : List Nat) : List Nat := rdH P 0 nw n (unpack16 (unW c)) []
 def s15_T : Nat := 12172289627275438316
 def s15_R : List Nat := [0,1,2,3]
 def s15_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5),(3,2,10)]
@@ -4201,6 +4976,645 @@ theorem s26_L : LowN true s26_R s26_T 5 := lowSearch s26_B s26_l_4 (by decide +k
 end Bank127595
 
 namespace Bank128272
+def Slice (u : Bool) (raw : List Sig) (T d : Sig) (L : Nat) : Prop :=
+  ∃ (f : Row → Row) (roots : List Sig), (∀ r, bit (f r) d = true) ∧
+    (∀ a ∈ raw, Available u (roots.map observe) (restrictRows f (observe a))) ∧
+    ¬Constant (restrictRows f (observe T)) ∧
+    ∀ p bank, Reach u (roots.map observe) p bank → Available u bank (restrictRows f (observe T)) → L ≤ p
+def SliceN (u : Bool) (R : List Nat) (T : Nat) (s : SliceD) : Prop :=
+  Slice u (rootsW R) (W T) (W s.1) s.2.1 ∧ ∀ v ∈ s.2.2, v ∈ R
+def keepB (u : Bool) (d : Nat) (P : List Nat) (ka : Bool) (a : Nat) : Bool := bif ka then av u d P a else true
+def same (u : Bool) (p : Nat × Nat) (v : Nat) : Bool :=
+  bif u then Nat.testBit v p.1 == Nat.testBit v p.2 else !(Nat.testBit v p.1) || Nat.testBit v p.2
+def sepEval (u : Bool) (rest : List Nat) (a b z : Nat) (ka kb : Bool) (p : Nat × Nat) : Bool :=
+  same u p z && (!ka || same u p a) && (!kb || same u p b) && rest.all (same u p)
+def findW (l : List Nat) (p n : Nat) : Nat := (l.find? (fun x => Nat.testBit x p && !(Nat.testBit x n))).getD 0
+def kwList (l : List Nat) (q : KwD) : Bool :=
+  let a := findW l q.1 q.2.2.1
+  let b := findW l q.1 q.2.2.2.2.1
+  only l q.1 q.2.2.1 a && only l q.2.2.2.1 q.2.1 a &&
+  (bif Nat.beq q.1 q.2.2.2.2.2 && Nat.beq q.2.1 q.2.2.2.2.1 then !(Nat.testBit a q.1 && !(Nat.testBit a q.2.1))
+   else only l q.1 q.2.2.2.2.1 b && only l q.2.2.2.2.2 q.2.1 b && !(Nat.beq a b))
+def picks : List Nat → List (Nat × List Nat)
+  | [] => []
+  | x::xs => (x,xs) :: (picks xs).map fun p => (p.1,x::p.2)
+def pairs : List Nat → List (Nat × Nat × List Nat)
+  | [] => []
+  | x::xs => ((picks xs).map fun p => (x,p.1,p.2)) ++ (pairs xs).map fun p => (p.1,p.2.1,x::p.2.2)
+def beqL : List Nat → List Nat → Bool
+  | [],[] => true
+  | x::xs,y::ys => Nat.beq x y && beqL xs ys
+  | _,_ => false
+theorem beqL_ok {a b : List Nat} (h : beqL a b = true) : a = b := by
+  induction a generalizing b with
+  | nil => cases b with
+    | nil => rfl
+    | cons => simp [beqL] at h
+  | cons x xs ih => cases b with
+    | nil => simp [beqL] at h
+    | cons y ys =>
+      simp only [beqL,Bool.and_eq_true] at h
+      rw [Nat.eq_of_beq_eq_true h.1,ih h.2]
+def ins (z : Nat) : List Nat → List Nat
+  | [] => [z]
+  | x::xs => bif Nat.ble z x then z::x::xs else x :: ins z xs
+def kidN (rest : List Nat) (a b z : Nat) (ka kb : Bool) : List Nat :=
+  ins z (bif ka then ins a (bif kb then ins b rest else rest) else bif kb then ins b rest else rest)
+def keeps : List (Bool × Bool) := [(true,true),(true,false),(false,true),(false,false)]
+theorem RTree.all_map {α β : Type} {f : α → β} {P : α → Prop} {Q : β → Prop} {t : RTree α}
+    (ht : t.All P) (hf : ∀ x, P x → Q (f x)) : (t.map f).All Q := by
+  induction t with
+  | empty => trivial
+  | leaf v => exact hf v ht
+  | node l r ihl ihr => exact ⟨ihl ht.1, ihr ht.2⟩
+def BTree.get {α : Type} : BTree α → Nat → List α
+  | .leaf xs, _ => xs
+  | .node l r, i => bif Nat.beq (Nat.land i 1) 0 then l.get (Nat.shiftRight i 1) else r.get (Nat.shiftRight i 1)
+def h6Aux (acc : Nat) : List Nat → Nat
+  | [] => Nat.land acc 63
+  | x :: xs =>
+    let v := Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29) (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63
+    h6Aux (Nat.land (Nat.xor (Nat.mul acc 3) v) 63) xs
+def h6 (s : List Nat) : Nat := h6Aux 0 s
+abbrev StP := List Nat × List Nat
+def kidOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (rest : List Nat) (hints : List Nat)
+    (a b z : Nat) (kk : Bool × Bool) : Bool :=
+  Nat.blt k (Nat.add (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) 0) ||
+  hints.any (hintOK u k next t rest a b z kk.1 kk.2)
+def opsOf (u : Bool) : List Nat := bif u then [0,1,2,3] else [0,1]
+def pairOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (s : List Nat)
+    (p : Nat × Nat × List Nat) (hints : List Nat) : Bool :=
+  (opsOf u).all fun o =>
+    let z := nb o p.1 p.2.1
+    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+      keeps.all (kidOK u k next t p.2.2 hints p.1 p.2.1 z)
+theorem cutsGoodT {u R T} {Z : List SliceD} {C : RTree (Nat × List (Nat × Nat × Nat))}
+    (hZ : ∀ s ∈ Z, SliceN u R T s)
+    (hC : C.allB (fun c => Nat.blt c.1 Z.length) = true) : (C.map (mkCut u Z)).All (CutP u R T) := by
+  refine RTree.all_map (RTree.allB_ok hC) ?_
+  intro q hq
+  have hi : q.1 < Z.length := by simpa only [Nat.blt_eq] using hq
+  have hm : Z.getD q.1 (0,0,[]) ∈ Z := by
+    rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
+    exact List.getElem_mem hi
+  obtain ⟨⟨f,roots,dom,base,nc,lo⟩,hv⟩ := hZ _ hm
+  have ps : PS u f (roots.map observe) (initPool (Z.getD q.1 (0,0,[])).1 (Z.getD q.1 (0,0,[])).2.2) := by
+    intro v hv'
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hv'
+    rw [rf_land dom]
+    exact base _ (List.mem_map_of_mem (hv j hj))
+  obtain ⟨bank,b1,b2⟩ := mkPool_ok q.2 (Reach.start (u:=u) (roots:=roots.map observe)) ps
+  refine ⟨f,roots,bank,dom,nc,?_,b2,lo⟩
+  simpa [mkCut] using b1
+def LevelNT (u : Bool) (T k : Nat) (D : BTree StP) : Prop :=
+  ∀ b, ∀ p ∈ D.get b, Impossible u (W T) k ((p.1).map W).toFinset
+def bad2 (f : Nat → Bool) : List Nat → Option (List Nat)
+  | [] => some []
+  | x :: xs =>
+    match bad2 f xs with
+    | none => none
+    | some bs =>
+      bif f x then some bs
+      else match bs with
+        | [] => some [x]
+        | [y] => some [x, y]
+        | _ => none
+theorem bad2_ok {f : Nat → Bool} {l bs : List Nat} (h : bad2 f l = some bs) :
+    ∀ x ∈ l, x ∉ bs → f x = true := by
+  induction l generalizing bs with
+  | nil => intro x hx; cases hx
+  | cons a xs ih =>
+    unfold bad2 at h
+    cases hb : bad2 f xs with
+    | none => rw [hb] at h; cases h
+    | some bs' =>
+      rw [hb] at h; dsimp at h
+      cases hfa : f a
+      · rw [hfa, Bool.cond_false] at h
+        cases bs' with
+        | nil =>
+          injection h with h; subst h; intro x hx hnx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact False.elim (hnx (by simp))
+          · exact ih hb x hx (by simp)
+        | cons y ys =>
+          cases ys with
+          | nil =>
+            injection h with h; subst h; intro x hx hnx
+            rcases List.mem_cons.mp hx with rfl | hx
+            · exact False.elim (hnx (by simp))
+            · exact ih hb x hx (fun hxy => hnx (by simp at hxy ⊢; right; exact hxy))
+          | cons _ _ => cases h
+      · rw [hfa, Bool.cond_true] at h
+        injection h with h; subst h; intro x hx hnx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact hfa
+        · exact ih hb x hx hnx
+def allIn2 (a b : Nat) : List Nat → Bool
+  | [] => true
+  | x :: xs => (Nat.beq x a || Nat.beq x b) && allIn2 a b xs
+theorem allIn2_ok {a b : Nat} {bs : List Nat} (h : allIn2 a b bs = true) :
+    ∀ x ∈ bs, x = a ∨ x = b := by
+  induction bs with
+  | nil => intro x hx; cases hx
+  | cons y ys ih =>
+    simp only [allIn2, Bool.and_eq_true, Bool.or_eq_true] at h
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact h.1.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true
+    · exact ih h.2 x hx
+theorem not_mem1_ok {x : Nat} {l : List Nat} (h : !(mem1 x l) = true) : x ∉ l := by
+  intro hm
+  have : mem1 x l = true := List.any_eq_true.mpr ⟨x, hm, Nat.beq_refl x⟩
+  rw [this] at h; exact Bool.noConfusion h
+theorem sumc_perm {d : Nat} {l1 l2 : List Nat} (hp : l1.Perm l2) : sumc d l1 = sumc d l2 := by
+  induction hp with
+  | nil => rfl
+  | cons x _ ih => simp only [sumc, ih]
+  | swap x y l => simp only [sumc, Nat.add_eq]; omega
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+def splitHints (t : Tabs) : List Nat → Bool × List (Nat × Nat) × List CutV × List KwD
+  | [] => (false, [], [], [])
+  | i :: hs =>
+    let r := splitHints t hs
+    bif Nat.beq i 0 then (true, r.2.1, r.2.2.1, r.2.2.2)
+    else bif Nat.blt (i - 1) t.ns then
+      match t.seps.get? (i - 1) with
+      | some q => (r.1, q :: r.2.1, r.2.2.1, r.2.2.2)
+      | none => r
+    else bif Nat.blt (i - 1 - t.ns) t.nc then
+      match t.cuts.get? (i - 1 - t.ns) with
+      | some c => (r.1, r.2.1, c :: r.2.2.1, r.2.2.2)
+      | none => r
+    else
+      match t.kws.get? (i - 1 - t.ns - t.nc) with
+      | some q => (r.1, r.2.1, r.2.2.1, q :: r.2.2.2)
+      | none => r
+theorem splitHints_ok {t : Tabs} {hs : List Nat} :
+    ((splitHints t hs).1 = true → ∃ i ∈ hs, Nat.beq i 0 = true) ∧
+    (∀ q ∈ (splitHints t hs).2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = true ∧ t.seps.get? (i - 1) = some q) ∧
+    (∀ c ∈ (splitHints t hs).2.2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = true ∧ t.cuts.get? (i - 1 - t.ns) = some c) ∧
+    (∀ q ∈ (splitHints t hs).2.2.2, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = false ∧ t.kws.get? (i - 1 - t.ns - t.nc) = some q) := by
+  induction hs with
+  | nil => simp [splitHints]
+  | cons i hs ih =>
+    obtain ⟨h0, h1, h2, h3⟩ := ih
+    have lift0 : (splitHints t hs).1 = true → ∃ j ∈ i :: hs, Nat.beq j 0 = true :=
+      fun h => let ⟨j, hj, e⟩ := h0 h; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift1 : ∀ q ∈ (splitHints t hs).2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = true ∧ t.seps.get? (j - 1) = some q :=
+      fun q hq => let ⟨j, hj, e⟩ := h1 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift2 : ∀ c ∈ (splitHints t hs).2.2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = true ∧ t.cuts.get? (j - 1 - t.ns) = some c :=
+      fun c hc => let ⟨j, hj, e⟩ := h2 c hc; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift3 : ∀ q ∈ (splitHints t hs).2.2.2, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = false ∧ t.kws.get? (j - 1 - t.ns - t.nc) = some q :=
+      fun q hq => let ⟨j, hj, e⟩ := h3 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    unfold splitHints
+    cases hi0 : Nat.beq i 0
+    · simp only [Bool.cond_false]
+      cases hi1 : Nat.blt (i - 1) t.ns
+      · simp only [Bool.cond_false]
+        cases hi2 : Nat.blt (i - 1 - t.ns) t.nc
+        · simp only [Bool.cond_false]
+          cases hg : t.kws.get? (i - 1 - t.ns - t.nc) with
+          | none => exact ⟨lift0, lift1, lift2, lift3⟩
+          | some q0 =>
+            refine ⟨lift0, lift1, lift2, fun q hq => ?_⟩
+            rcases List.mem_cons.mp hq with rfl | hq
+            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
+            · exact lift3 q hq
+        · simp only [Bool.cond_true]
+          cases hg : t.cuts.get? (i - 1 - t.ns) with
+          | none => exact ⟨lift0, lift1, lift2, lift3⟩
+          | some c0 =>
+            refine ⟨lift0, lift1, fun c hc => ?_, lift3⟩
+            rcases List.mem_cons.mp hc with rfl | hc
+            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
+            · exact lift2 c hc
+      · simp only [Bool.cond_true]
+        cases hg : t.seps.get? (i - 1) with
+        | none => exact ⟨lift0, lift1, lift2, lift3⟩
+        | some q0 =>
+          refine ⟨lift0, fun q hq => ?_, lift2, lift3⟩
+          rcases List.mem_cons.mp hq with rfl | hq
+          · exact ⟨i, List.mem_cons_self .., hi0, hi1, hg⟩
+          · exact lift1 q hq
+    · simp only [Bool.cond_true]
+      exact ⟨fun _ => ⟨i, List.mem_cons_self .., hi0⟩, lift1, lift2, lift3⟩
+abbrev SepS := (Nat × Nat) × List Nat
+abbrev CutS := Nat × Nat × Nat × List Nat × List Nat × Nat
+abbrev SepP := (Nat × Nat) × Bool × Bool
+abbrev CutP0 := Nat × Nat × Nat × List Nat × Nat × Nat × Bool × Bool
+def mkSepsS (u : Bool) (s : List Nat) (ss : List (Nat × Nat)) : List SepS :=
+  ss.filterMap fun q => match bad2 (same u q) s with | some bs => some (q, bs) | none => none
+def mkCutsS (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
+  let sLen1 := Nat.add s.length 1
+  cs.filterMap fun c => match c with
+    | (d, L, pr, P) =>
+      bif Nat.blt (Nat.add k pr) (Nat.add L sLen1) then
+        match bad2 (av u d P) s with | some bs => some (d, L, pr, P, bs, sumc d s) | none => none
+      else none
+def mkSepsP (a b : Nat) (sepsS : List SepS) : List SepP :=
+  sepsS.filterMap fun q => bif allIn2 a b q.2 then some (q.1, !(mem1 a q.2), !(mem1 b q.2)) else none
+def mkCutsP (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
+  cutsS.filterMap fun c => match c with
+    | (d, L, pr, P, bs, tot) =>
+      bif allIn2 a b bs then some (d, Nat.add k pr, Nat.add L tot, P, cn d a, cn d b, !(mem1 a bs), !(mem1 b bs)) else none
+def mkSepsZ (u : Bool) (z : Nat) (sepsP : List SepP) : List (Bool × Bool) :=
+  sepsP.filterMap fun q => bif same u q.1 z then some q.2 else none
+def mkCutsZ (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
+  cutsP.filterMap fun c => match c with
+    | (d, kp, lt, P, ca, cb, ava, avb) =>
+      let ltz := Nat.add lt (cn d z)
+      bif Nat.blt kp ltz then
+        let avz := av u d P z
+        bif avz || (ava && avb) then some (kp, ltz, ca, cb, ava, avb, avz) else none
+      else none
+def pairOKF (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
+  let a := p.1; let b := p.2.1; let rest := p.2.2
+  let sepsP := mkSepsP a b sepsS
+  let cutsP := mkCutsP k a b cutsS
+  (opsOf u).all fun o =>
+    let z := nb o a b
+    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+      let sepsZ := mkSepsZ u z sepsP
+      sepsZ.any (fun q => q.1 && q.2) ||
+        let remK := keeps.filter fun kk =>
+          !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
+            sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
+        remK.isEmpty ||
+          let cutsZ := mkCutsZ u z cutsP
+          remK.all fun kk =>
+            cutsZ.any (fun c => match c with
+              | (kp, ltz, ca, cb, ava, avb, avz) =>
+                (!kk.1 || ava) && (!kk.2 || avb) &&
+                Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
+                  (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
+            (un && (let kid := kidN rest a b z kk.1 kk.2; (next.get (h6 kid)).any (fun q => beqL kid q.1))) ||
+            (!u && !kws.isEmpty && (let kid := kidN rest a b z kk.1 kk.2; Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid)))
+def stOKF (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
+  asc st.1 && !(mem1 T st.1) &&
+  let sh := splitHints t st.2
+  (pairs st.1).all (pairOKF u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsS u k st.1 sh.2.2.1) sh.2.2.2 st.1)
+theorem pairs_perm : ∀ (l : List Nat), ∀ q ∈ pairs l, (q.1 :: q.2.1 :: q.2.2).Perm l
+  | [], _, hq => by cases hq
+  | x :: xs, q, hq => by
+    simp only [pairs, List.mem_append, List.mem_map] at hq
+    rcases hq with ⟨⟨y, r⟩, hy, rfl⟩ | ⟨⟨a, b, r⟩, hab, rfl⟩
+    · have hp1 : ∀ (m : List Nat), ∀ pr ∈ picks m, (pr.1 :: pr.2).Perm m := by
+        intro m; induction m with
+        | nil => intro pr hpr; cases hpr
+        | cons z zs ihz =>
+          intro pr hpr; simp only [picks, List.mem_cons, List.mem_map] at hpr
+          rcases hpr with rfl | ⟨⟨w, rw_⟩, hw, rfl⟩
+          · exact List.Perm.refl _
+          · exact (List.Perm.swap _ _ _).trans ((ihz _ hw).cons z)
+      exact (hp1 xs _ hy).cons x
+    · have h1 := (pairs_perm xs (a, b, r) hab).cons x
+      exact ((List.Perm.swap x b r).cons a).trans ((List.Perm.swap x a (b :: r)).trans h1)
+theorem stOKF_sound {u T t k next st} (h : stOKF u T t k next st = true) :
+    stOK u T t k next st = true := by
+  unfold stOKF at h; simp only [Bool.and_eq_true] at h
+  obtain ⟨⟨ha, hT⟩, hpairs⟩ := h
+  unfold stOK; simp only [Bool.and_eq_true, ha, hT, true_and]
+  obtain ⟨nd, _⟩ := asc_nodup ha
+  obtain ⟨hsh0, hsh1, hsh2, hsh3⟩ := splitHints_ok (t := t) (hs := st.2)
+  rw [List.all_eq_true]; intro p hp
+  have hpf := List.all_eq_true.mp hpairs p hp
+  have hperm : (p.1 :: p.2.1 :: p.2.2).Perm st.1 := pairs_perm st.1 p hp
+  have hndp : (p.1 :: p.2.1 :: p.2.2).Nodup := hperm.nodup_iff.mpr nd
+  simp only [List.nodup_cons, List.mem_cons, not_or] at hndp
+  have hlen : p.2.2.length + 2 = st.1.length := by have := hperm.length_eq; simp at this; omega
+  unfold pairOK; unfold pairOKF at hpf; rw [List.all_eq_true] at hpf ⊢
+  intro o ho; have hfo := hpf o ho; simp only [Bool.or_eq_true] at hfo ⊢
+  rcases hfo with ((hz | h0) | hf) | hrest
+  · exact Or.inl (Or.inl (Or.inl hz))
+  · exact Or.inl (Or.inl (Or.inr h0))
+  · exact Or.inl (Or.inr hf)
+  · right; rw [List.all_eq_true]; intro kk hkk; simp only [kidOK, Bool.or_eq_true]
+    cases hbud : Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2)))
+    · right
+      let sepsZ := mkSepsZ u (nb o p.1 p.2.1) (mkSepsP p.1 p.2.1 (mkSepsS u st.1 (splitHints t st.2).2.1))
+      have sep_hit : ∀ qr ∈ sepsZ, (!kk.1 || qr.1) && (!kk.2 || qr.2) = true →
+          st.2.any (hintOK u k next t p.2.2 p.1 p.2.1 (nb o p.1 p.2.1) kk.1 kk.2) = true := by
+        intro qr hqr hqok
+        simp only [sepsZ, mkSepsZ, mkSepsP, mkSepsS, List.mem_filterMap] at hqr
+        obtain ⟨⟨q0, sa, sb⟩, ⟨⟨q1, bs⟩, ⟨q2, hq2, hbad⟩, hall⟩, hsz⟩ := hqr
+        cases hbd : bad2 (same u q2) st.1 with
+        | none => rw [hbd] at hbad; cases hbad
+        | some bs' =>
+          rw [hbd] at hbad; cases hbad
+          cases ha2 : allIn2 p.1 p.2.1 bs with
+          | false => rw [ha2, Bool.cond_false] at hall; cases hall
+          | true =>
+            rw [ha2, Bool.cond_true] at hall; cases hall
+            cases hsz' : same u q1 (nb o p.1 p.2.1) with
+            | false => rw [hsz', Bool.cond_false] at hsz; cases hsz
+            | true =>
+              rw [hsz', Bool.cond_true] at hsz; cases hsz
+              obtain ⟨i, hi, hi0, hi1, hg⟩ := hsh1 q1 hq2
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_true, hg, sepEval, hsz', true_and, Bool.and_eq_true]
+              simp only [Bool.and_eq_true] at hqok
+              refine ⟨⟨?_, ?_⟩, ?_⟩
+              · cases hkk1 : kk.1
+                · rfl
+                · rw [hkk1] at hqok
+                  have h1 : !(mem1 p.1 bs) = true := by simpa using hqok.1
+                  simpa using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
+              · cases hkk2 : kk.2
+                · rfl
+                · rw [hkk2] at hqok
+                  have h2 : !(mem1 p.2.1 bs) = true := by simpa using hqok.2
+                  simpa using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
+              · rw [List.all_eq_true]; intro x hx
+                apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
+                intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
+                · exact hndp.1.2 hx
+                · exact hndp.2.1 hx
+      rcases hrest with hsepsAll | hrest
+      · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hsepsAll
+        simp only [Bool.and_eq_true] at hqok
+        exact sep_hit qr hqr (by simp [hqok.1, hqok.2])
+      · cases hseps1 : sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2))
+        · have hmemRem : kk ∈ keeps.filter (fun kk =>
+              !(Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2))) ||
+                sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))) := by
+            rw [List.mem_filter]; refine ⟨hkk, ?_⟩; simp only [hbud, Bool.false_or, hseps1, Bool.not_false]
+          rcases hrest with hempty | hallRem
+          · rw [List.isEmpty_iff] at hempty; rw [hempty] at hmemRem; cases hmemRem
+          · have hkk_ok := List.all_eq_true.mp hallRem kk hmemRem
+            simp only [Bool.or_eq_true] at hkk_ok
+            rcases hkk_ok with (hcut | hnext) | hkw
+            · obtain ⟨cz, hcz, hczok⟩ := List.any_eq_true.mp hcut
+              simp only [mkCutsZ, mkCutsP, mkCutsS, List.mem_filterMap] at hcz
+              obtain ⟨⟨d, kp, lt, P, ca, cb, ava, avb⟩, ⟨⟨d1, L, pr, P1, bs, tot⟩, ⟨⟨d2, L2, pr2, P2⟩, hc2, hbad⟩, hall⟩, hczm⟩ := hcz
+              cases hlt0 : Nat.blt (Nat.add k pr2) (Nat.add L2 (Nat.add st.1.length 1)) with
+              | false => rw [hlt0, Bool.cond_false] at hbad; cases hbad
+              | true =>
+                rw [hlt0, Bool.cond_true] at hbad
+                cases hbd : bad2 (av u d2 P2) st.1 with
+                | none => rw [hbd] at hbad; cases hbad
+                | some bs' =>
+                  rw [hbd] at hbad; cases hbad
+                  cases ha2 : allIn2 p.1 p.2.1 bs with
+                  | false => rw [ha2, Bool.cond_false] at hall; cases hall
+                  | true =>
+                    rw [ha2, Bool.cond_true] at hall; cases hall
+                    cases hlt1 : Nat.blt (Nat.add k pr2) (Nat.add (Nat.add L2 (sumc d2 st.1)) (cn d2 (nb o p.1 p.2.1))) with
+                    | false => rw [hlt1, Bool.cond_false] at hczm; cases hczm
+                    | true =>
+                      rw [hlt1, Bool.cond_true] at hczm
+                      cases hav0 : av u d2 P2 (nb o p.1 p.2.1) || (!(mem1 p.1 bs) && !(mem1 p.2.1 bs)) with
+                      | false => rw [hav0, Bool.cond_false] at hczm; cases hczm
+                      | true =>
+                        rw [hav0, Bool.cond_true] at hczm; cases hczm
+                        obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh2 (d2, L2, pr2, P2) hc2
+                        rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+                        simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_true, hg, cutEval, Bool.and_eq_true]
+                        have hsum : sumc d2 st.1 = cn d2 p.1 + cn d2 p.2.1 + sumc d2 p.2.2 := by
+                          rw [←sumc_perm hperm]; simp only [sumc, Nat.add_eq]; omega
+                        have hrest_av : p.2.2.all (av u d2 P2) = true := by
+                          rw [List.all_eq_true]; intro x hx
+                          apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
+                          intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
+                          · exact hndp.1.2 hx
+                          · exact hndp.2.1 hx
+                        simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.add_eq] at hczok hlt0
+                        have hka : keepB u d2 P2 kk.1 p.1 = true := by
+                          cases hkk1 : kk.1
+                          · rfl
+                          · rw [hkk1] at hczok
+                            have h1 : !(mem1 p.1 bs) = true := by simpa using hczok.1.1
+                            simpa [keepB] using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
+                        have hkb : keepB u d2 P2 kk.2 p.2.1 = true := by
+                          cases hkk2 : kk.2
+                          · rfl
+                          · rw [hkk2] at hczok
+                            have h2 : !(mem1 p.2.1 bs) = true := by simpa using hczok.1.2
+                            simpa [keepB] using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
+                        have hsc : (bif av u d2 P2 (nb o p.1 p.2.1) then k + pr2 else k + pr2 + 1) <
+                            L2 + ((sumc d2 p.2.2 + cn d2 (nb o p.1 p.2.1)) + (keepC d2 kk.1 p.1 + keepC d2 kk.2 p.2.1)) := by
+                          have h1 := hczok.2
+                          cases hkk1 : kk.1 <;> cases hkk2 : kk.2 <;> simp only [hkk1, hkk2, keepC, Bool.cond_true, Bool.cond_false] at h1 ⊢ <;> omega
+                        refine ⟨?_, ⟨⟨⟨⟨?_, ?_⟩, hka⟩, hkb⟩, hrest_av⟩⟩
+                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]; omega
+                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]
+                          cases havz : av u d2 P2 (nb o p.1 p.2.1) <;> simp only [havz, Bool.cond_true, Bool.cond_false] at hsc <;> omega
+                        · cases havz : av u d2 P2 (nb o p.1 p.2.1)
+                          · rw [havz, Bool.false_or, Bool.and_eq_true] at hav0
+                            simp only [havz, Bool.cond_false, Bool.and_eq_true, Nat.blt_eq, Nat.add_eq] at hsc ⊢
+                            exact ⟨⟨hsc, bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.1)⟩,
+                              bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.2)⟩
+                          · rfl
+            · simp only [Bool.and_eq_true] at hnext
+              obtain ⟨i, hi, hi0⟩ := hsh0 hnext.1
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_true]; exact hnext.2
+            · simp only [Bool.and_eq_true] at hkw
+              obtain ⟨q, hq, hqok⟩ := List.any_eq_true.mp hkw.2.2
+              obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh3 q hq
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_false, hg, Bool.and_eq_true]
+              exact ⟨⟨hkw.1.1, hkw.2.1⟩, hqok⟩
+        · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hseps1
+          exact sep_hit qr hqr hqok
+    · exact Or.inl (by simpa [Nat.add_zero] using hbud)
+def stK {α : Type} (n : Nat) (f : Nat → α) : α :=
+  Nat.rec (motive := fun _ => α) (f 0) (fun m _ => f m) (Nat.succ n)
+theorem stK_eq {α : Type} (n : Nat) (f : Nat → α) : stK n f = f n := by
+  cases n <;> rfl
+def avF (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : Bool :=
+  stK (Nat.land v d) fun m =>
+    Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool)
+        (Bool.rec (motive := fun _ => Bool)
+          (P.any (Nat.beq m))
+          (stK (Nat.xor d m) fun dm => P.any (fun x => Nat.beq x m || Nat.beq x dm)) u)
+        true (Nat.beq m d))
+      true (Nat.beq m 0)
+theorem avF_eq (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : avF u d P v = av u d P v := by
+  unfold avF av
+  dsimp only
+  simp only [stK_eq]
+  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> cases u <;> simp [h0, hd]
+def cnF (d v : Nat) : Nat :=
+  stK (Nat.land v d) fun m =>
+    Bool.rec (motive := fun _ => Nat)
+      (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq m d))
+      1 (Nat.beq m 0)
+theorem cnF_eq (d v : Nat) : cnF d v = cn d v := by
+  unfold cnF cn
+  dsimp only
+  simp only [stK_eq]
+  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> simp [h0, hd]
+def btreeGetF {α : Type} : BTree α → Nat → List α
+  | .leaf xs, _ => xs
+  | .node l r, i => stK i fun i =>
+    Bool.rec (motive := fun _ => List α)
+      (btreeGetF r (Nat.shiftRight i 1))
+      (btreeGetF l (Nat.shiftRight i 1))
+      (Nat.beq (Nat.land i 1) 0)
+theorem btreeGetF_eq {α : Type} (t : BTree α) (i : Nat) : btreeGetF t i = t.get i := by
+  induction t generalizing i with
+  | leaf xs => rfl
+  | node l r ihl ihr =>
+    unfold btreeGetF BTree.get
+    rw [stK_eq]
+    cases Nat.beq (Nat.land i 1) 0 <;> simp [ihl, ihr]
+def h6AuxF (acc : Nat) : List Nat → Nat
+  | [] => Nat.land acc 63
+  | x :: xs =>
+    stK (Nat.land (Nat.xor (Nat.mul acc 3)
+      (Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29)
+        (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63)) 63) fun acc' =>
+      h6AuxF acc' xs
+theorem h6AuxF_eq (acc : Nat) (l : List Nat) : h6AuxF acc l = h6Aux acc l := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons x xs ih =>
+    unfold h6AuxF h6Aux
+    rw [stK_eq]
+    exact ih _
+def sumcF (d : Nat) : List Nat → Nat
+  | [] => 0
+  | v :: l => Nat.add (cnF d v) (sumcF d l)
+theorem sumcF_eq (d : Nat) (l : List Nat) : sumcF d l = sumc d l := by
+  induction l with
+  | nil => rfl
+  | cons v l ih => simp [sumcF, sumc, cnF_eq, ih]
+def mkCutsSF (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
+  let sLen1 := Nat.add s.length 1
+  cs.filterMap fun c => match c with
+    | (d, L, pr, P) =>
+      Bool.rec (motive := fun _ => Option CutS) none
+        (match bad2 (avF u d P) s with | some bs => some (d, L, pr, P, bs, sumcF d s) | none => none)
+        (Nat.blt (Nat.add k pr) (Nat.add L sLen1))
+theorem mkCutsSF_eq (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) :
+    mkCutsSF u k s cs = mkCutsS u k s cs := by
+  unfold mkCutsSF mkCutsS
+  dsimp only
+  congr 1; funext c
+  rcases c with ⟨d, L, pr, P⟩
+  have hav : avF u d P = av u d P := funext (avF_eq u d P)
+  cases h : Nat.blt (Nat.add k pr) (Nat.add L (Nat.add s.length 1)) <;> simp [h, hav, sumcF_eq]
+def mkCutsPF (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
+  cutsS.filterMap fun c => match c with
+    | (d, L, pr, P, bs, tot) =>
+      Bool.rec (motive := fun _ => Option CutP0) none
+        (some (d, Nat.add k pr, Nat.add L tot, P, cnF d a, cnF d b, !(mem1 a bs), !(mem1 b bs)))
+        (allIn2 a b bs)
+theorem mkCutsPF_eq (k a b : Nat) (cutsS : List CutS) :
+    mkCutsPF k a b cutsS = mkCutsP k a b cutsS := by
+  unfold mkCutsPF mkCutsP
+  congr 1; funext c
+  rcases c with ⟨d, L, pr, P, bs, tot⟩
+  cases h : allIn2 a b bs <;> simp [h, cnF_eq]
+def mkCutsZF (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
+  cutsP.filterMap fun c => match c with
+    | (d, kp, lt, P, ca, cb, ava, avb) =>
+      stK (Nat.add lt (cnF d z)) fun ltz =>
+        Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
+          (let avz := avF u d P z
+           Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
+             (some (kp, ltz, ca, cb, ava, avb, avz)) (avz || (ava && avb)))
+          (Nat.blt kp ltz)
+theorem mkCutsZF_eq (u : Bool) (z : Nat) (cutsP : List CutP0) :
+    mkCutsZF u z cutsP = mkCutsZ u z cutsP := by
+  unfold mkCutsZF mkCutsZ
+  congr 1; funext c
+  rcases c with ⟨d, kp, lt, P, ca, cb, ava, avb⟩
+  dsimp only
+  simp only [stK_eq, cnF_eq, avF_eq]
+  cases Nat.blt kp (Nat.add lt (cn d z))
+  · rfl
+  · cases av u d P z <;> cases ava <;> cases avb <;> rfl
+def pairOKK (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
+  let a := p.1; let b := p.2.1; let rest := p.2.2
+  let sepsP := mkSepsP a b sepsS
+  let cutsP := mkCutsPF k a b cutsS
+  (opsOf u).all fun o =>
+    stK (nb o a b) fun z =>
+      mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+        let sepsZ := mkSepsZ u z sepsP
+        sepsZ.any (fun q => q.1 && q.2) ||
+          let remK := keeps.filter fun kk =>
+            !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
+              sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
+          remK.isEmpty ||
+            let cutsZ := mkCutsZF u z cutsP
+            remK.all fun kk =>
+              cutsZ.any (fun c => match c with
+                | (kp, ltz, ca, cb, ava, avb, avz) =>
+                  (!kk.1 || ava) && (!kk.2 || avb) &&
+                  Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
+                    (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
+              (let kid := kidN rest a b z kk.1 kk.2
+               (un && stK (h6AuxF 0 kid) fun hk => (btreeGetF next hk).any (fun q => beqL kid q.1)) ||
+               (!u && !kws.isEmpty && (Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid))))
+theorem pairOKK_eq (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) :
+    pairOKK u k next un sepsS cutsS kws s p = pairOKF u k next un sepsS cutsS kws s p := by
+  unfold pairOKK pairOKF
+  dsimp only
+  simp only [mkCutsPF_eq]
+  congr 1; funext o
+  simp only [stK_eq, mkCutsZF_eq, h6AuxF_eq, btreeGetF_eq, h6, Bool.or_assoc]
+def stOKK (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
+  asc st.1 && !(mem1 T st.1) &&
+  let sh := splitHints t st.2
+  (pairs st.1).all (pairOKK u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsSF u k st.1 sh.2.2.1) sh.2.2.2 st.1)
+theorem stOKK_eq (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) :
+    stOKK u T t k next st = stOKF u T t k next st := by
+  unfold stOKK stOKF
+  simp only [mkCutsSF_eq]
+  congr 1; congr 1; funext p
+  exact pairOKK_eq ..
+def stOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (p : StP) : Bool :=
+  stOKK u T t k next p
+def levelOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (D : List StP) : Bool :=
+  D.all (stOKP u T t k next)
+theorem levelLeaf {u R T E t k next xs} (hB : baseOK T R E = true) (ht : TabsP u R T t)
+    (hI : LevelNT u T k next) (h : levelOKP u T t k next xs = true) :
+    LevelNT u T (k+1) (.leaf xs) := by
+  intro _ p hp
+  exact stStep hB ht hI (stOKF_sound (stOKK_eq u T t k next p ▸ List.all_eq_true.mp h p hp))
+theorem levelEmpty {u T k} : LevelNT u T k (.leaf []) := by
+  intro _ _ hp; cases hp
+theorem lowSearchT {u R T E K D} (hB : baseOK T R E = true) (hI : LevelNT u T K D)
+    (b : Nat) (h : (D.get b).any (fun p => beqL (R.map xN) (p.1)) = true) : LowN u R T (K+1) := by
+  apply lowOf hB
+  obtain ⟨q, hq, e⟩ := List.any_eq_true.mp h
+  have := hI b q hq
+  rw [←beqL_ok e] at this
+  simpa only [rootsW,List.map_map,Function.comp_def] using this
+abbrev RE {α : Type} : RTree α := RTree.empty
+abbrev RL {α : Type} := @RTree.leaf α
+abbrev RN {α : Type} := @RTree.node α
+abbrev BL {α : Type} := @BTree.leaf α
+abbrev LL {u R T E t k next xs} := @levelLeaf u R T E t k next xs
+abbrev K := levelOKP
+-- Generic verifier adapted from b-chase's V_meta_127691__k13 (Apache-2.0).
+-- All row-specific search states, hints and circuit gates are regenerated.
+theorem lowProjected {R T E d L vs k}
+    (hB : baseOK T R E = true) (sl : SliceN true R T (d,L,vs))
+    (h : k < L + sumc d (R.map xN)) : LowN true R T (k+1) := by
+  have root := baseOK_ok hB
+  obtain ⟨⟨f,roots,dom,rest,nc,lo⟩,_⟩ := sl
+  apply lowOf hB
+  intro j hj live
+  have run := list_run live (rootsW R) root.nodup rfl
+  have supply' : supply true (roots.map observe)
+      (((rootsW R).map observe).map (restrictRows f)) := by
+    intro v hv
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hv
+    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp ha
+    exact rest w hw
+  have cost' : sumc d (R.map xN) ≤ mass (((rootsW R).map observe).map (restrictRows f)) := by
+    simpa only [rootsW, RF, List.map_map, Function.comp_def] using sumc_ok dom (R.map xN)
+  have bound := projected_bound f run nc Reach.start supply' lo
+  change L + mass (((rootsW R).map observe).map (restrictRows f)) ≤ 0+j at bound
+  omega
 def s0_T : Nat := 0x6666666666666666
 def s0_R : List Nat := [0,1]
 def s0_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
@@ -5615,8 +7029,8 @@ theorem checkedStep {target : Sig} {cap : Nat} {ws : List Sig} {child : List Sig
     (test : stepOK target cap ws child = true)
     (prov : ∀ v, child v = true → Impossible true target (cap - 1) v.toFinset) :
     Impossible true target cap ws.toFinset := by
-  have raw := Bool.and_eq_true.mp test
-  have hdr := Bool.and_eq_true.mp raw.1
+  have raw := Bool.and_eq_true_iff.mp test
+  have hdr := Bool.and_eq_true_iff.mp raw.1
   have nd : ws.Nodup := of_decide_eq_true hdr.1
   have out : target ∉ ws := by simpa using hdr.2
   apply enum_step nd out
@@ -5627,7 +7041,7 @@ theorem checkedStep {target : Sig} {cap : Nat} {ws : List Sig} {child : List Sig
   have h2 := List.all_eq_true.mp h1 o (by simp)
   have h3 := List.all_eq_true.mp h2 ka (by cases ka <;> simp)
   have h4 := List.all_eq_true.mp h3 kb (by cases kb <;> simp)
-  rcases Bool.or_eq_true.mp h4 with hh|hh
+  rcases Bool.or_eq_true_iff.mp h4 with hh|hh
   · simp only [canSkip, Bool.or_eq_true, beq_iff_eq, List.contains_eq_mem, decide_eq_true_eq] at hh
     rcases hh with (((h|h)|h)|h)|h
     · exact False.elim (hab h)
@@ -5672,17 +7086,17 @@ theorem treeSound {leaf : Nat → List Nat → Bool} {goal : Sig}
       Impossible true goal cap ws.toFinset := by
     have eq : (ws.map BitVec.toNat).map W = ws := by
       simp [List.map_map, Function.comp_def, W]
-    obtain ⟨hn, hl⟩ := Bool.and_eq_true.mp h
+    obtain ⟨hn, hl⟩ := Bool.and_eq_true_iff.mp h
     have ok : ((ws.map BitVec.toNat).map W).Nodup := eq.symm ▸ of_decide_eq_true hn
     simpa only [eq] using sound ok hl
   induction depth generalizing cap ws with
   | zero =>
-    rcases Bool.or_eq_true.mp h with hl | hf
+    rcases Bool.or_eq_true_iff.mp h with hl | hf
     · exact stop hl
     · exact separatesFail_sound hf
   | succ d ih =>
-    rcases Bool.or_eq_true.mp h with keep | go
-    · rcases Bool.or_eq_true.mp keep with hl | hf
+    rcases Bool.or_eq_true_iff.mp h with keep | go
+    · rcases Bool.or_eq_true_iff.mp keep with hl | hf
       · exact stop hl
       · exact separatesFail_sound hf
     · exact checkedStep go (fun _ he => ih he)
