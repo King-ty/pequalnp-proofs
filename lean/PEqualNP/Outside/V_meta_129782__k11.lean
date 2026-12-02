@@ -4398,6 +4398,694 @@ theorem s6_L : LowN true s6_R s6_T 8 := lowSearch s6_B s6_l_7 (by decide +kernel
 end Bank126940
 
 namespace Bank128474
+def Slice (u : Bool) (raw : List Sig) (T d : Sig) (L : Nat) : Prop :=
+  ∃ (f : Row → Row) (roots : List Sig), (∀ r, bit (f r) d = true) ∧
+    (∀ a ∈ raw, Available u (roots.map observe) (restrictRows f (observe a))) ∧
+    ¬Constant (restrictRows f (observe T)) ∧
+    ∀ p bank, Reach u (roots.map observe) p bank → Available u bank (restrictRows f (observe T)) → L ≤ p
+def SliceN (u : Bool) (R : List Nat) (T : Nat) (s : SliceD) : Prop :=
+  Slice u (rootsW R) (W T) (W s.1) s.2.1 ∧ ∀ v ∈ s.2.2, v ∈ R
+def keepB (u : Bool) (d : Nat) (P : List Nat) (ka : Bool) (a : Nat) : Bool := bif ka then av u d P a else true
+def same (u : Bool) (p : Nat × Nat) (v : Nat) : Bool :=
+  bif u then Nat.testBit v p.1 == Nat.testBit v p.2 else !(Nat.testBit v p.1) || Nat.testBit v p.2
+def sepEval (u : Bool) (rest : List Nat) (a b z : Nat) (ka kb : Bool) (p : Nat × Nat) : Bool :=
+  same u p z && (!ka || same u p a) && (!kb || same u p b) && rest.all (same u p)
+def findW (l : List Nat) (p n : Nat) : Nat := (l.find? (fun x => Nat.testBit x p && !(Nat.testBit x n))).getD 0
+def kwList (l : List Nat) (q : KwD) : Bool :=
+  let a := findW l q.1 q.2.2.1
+  let b := findW l q.1 q.2.2.2.2.1
+  only l q.1 q.2.2.1 a && only l q.2.2.2.1 q.2.1 a &&
+  (bif Nat.beq q.1 q.2.2.2.2.2 && Nat.beq q.2.1 q.2.2.2.2.1 then !(Nat.testBit a q.1 && !(Nat.testBit a q.2.1))
+   else only l q.1 q.2.2.2.2.1 b && only l q.2.2.2.2.2 q.2.1 b && !(Nat.beq a b))
+def picks : List Nat → List (Nat × List Nat)
+  | [] => []
+  | x::xs => (x,xs) :: (picks xs).map fun p => (p.1,x::p.2)
+def pairs : List Nat → List (Nat × Nat × List Nat)
+  | [] => []
+  | x::xs => ((picks xs).map fun p => (x,p.1,p.2)) ++ (pairs xs).map fun p => (p.1,p.2.1,x::p.2.2)
+def beqL : List Nat → List Nat → Bool
+  | [],[] => true
+  | x::xs,y::ys => Nat.beq x y && beqL xs ys
+  | _,_ => false
+theorem beqL_ok {a b : List Nat} (h : beqL a b = true) : a = b := by
+  induction a generalizing b with
+  | nil => cases b with
+    | nil => rfl
+    | cons => simp [beqL] at h
+  | cons x xs ih => cases b with
+    | nil => simp [beqL] at h
+    | cons y ys =>
+      simp only [beqL,Bool.and_eq_true] at h
+      rw [Nat.eq_of_beq_eq_true h.1,ih h.2]
+def ins (z : Nat) : List Nat → List Nat
+  | [] => [z]
+  | x::xs => bif Nat.ble z x then z::x::xs else x :: ins z xs
+def kidN (rest : List Nat) (a b z : Nat) (ka kb : Bool) : List Nat :=
+  ins z (bif ka then ins a (bif kb then ins b rest else rest) else bif kb then ins b rest else rest)
+def keeps : List (Bool × Bool) := [(true,true),(true,false),(false,true),(false,false)]
+theorem RTree.all_map {α β : Type} {f : α → β} {P : α → Prop} {Q : β → Prop} {t : RTree α}
+    (ht : t.All P) (hf : ∀ x, P x → Q (f x)) : (t.map f).All Q := by
+  induction t with
+  | empty => trivial
+  | leaf v => exact hf v ht
+  | node l r ihl ihr => exact ⟨ihl ht.1, ihr ht.2⟩
+def BTree.get {α : Type} : BTree α → Nat → List α
+  | .leaf xs, _ => xs
+  | .node l r, i => bif Nat.beq (Nat.land i 1) 0 then l.get (Nat.shiftRight i 1) else r.get (Nat.shiftRight i 1)
+def h6Aux (acc : Nat) : List Nat → Nat
+  | [] => Nat.land acc 63
+  | x :: xs =>
+    let v := Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29) (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63
+    h6Aux (Nat.land (Nat.xor (Nat.mul acc 3) v) 63) xs
+def h6 (s : List Nat) : Nat := h6Aux 0 s
+abbrev StP := List Nat × List Nat
+def kidOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (rest : List Nat) (hints : List Nat)
+    (a b z : Nat) (kk : Bool × Bool) : Bool :=
+  Nat.blt k (Nat.add (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) 0) ||
+  hints.any (hintOK u k next t rest a b z kk.1 kk.2)
+def opsOf (u : Bool) : List Nat := bif u then [0,1,2,3] else [0,1]
+def pairOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (s : List Nat)
+    (p : Nat × Nat × List Nat) (hints : List Nat) : Bool :=
+  (opsOf u).all fun o =>
+    let z := nb o p.1 p.2.1
+    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+      keeps.all (kidOK u k next t p.2.2 hints p.1 p.2.1 z)
+theorem cutsGoodT {u R T} {Z : List SliceD} {C : RTree (Nat × List (Nat × Nat × Nat))}
+    (hZ : ∀ s ∈ Z, SliceN u R T s)
+    (hC : C.allB (fun c => Nat.blt c.1 Z.length) = true) : (C.map (mkCut u Z)).All (CutP u R T) := by
+  refine RTree.all_map (RTree.allB_ok hC) ?_
+  intro q hq
+  have hi : q.1 < Z.length := by simpa only [Nat.blt_eq] using hq
+  have hm : Z.getD q.1 (0,0,[]) ∈ Z := by
+    rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
+    exact List.getElem_mem hi
+  obtain ⟨⟨f,roots,dom,base,nc,lo⟩,hv⟩ := hZ _ hm
+  have ps : PS u f (roots.map observe) (initPool (Z.getD q.1 (0,0,[])).1 (Z.getD q.1 (0,0,[])).2.2) := by
+    intro v hv'
+    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hv'
+    rw [rf_land dom]
+    exact base _ (List.mem_map_of_mem (hv j hj))
+  obtain ⟨bank,b1,b2⟩ := mkPool_ok q.2 (Reach.start (u:=u) (roots:=roots.map observe)) ps
+  refine ⟨f,roots,bank,dom,nc,?_,b2,lo⟩
+  simpa [mkCut] using b1
+def LevelNT (u : Bool) (T k : Nat) (D : BTree StP) : Prop :=
+  ∀ b, ∀ p ∈ D.get b, Impossible u (W T) k ((p.1).map W).toFinset
+def bad2 (f : Nat → Bool) : List Nat → Option (List Nat)
+  | [] => some []
+  | x :: xs =>
+    match bad2 f xs with
+    | none => none
+    | some bs =>
+      bif f x then some bs
+      else match bs with
+        | [] => some [x]
+        | [y] => some [x, y]
+        | _ => none
+theorem bad2_ok {f : Nat → Bool} {l bs : List Nat} (h : bad2 f l = some bs) :
+    ∀ x ∈ l, x ∉ bs → f x = true := by
+  induction l generalizing bs with
+  | nil => intro x hx; cases hx
+  | cons a xs ih =>
+    unfold bad2 at h
+    cases hb : bad2 f xs with
+    | none => rw [hb] at h; cases h
+    | some bs' =>
+      rw [hb] at h; dsimp at h
+      cases hfa : f a
+      · rw [hfa, Bool.cond_false] at h
+        cases bs' with
+        | nil =>
+          injection h with h; subst h; intro x hx hnx
+          rcases List.mem_cons.mp hx with rfl | hx
+          · exact False.elim (hnx (by simp))
+          · exact ih hb x hx (by simp)
+        | cons y ys =>
+          cases ys with
+          | nil =>
+            injection h with h; subst h; intro x hx hnx
+            rcases List.mem_cons.mp hx with rfl | hx
+            · exact False.elim (hnx (by simp))
+            · exact ih hb x hx (fun hxy => hnx (by simp at hxy ⊢; right; exact hxy))
+          | cons _ _ => cases h
+      · rw [hfa, Bool.cond_true] at h
+        injection h with h; subst h; intro x hx hnx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact hfa
+        · exact ih hb x hx hnx
+def allIn2 (a b : Nat) : List Nat → Bool
+  | [] => true
+  | x :: xs => (Nat.beq x a || Nat.beq x b) && allIn2 a b xs
+theorem allIn2_ok {a b : Nat} {bs : List Nat} (h : allIn2 a b bs = true) :
+    ∀ x ∈ bs, x = a ∨ x = b := by
+  induction bs with
+  | nil => intro x hx; cases hx
+  | cons y ys ih =>
+    simp only [allIn2, Bool.and_eq_true, Bool.or_eq_true] at h
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact h.1.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true
+    · exact ih h.2 x hx
+theorem not_mem1_ok {x : Nat} {l : List Nat} (h : !(mem1 x l) = true) : x ∉ l := by
+  intro hm
+  have : mem1 x l = true := List.any_eq_true.mpr ⟨x, hm, Nat.beq_refl x⟩
+  rw [this] at h; exact Bool.noConfusion h
+theorem sumc_perm {d : Nat} {l1 l2 : List Nat} (hp : l1.Perm l2) : sumc d l1 = sumc d l2 := by
+  induction hp with
+  | nil => rfl
+  | cons x _ ih => simp only [sumc, ih]
+  | swap x y l => simp only [sumc, Nat.add_eq]; omega
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+def splitHints (t : Tabs) : List Nat → Bool × List (Nat × Nat) × List CutV × List KwD
+  | [] => (false, [], [], [])
+  | i :: hs =>
+    let r := splitHints t hs
+    bif Nat.beq i 0 then (true, r.2.1, r.2.2.1, r.2.2.2)
+    else bif Nat.blt (i - 1) t.ns then
+      match t.seps.get? (i - 1) with
+      | some q => (r.1, q :: r.2.1, r.2.2.1, r.2.2.2)
+      | none => r
+    else bif Nat.blt (i - 1 - t.ns) t.nc then
+      match t.cuts.get? (i - 1 - t.ns) with
+      | some c => (r.1, r.2.1, c :: r.2.2.1, r.2.2.2)
+      | none => r
+    else
+      match t.kws.get? (i - 1 - t.ns - t.nc) with
+      | some q => (r.1, r.2.1, r.2.2.1, q :: r.2.2.2)
+      | none => r
+theorem splitHints_ok {t : Tabs} {hs : List Nat} :
+    ((splitHints t hs).1 = true → ∃ i ∈ hs, Nat.beq i 0 = true) ∧
+    (∀ q ∈ (splitHints t hs).2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = true ∧ t.seps.get? (i - 1) = some q) ∧
+    (∀ c ∈ (splitHints t hs).2.2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = true ∧ t.cuts.get? (i - 1 - t.ns) = some c) ∧
+    (∀ q ∈ (splitHints t hs).2.2.2, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = false ∧ t.kws.get? (i - 1 - t.ns - t.nc) = some q) := by
+  induction hs with
+  | nil => simp [splitHints]
+  | cons i hs ih =>
+    obtain ⟨h0, h1, h2, h3⟩ := ih
+    have lift0 : (splitHints t hs).1 = true → ∃ j ∈ i :: hs, Nat.beq j 0 = true :=
+      fun h => let ⟨j, hj, e⟩ := h0 h; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift1 : ∀ q ∈ (splitHints t hs).2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = true ∧ t.seps.get? (j - 1) = some q :=
+      fun q hq => let ⟨j, hj, e⟩ := h1 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift2 : ∀ c ∈ (splitHints t hs).2.2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = true ∧ t.cuts.get? (j - 1 - t.ns) = some c :=
+      fun c hc => let ⟨j, hj, e⟩ := h2 c hc; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    have lift3 : ∀ q ∈ (splitHints t hs).2.2.2, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = false ∧ t.kws.get? (j - 1 - t.ns - t.nc) = some q :=
+      fun q hq => let ⟨j, hj, e⟩ := h3 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
+    unfold splitHints
+    cases hi0 : Nat.beq i 0
+    · simp only [Bool.cond_false]
+      cases hi1 : Nat.blt (i - 1) t.ns
+      · simp only [Bool.cond_false]
+        cases hi2 : Nat.blt (i - 1 - t.ns) t.nc
+        · simp only [Bool.cond_false]
+          cases hg : t.kws.get? (i - 1 - t.ns - t.nc) with
+          | none => exact ⟨lift0, lift1, lift2, lift3⟩
+          | some q0 =>
+            refine ⟨lift0, lift1, lift2, fun q hq => ?_⟩
+            rcases List.mem_cons.mp hq with rfl | hq
+            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
+            · exact lift3 q hq
+        · simp only [Bool.cond_true]
+          cases hg : t.cuts.get? (i - 1 - t.ns) with
+          | none => exact ⟨lift0, lift1, lift2, lift3⟩
+          | some c0 =>
+            refine ⟨lift0, lift1, fun c hc => ?_, lift3⟩
+            rcases List.mem_cons.mp hc with rfl | hc
+            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
+            · exact lift2 c hc
+      · simp only [Bool.cond_true]
+        cases hg : t.seps.get? (i - 1) with
+        | none => exact ⟨lift0, lift1, lift2, lift3⟩
+        | some q0 =>
+          refine ⟨lift0, fun q hq => ?_, lift2, lift3⟩
+          rcases List.mem_cons.mp hq with rfl | hq
+          · exact ⟨i, List.mem_cons_self .., hi0, hi1, hg⟩
+          · exact lift1 q hq
+    · simp only [Bool.cond_true]
+      exact ⟨fun _ => ⟨i, List.mem_cons_self .., hi0⟩, lift1, lift2, lift3⟩
+abbrev SepS := (Nat × Nat) × List Nat
+abbrev CutS := Nat × Nat × Nat × List Nat × List Nat × Nat
+abbrev SepP := (Nat × Nat) × Bool × Bool
+abbrev CutP0 := Nat × Nat × Nat × List Nat × Nat × Nat × Bool × Bool
+def mkSepsS (u : Bool) (s : List Nat) (ss : List (Nat × Nat)) : List SepS :=
+  ss.filterMap fun q => match bad2 (same u q) s with | some bs => some (q, bs) | none => none
+def mkCutsS (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
+  let sLen1 := Nat.add s.length 1
+  cs.filterMap fun c => match c with
+    | (d, L, pr, P) =>
+      bif Nat.blt (Nat.add k pr) (Nat.add L sLen1) then
+        match bad2 (av u d P) s with | some bs => some (d, L, pr, P, bs, sumc d s) | none => none
+      else none
+def mkSepsP (a b : Nat) (sepsS : List SepS) : List SepP :=
+  sepsS.filterMap fun q => bif allIn2 a b q.2 then some (q.1, !(mem1 a q.2), !(mem1 b q.2)) else none
+def mkCutsP (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
+  cutsS.filterMap fun c => match c with
+    | (d, L, pr, P, bs, tot) =>
+      bif allIn2 a b bs then some (d, Nat.add k pr, Nat.add L tot, P, cn d a, cn d b, !(mem1 a bs), !(mem1 b bs)) else none
+def mkSepsZ (u : Bool) (z : Nat) (sepsP : List SepP) : List (Bool × Bool) :=
+  sepsP.filterMap fun q => bif same u q.1 z then some q.2 else none
+def mkCutsZ (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
+  cutsP.filterMap fun c => match c with
+    | (d, kp, lt, P, ca, cb, ava, avb) =>
+      let ltz := Nat.add lt (cn d z)
+      bif Nat.blt kp ltz then
+        let avz := av u d P z
+        bif avz || (ava && avb) then some (kp, ltz, ca, cb, ava, avb, avz) else none
+      else none
+def pairOKF (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
+  let a := p.1; let b := p.2.1; let rest := p.2.2
+  let sepsP := mkSepsP a b sepsS
+  let cutsP := mkCutsP k a b cutsS
+  (opsOf u).all fun o =>
+    let z := nb o a b
+    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+      let sepsZ := mkSepsZ u z sepsP
+      sepsZ.any (fun q => q.1 && q.2) ||
+        let remK := keeps.filter fun kk =>
+          !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
+            sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
+        remK.isEmpty ||
+          let cutsZ := mkCutsZ u z cutsP
+          remK.all fun kk =>
+            cutsZ.any (fun c => match c with
+              | (kp, ltz, ca, cb, ava, avb, avz) =>
+                (!kk.1 || ava) && (!kk.2 || avb) &&
+                Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
+                  (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
+            (un && (let kid := kidN rest a b z kk.1 kk.2; (next.get (h6 kid)).any (fun q => beqL kid q.1))) ||
+            (!u && !kws.isEmpty && (let kid := kidN rest a b z kk.1 kk.2; Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid)))
+def stOKF (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
+  asc st.1 && !(mem1 T st.1) &&
+  let sh := splitHints t st.2
+  (pairs st.1).all (pairOKF u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsS u k st.1 sh.2.2.1) sh.2.2.2 st.1)
+theorem pairs_perm : ∀ (l : List Nat), ∀ q ∈ pairs l, (q.1 :: q.2.1 :: q.2.2).Perm l
+  | [], _, hq => by cases hq
+  | x :: xs, q, hq => by
+    simp only [pairs, List.mem_append, List.mem_map] at hq
+    rcases hq with ⟨⟨y, r⟩, hy, rfl⟩ | ⟨⟨a, b, r⟩, hab, rfl⟩
+    · have hp1 : ∀ (m : List Nat), ∀ pr ∈ picks m, (pr.1 :: pr.2).Perm m := by
+        intro m; induction m with
+        | nil => intro pr hpr; cases hpr
+        | cons z zs ihz =>
+          intro pr hpr; simp only [picks, List.mem_cons, List.mem_map] at hpr
+          rcases hpr with rfl | ⟨⟨w, rw_⟩, hw, rfl⟩
+          · exact List.Perm.refl _
+          · exact (List.Perm.swap _ _ _).trans ((ihz _ hw).cons z)
+      exact (hp1 xs _ hy).cons x
+    · have h1 := (pairs_perm xs (a, b, r) hab).cons x
+      exact ((List.Perm.swap x b r).cons a).trans ((List.Perm.swap x a (b :: r)).trans h1)
+theorem stOKF_sound {u T t k next st} (h : stOKF u T t k next st = true) :
+    stOK u T t k next st = true := by
+  unfold stOKF at h; simp only [Bool.and_eq_true] at h
+  obtain ⟨⟨ha, hT⟩, hpairs⟩ := h
+  unfold stOK; simp only [Bool.and_eq_true, ha, hT, true_and]
+  obtain ⟨nd, _⟩ := asc_nodup ha
+  obtain ⟨hsh0, hsh1, hsh2, hsh3⟩ := splitHints_ok (t := t) (hs := st.2)
+  rw [List.all_eq_true]; intro p hp
+  have hpf := List.all_eq_true.mp hpairs p hp
+  have hperm : (p.1 :: p.2.1 :: p.2.2).Perm st.1 := pairs_perm st.1 p hp
+  have hndp : (p.1 :: p.2.1 :: p.2.2).Nodup := hperm.nodup_iff.mpr nd
+  simp only [List.nodup_cons, List.mem_cons, not_or] at hndp
+  have hlen : p.2.2.length + 2 = st.1.length := by have := hperm.length_eq; simp at this; omega
+  unfold pairOK; unfold pairOKF at hpf; rw [List.all_eq_true] at hpf ⊢
+  intro o ho; have hfo := hpf o ho; simp only [Bool.or_eq_true] at hfo ⊢
+  rcases hfo with ((hz | h0) | hf) | hrest
+  · exact Or.inl (Or.inl (Or.inl hz))
+  · exact Or.inl (Or.inl (Or.inr h0))
+  · exact Or.inl (Or.inr hf)
+  · right; rw [List.all_eq_true]; intro kk hkk; simp only [kidOK, Bool.or_eq_true]
+    cases hbud : Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2)))
+    · right
+      let sepsZ := mkSepsZ u (nb o p.1 p.2.1) (mkSepsP p.1 p.2.1 (mkSepsS u st.1 (splitHints t st.2).2.1))
+      have sep_hit : ∀ qr ∈ sepsZ, (!kk.1 || qr.1) && (!kk.2 || qr.2) = true →
+          st.2.any (hintOK u k next t p.2.2 p.1 p.2.1 (nb o p.1 p.2.1) kk.1 kk.2) = true := by
+        intro qr hqr hqok
+        simp only [sepsZ, mkSepsZ, mkSepsP, mkSepsS, List.mem_filterMap] at hqr
+        obtain ⟨⟨q0, sa, sb⟩, ⟨⟨q1, bs⟩, ⟨q2, hq2, hbad⟩, hall⟩, hsz⟩ := hqr
+        cases hbd : bad2 (same u q2) st.1 with
+        | none => rw [hbd] at hbad; cases hbad
+        | some bs' =>
+          rw [hbd] at hbad; cases hbad
+          cases ha2 : allIn2 p.1 p.2.1 bs with
+          | false => rw [ha2, Bool.cond_false] at hall; cases hall
+          | true =>
+            rw [ha2, Bool.cond_true] at hall; cases hall
+            cases hsz' : same u q1 (nb o p.1 p.2.1) with
+            | false => rw [hsz', Bool.cond_false] at hsz; cases hsz
+            | true =>
+              rw [hsz', Bool.cond_true] at hsz; cases hsz
+              obtain ⟨i, hi, hi0, hi1, hg⟩ := hsh1 q1 hq2
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_true, hg, sepEval, hsz', true_and, Bool.and_eq_true]
+              simp only [Bool.and_eq_true] at hqok
+              refine ⟨⟨?_, ?_⟩, ?_⟩
+              · cases hkk1 : kk.1
+                · rfl
+                · rw [hkk1] at hqok
+                  have h1 : !(mem1 p.1 bs) = true := by simpa using hqok.1
+                  simpa using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
+              · cases hkk2 : kk.2
+                · rfl
+                · rw [hkk2] at hqok
+                  have h2 : !(mem1 p.2.1 bs) = true := by simpa using hqok.2
+                  simpa using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
+              · rw [List.all_eq_true]; intro x hx
+                apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
+                intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
+                · exact hndp.1.2 hx
+                · exact hndp.2.1 hx
+      rcases hrest with hsepsAll | hrest
+      · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hsepsAll
+        simp only [Bool.and_eq_true] at hqok
+        exact sep_hit qr hqr (by simp [hqok.1, hqok.2])
+      · cases hseps1 : sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2))
+        · have hmemRem : kk ∈ keeps.filter (fun kk =>
+              !(Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2))) ||
+                sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))) := by
+            rw [List.mem_filter]; refine ⟨hkk, ?_⟩; simp only [hbud, Bool.false_or, hseps1, Bool.not_false]
+          rcases hrest with hempty | hallRem
+          · rw [List.isEmpty_iff] at hempty; rw [hempty] at hmemRem; cases hmemRem
+          · have hkk_ok := List.all_eq_true.mp hallRem kk hmemRem
+            simp only [Bool.or_eq_true] at hkk_ok
+            rcases hkk_ok with (hcut | hnext) | hkw
+            · obtain ⟨cz, hcz, hczok⟩ := List.any_eq_true.mp hcut
+              simp only [mkCutsZ, mkCutsP, mkCutsS, List.mem_filterMap] at hcz
+              obtain ⟨⟨d, kp, lt, P, ca, cb, ava, avb⟩, ⟨⟨d1, L, pr, P1, bs, tot⟩, ⟨⟨d2, L2, pr2, P2⟩, hc2, hbad⟩, hall⟩, hczm⟩ := hcz
+              cases hlt0 : Nat.blt (Nat.add k pr2) (Nat.add L2 (Nat.add st.1.length 1)) with
+              | false => rw [hlt0, Bool.cond_false] at hbad; cases hbad
+              | true =>
+                rw [hlt0, Bool.cond_true] at hbad
+                cases hbd : bad2 (av u d2 P2) st.1 with
+                | none => rw [hbd] at hbad; cases hbad
+                | some bs' =>
+                  rw [hbd] at hbad; cases hbad
+                  cases ha2 : allIn2 p.1 p.2.1 bs with
+                  | false => rw [ha2, Bool.cond_false] at hall; cases hall
+                  | true =>
+                    rw [ha2, Bool.cond_true] at hall; cases hall
+                    cases hlt1 : Nat.blt (Nat.add k pr2) (Nat.add (Nat.add L2 (sumc d2 st.1)) (cn d2 (nb o p.1 p.2.1))) with
+                    | false => rw [hlt1, Bool.cond_false] at hczm; cases hczm
+                    | true =>
+                      rw [hlt1, Bool.cond_true] at hczm
+                      cases hav0 : av u d2 P2 (nb o p.1 p.2.1) || (!(mem1 p.1 bs) && !(mem1 p.2.1 bs)) with
+                      | false => rw [hav0, Bool.cond_false] at hczm; cases hczm
+                      | true =>
+                        rw [hav0, Bool.cond_true] at hczm; cases hczm
+                        obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh2 (d2, L2, pr2, P2) hc2
+                        rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+                        simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_true, hg, cutEval, Bool.and_eq_true]
+                        have hsum : sumc d2 st.1 = cn d2 p.1 + cn d2 p.2.1 + sumc d2 p.2.2 := by
+                          rw [←sumc_perm hperm]; simp only [sumc, Nat.add_eq]; omega
+                        have hrest_av : p.2.2.all (av u d2 P2) = true := by
+                          rw [List.all_eq_true]; intro x hx
+                          apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
+                          intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
+                          · exact hndp.1.2 hx
+                          · exact hndp.2.1 hx
+                        simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.add_eq] at hczok hlt0
+                        have hka : keepB u d2 P2 kk.1 p.1 = true := by
+                          cases hkk1 : kk.1
+                          · rfl
+                          · rw [hkk1] at hczok
+                            have h1 : !(mem1 p.1 bs) = true := by simpa using hczok.1.1
+                            simpa [keepB] using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
+                        have hkb : keepB u d2 P2 kk.2 p.2.1 = true := by
+                          cases hkk2 : kk.2
+                          · rfl
+                          · rw [hkk2] at hczok
+                            have h2 : !(mem1 p.2.1 bs) = true := by simpa using hczok.1.2
+                            simpa [keepB] using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
+                        have hsc : (bif av u d2 P2 (nb o p.1 p.2.1) then k + pr2 else k + pr2 + 1) <
+                            L2 + ((sumc d2 p.2.2 + cn d2 (nb o p.1 p.2.1)) + (keepC d2 kk.1 p.1 + keepC d2 kk.2 p.2.1)) := by
+                          have h1 := hczok.2
+                          cases hkk1 : kk.1 <;> cases hkk2 : kk.2 <;> simp only [hkk1, hkk2, keepC, Bool.cond_true, Bool.cond_false] at h1 ⊢ <;> omega
+                        refine ⟨?_, ⟨⟨⟨⟨?_, ?_⟩, hka⟩, hkb⟩, hrest_av⟩⟩
+                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]; omega
+                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]
+                          cases havz : av u d2 P2 (nb o p.1 p.2.1) <;> simp only [havz, Bool.cond_true, Bool.cond_false] at hsc <;> omega
+                        · cases havz : av u d2 P2 (nb o p.1 p.2.1)
+                          · rw [havz, Bool.false_or, Bool.and_eq_true] at hav0
+                            simp only [havz, Bool.cond_false, Bool.and_eq_true, Nat.blt_eq, Nat.add_eq] at hsc ⊢
+                            exact ⟨⟨hsc, bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.1)⟩,
+                              bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.2)⟩
+                          · rfl
+            · simp only [Bool.and_eq_true] at hnext
+              obtain ⟨i, hi, hi0⟩ := hsh0 hnext.1
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_true]; exact hnext.2
+            · simp only [Bool.and_eq_true] at hkw
+              obtain ⟨q, hq, hqok⟩ := List.any_eq_true.mp hkw.2.2
+              obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh3 q hq
+              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
+              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_false, hg, Bool.and_eq_true]
+              exact ⟨⟨hkw.1.1, hkw.2.1⟩, hqok⟩
+        · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hseps1
+          exact sep_hit qr hqr hqok
+    · exact Or.inl (by simpa [Nat.add_zero] using hbud)
+def stK {α : Type} (n : Nat) (f : Nat → α) : α :=
+  Nat.rec (motive := fun _ => α) (f 0) (fun m _ => f m) (Nat.succ n)
+theorem stK_eq {α : Type} (n : Nat) (f : Nat → α) : stK n f = f n := by
+  cases n <;> rfl
+def avF (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : Bool :=
+  stK (Nat.land v d) fun m =>
+    Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool)
+        (Bool.rec (motive := fun _ => Bool)
+          (P.any (Nat.beq m))
+          (stK (Nat.xor d m) fun dm => P.any (fun x => Nat.beq x m || Nat.beq x dm)) u)
+        true (Nat.beq m d))
+      true (Nat.beq m 0)
+theorem avF_eq (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : avF u d P v = av u d P v := by
+  unfold avF av
+  dsimp only
+  simp only [stK_eq]
+  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> cases u <;> simp [h0, hd]
+def cnF (d v : Nat) : Nat :=
+  stK (Nat.land v d) fun m =>
+    Bool.rec (motive := fun _ => Nat)
+      (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq m d))
+      1 (Nat.beq m 0)
+theorem cnF_eq (d v : Nat) : cnF d v = cn d v := by
+  unfold cnF cn
+  dsimp only
+  simp only [stK_eq]
+  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> simp [h0, hd]
+def btreeGetF {α : Type} : BTree α → Nat → List α
+  | .leaf xs, _ => xs
+  | .node l r, i => stK i fun i =>
+    Bool.rec (motive := fun _ => List α)
+      (btreeGetF r (Nat.shiftRight i 1))
+      (btreeGetF l (Nat.shiftRight i 1))
+      (Nat.beq (Nat.land i 1) 0)
+theorem btreeGetF_eq {α : Type} (t : BTree α) (i : Nat) : btreeGetF t i = t.get i := by
+  induction t generalizing i with
+  | leaf xs => rfl
+  | node l r ihl ihr =>
+    unfold btreeGetF BTree.get
+    rw [stK_eq]
+    cases Nat.beq (Nat.land i 1) 0 <;> simp [ihl, ihr]
+def h6AuxF (acc : Nat) : List Nat → Nat
+  | [] => Nat.land acc 63
+  | x :: xs =>
+    stK (Nat.land (Nat.xor (Nat.mul acc 3)
+      (Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29)
+        (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63)) 63) fun acc' =>
+      h6AuxF acc' xs
+theorem h6AuxF_eq (acc : Nat) (l : List Nat) : h6AuxF acc l = h6Aux acc l := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons x xs ih =>
+    unfold h6AuxF h6Aux
+    rw [stK_eq]
+    exact ih _
+def sumcF (d : Nat) : List Nat → Nat
+  | [] => 0
+  | v :: l => Nat.add (cnF d v) (sumcF d l)
+theorem sumcF_eq (d : Nat) (l : List Nat) : sumcF d l = sumc d l := by
+  induction l with
+  | nil => rfl
+  | cons v l ih => simp [sumcF, sumc, cnF_eq, ih]
+def mkCutsSF (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
+  let sLen1 := Nat.add s.length 1
+  cs.filterMap fun c => match c with
+    | (d, L, pr, P) =>
+      Bool.rec (motive := fun _ => Option CutS) none
+        (match bad2 (avF u d P) s with | some bs => some (d, L, pr, P, bs, sumcF d s) | none => none)
+        (Nat.blt (Nat.add k pr) (Nat.add L sLen1))
+theorem mkCutsSF_eq (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) :
+    mkCutsSF u k s cs = mkCutsS u k s cs := by
+  unfold mkCutsSF mkCutsS
+  dsimp only
+  congr 1; funext c
+  rcases c with ⟨d, L, pr, P⟩
+  have hav : avF u d P = av u d P := funext (avF_eq u d P)
+  cases h : Nat.blt (Nat.add k pr) (Nat.add L (Nat.add s.length 1)) <;> simp [h, hav, sumcF_eq]
+def mkCutsPF (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
+  cutsS.filterMap fun c => match c with
+    | (d, L, pr, P, bs, tot) =>
+      Bool.rec (motive := fun _ => Option CutP0) none
+        (some (d, Nat.add k pr, Nat.add L tot, P, cnF d a, cnF d b, !(mem1 a bs), !(mem1 b bs)))
+        (allIn2 a b bs)
+theorem mkCutsPF_eq (k a b : Nat) (cutsS : List CutS) :
+    mkCutsPF k a b cutsS = mkCutsP k a b cutsS := by
+  unfold mkCutsPF mkCutsP
+  congr 1; funext c
+  rcases c with ⟨d, L, pr, P, bs, tot⟩
+  cases h : allIn2 a b bs <;> simp [h, cnF_eq]
+def mkCutsZF (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
+  cutsP.filterMap fun c => match c with
+    | (d, kp, lt, P, ca, cb, ava, avb) =>
+      stK (Nat.add lt (cnF d z)) fun ltz =>
+        Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
+          (let avz := avF u d P z
+           Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
+             (some (kp, ltz, ca, cb, ava, avb, avz)) (avz || (ava && avb)))
+          (Nat.blt kp ltz)
+theorem mkCutsZF_eq (u : Bool) (z : Nat) (cutsP : List CutP0) :
+    mkCutsZF u z cutsP = mkCutsZ u z cutsP := by
+  unfold mkCutsZF mkCutsZ
+  congr 1; funext c
+  rcases c with ⟨d, kp, lt, P, ca, cb, ava, avb⟩
+  dsimp only
+  simp only [stK_eq, cnF_eq, avF_eq]
+  cases Nat.blt kp (Nat.add lt (cn d z))
+  · rfl
+  · cases av u d P z <;> cases ava <;> cases avb <;> rfl
+def pairOKK (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
+  let a := p.1; let b := p.2.1; let rest := p.2.2
+  let sepsP := mkSepsP a b sepsS
+  let cutsP := mkCutsPF k a b cutsS
+  (opsOf u).all fun o =>
+    stK (nb o a b) fun z =>
+      mem1 z s || Nat.beq z 0 || Nat.beq z full ||
+        let sepsZ := mkSepsZ u z sepsP
+        sepsZ.any (fun q => q.1 && q.2) ||
+          let remK := keeps.filter fun kk =>
+            !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
+              sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
+          remK.isEmpty ||
+            let cutsZ := mkCutsZF u z cutsP
+            remK.all fun kk =>
+              cutsZ.any (fun c => match c with
+                | (kp, ltz, ca, cb, ava, avb, avz) =>
+                  (!kk.1 || ava) && (!kk.2 || avb) &&
+                  Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
+                    (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
+              (let kid := kidN rest a b z kk.1 kk.2
+               (un && stK (h6AuxF 0 kid) fun hk => (btreeGetF next hk).any (fun q => beqL kid q.1)) ||
+               (!u && !kws.isEmpty && (Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid))))
+theorem pairOKK_eq (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
+    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) :
+    pairOKK u k next un sepsS cutsS kws s p = pairOKF u k next un sepsS cutsS kws s p := by
+  unfold pairOKK pairOKF
+  dsimp only
+  simp only [mkCutsPF_eq]
+  congr 1; funext o
+  simp only [stK_eq, mkCutsZF_eq, h6AuxF_eq, btreeGetF_eq, h6, Bool.or_assoc]
+def stOKK (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
+  asc st.1 && !(mem1 T st.1) &&
+  let sh := splitHints t st.2
+  (pairs st.1).all (pairOKK u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsSF u k st.1 sh.2.2.1) sh.2.2.2 st.1)
+theorem stOKK_eq (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) :
+    stOKK u T t k next st = stOKF u T t k next st := by
+  unfold stOKK stOKF
+  simp only [mkCutsSF_eq]
+  congr 1; congr 1; funext p
+  exact pairOKK_eq ..
+def stOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (p : StP) : Bool :=
+  stOKK u T t k next p
+def levelOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (D : List StP) : Bool :=
+  D.all (stOKP u T t k next)
+theorem levelLeaf {u R T E t k next xs} (hB : baseOK T R E = true) (ht : TabsP u R T t)
+    (hI : LevelNT u T k next) (h : levelOKP u T t k next xs = true) :
+    LevelNT u T (k+1) (.leaf xs) := by
+  intro _ p hp
+  exact stStep hB ht hI (stOKF_sound (stOKK_eq u T t k next p ▸ List.all_eq_true.mp h p hp))
+theorem levelEmpty {u T k} : LevelNT u T k (.leaf []) := by
+  intro _ _ hp; cases hp
+theorem lowSearchT {u R T E K D} (hB : baseOK T R E = true) (hI : LevelNT u T K D)
+    (b : Nat) (h : (D.get b).any (fun p => beqL (R.map xN) (p.1)) = true) : LowN u R T (K+1) := by
+  apply lowOf hB
+  obtain ⟨q, hq, e⟩ := List.any_eq_true.mp h
+  have := hI b q hq
+  rw [←beqL_ok e] at this
+  simpa only [rootsW,List.map_map,Function.comp_def] using this
+abbrev RE {α : Type} : RTree α := RTree.empty
+abbrev RL {α : Type} := @RTree.leaf α
+abbrev RN {α : Type} := @RTree.node α
+abbrev BL {α : Type} := @BTree.leaf α
+abbrev LL {u R T E t k next xs} := @levelLeaf u R T E t k next xs
+abbrev K := levelOKP
+theorem phaseSlice {R T R' G E' d L vs w} {flip : Bool}
+    (hB : baseOK G R' E' = true) (hL : LowN true R' G L)
+    (h : sliceChk R (if flip then Nat.xor T full else T) R' G d vs w = true) :
+    SliceN true R T (d,L,vs) := by
+  have b := baseOK_ok hB
+  simp only [sliceChk, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
+    beq_iff_eq, Bool.not_eq_true', List.any_eq_true, Nat.blt_eq, List.contains_eq_mem,
+    decide_eq_true_eq] at h
+  obtain ⟨⟨hv,hr⟩,hR⟩ := h
+  let f : Row → Row := fun r => ⟨rowOf vs w r.val,(hr r.val r.isLt).1.1⟩
+  have fe (r : Row) (a : Nat) : bit (f r) (W a) = a.testBit (rowOf vs w r.val) := bit_W _ _
+  let v := restrictRows f (observe (W T))
+  have e : (if flip then inv v else v) = observe (W G) := by
+    funext r
+    have eq := (hr r.val r.isLt).2
+    change (if flip then Nat.xor T full else T).testBit (f r).val = G.testBit r.val at eq
+    have hf : full.testBit (f r).val = true := by rw [← bit_W (f r) full, W_full, bit_one]
+    have obs : v r = T.testBit (f r).val := bit_W _ _
+    change (if flip then inv v else v) r = bit r (W G)
+    rw [bit_W, ← eq]
+    cases flip
+    · exact obs
+    · change Bool.not (v r) = (Nat.xor T full).testBit (f r).val
+      rw [obs, tb_xor, hf]
+      cases T.testBit (f r).val <;> rfl
+  refine ⟨⟨f,rootsW R',?_,?_,?_,?_⟩,hv⟩
+  · intro r
+    rw [fe]
+    exact (hr r.val r.isLt).1.2
+  · intro a ha
+    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
+    rcases hR i hi with (h | h) | ⟨j,hj,h⟩
+    · exact Or.inr (Or.inl ⟨false,funext fun r => (fe r _).trans (h r.val r.isLt)⟩)
+    · exact Or.inr (Or.inl ⟨true,funext fun r => (fe r _).trans (h r.val r.isLt)⟩)
+    · have eq : restrictRows f (observe (W (xN i))) = observe (W (xN j)) := by
+        funext r
+        exact (fe r _).trans ((h r.val r.isLt).trans (bit_W r _).symm)
+      rw [eq]
+      exact Or.inl (List.mem_map_of_mem (List.mem_map_of_mem hj))
+  · intro hc
+    apply observe_proper b.prop
+    rw [← e]
+    cases flip
+    · exact hc
+    · exact inv_constant hc
+  · intro p bank run hit
+    apply hL p bank run
+    rw [← e]
+    cases flip
+    · exact hit
+    · exact avail_inv rfl hit
+theorem lowProjected {R T E d L vs k}
+    (hB : baseOK T R E = true) (sl : SliceN true R T (d,L,vs))
+    (h : k < L + sumc d (R.map xN)) : LowN true R T (k+1) := by
+  have root := baseOK_ok hB
+  obtain ⟨⟨f,roots,dom,rest,nc,lo⟩,_⟩ := sl
+  apply lowOf hB
+  intro j hj live
+  have run := list_run live (rootsW R) root.nodup rfl
+  have supply' : supply true (roots.map observe)
+      (((rootsW R).map observe).map (restrictRows f)) := by
+    intro v hv
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hv
+    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp ha
+    exact rest w hw
+  have cost' : sumc d (R.map xN) ≤ mass (((rootsW R).map observe).map (restrictRows f)) := by
+    simpa only [rootsW, RF, List.map_map, Function.comp_def] using sumc_ok dom (R.map xN)
+  have bound := projected_bound f run nc Reach.start supply' lo
+  change L + mass (((rootsW R).map observe).map (restrictRows f)) ≤ 0+j at bound
+  omega
 def s0_T : Nat := 0x6666666666666666
 def s0_R : List Nat := [0,1]
 def s0_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
@@ -5420,61 +6108,29 @@ private theorem signedSlice {T G R E L d} (gl : LowN true R G L)
       apply gl q bank hr
       simpa only [inv_inv'] using avail_inv rfl hv
 
+private theorem rootKnown {R : List Nat} {v : Wire Row} {j : Nat} (flip : Bool) (hj : j ∈ R) (h : ∀ r, v r = (if flip then inv (observe (W (xN j))) else observe (W (xN j))) r) : Available true ((rootsW R).map observe) v := by
+  rw [funext h]
+  have a : Available true ((rootsW R).map observe) (observe (W (xN j))) := Or.inl (List.mem_map_of_mem (List.mem_map_of_mem hj))
+  cases flip
+  · exact a
+  · exact avail_inv rfl a
+private theorem rootConst {R : List Nat} {v : Wire Row} (b : Bool) (h : ∀ r, v r = b) : Available true ((rootsW R).map observe) v := Or.inr (Or.inl ⟨b, funext h⟩)
+
 namespace Map0
-private def row (y : Row) : Row := ([32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45, 32, 33, 36, 37, 40, 41, 44, 45] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = fun _ => true := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank126260.s2_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126260.s2_R))))
-  · rw [wire1]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126260.s2_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank126260.s2_R))))
-  · rw [wire4]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire5]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294136348672,5,[0,1,2,3,4,5],false) := by
@@ -5487,60 +6143,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294136348672,5,[0,1,2
     decide +kernel
 end Map0
 namespace Map1
-private def row (y : Row) : Row := ([51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15, 51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15, 51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15, 51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15,51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15,51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15,51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = fun _ => true := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = fun _ => true := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank129435.s25_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire1]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank129435.s25_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank129435.s25_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank129435.s25_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank129435.s25_R))))
+  · exact rootConst true (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (9838263505978427528,6,[0,1,2,3,4,5],true) := by
@@ -5553,60 +6169,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (9838263505978427528,6,[
     decide +kernel
 end Map1
 namespace Map2
-private def row (y : Row) : Row := ([21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34, 21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34, 21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34, 21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34,21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34,21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34,21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128517.s21_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128517.s21_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128517.s21_R))))
-  · rw [wire2]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128517.s21_R))))
-  · rw [wire3]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128517.s21_R))))
-  · rw [wire5]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128517.s21_R))))
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (14356099988914380,5,[0,1,2,3,4,5],true) := by
@@ -5619,60 +6195,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (14356099988914380,5,[0,
     decide +kernel
 end Map2
 namespace Map3
-private def row (y : Row) : Row := ([24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6, 24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6, 24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6, 24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6,24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6,24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6,24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128077.s14_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128077.s14_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128077.s14_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128077.s14_R))))
-  · rw [wire5]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1431655765,5,[0,1,2,3,4,5],false) := by
@@ -5685,60 +6221,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1431655765,5,[0,1,2,3,4
     decide +kernel
 end Map3
 namespace Map4
-private def row (y : Row) : Row := ([40, 41, 8, 9, 58, 59, 26, 27, 32, 33, 0, 1, 50, 51, 18, 19, 40, 41, 8, 9, 58, 59, 26, 27, 32, 33, 0, 1, 50, 51, 18, 19, 40, 41, 8, 9, 58, 59, 26, 27, 32, 33, 0, 1, 50, 51, 18, 19, 40, 41, 8, 9, 58, 59, 26, 27, 32, 33, 0, 1, 50, 51, 18, 19] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19,40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19,40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19,40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128885.s34_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128885.s34_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128885.s34_R))))
-  · rw [wire2]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128885.s34_R))))
-  · rw [wire4]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128885.s34_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128885.s34_R))))
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (868072139797562115,5,[0,1,2,3,4,5],false) := by
@@ -5751,60 +6247,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (868072139797562115,5,[0
     decide +kernel
 end Map4
 namespace Map5
-private def row (y : Row) : Row := ([61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2, 61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2, 61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2, 61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2,61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2,61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2,61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank126940.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126940.s6_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126940.s6_R))))
-  · rw [wire2]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank126940.s6_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126940.s6_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank126940.s6_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126940.s6_R))))
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (7349986742061367398,8,[0,1,2,3,4,5],true) := by
@@ -5817,60 +6273,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (7349986742061367398,8,[
     decide +kernel
 end Map5
 namespace Map6
-private def row (y : Row) : Row := ([18, 48, 19, 49, 6, 36, 7, 37, 26, 56, 27, 57, 14, 44, 15, 45, 18, 48, 19, 49, 6, 36, 7, 37, 26, 56, 27, 57, 14, 44, 15, 45, 18, 48, 19, 49, 6, 36, 7, 37, 26, 56, 27, 57, 14, 44, 15, 45, 18, 48, 19, 49, 6, 36, 7, 37, 26, 56, 27, 57, 14, 44, 15, 45] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45,18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45,18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45,18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128474.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128474.s6_R))))
-  · rw [wire1]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128474.s6_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128474.s6_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128474.s6_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128474.s6_R))))
-  · rw [wire5]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128474.s6_R))))
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217070189962641600,7,[0,1,2,3,4,5],true) := by
@@ -5883,60 +6299,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217070189962641600,7,[0
     decide +kernel
 end Map6
 namespace Map7
-private def row (y : Row) : Row := ([49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46, 49, 48, 35, 34, 61, 60, 47, 46] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = fun _ => true := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank126260.s2_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126260.s2_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126260.s2_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank126260.s2_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank126260.s2_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126260.s2_R))))
-  · rw [wire5]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3459820096522813440,5,[0,1,2,3,4,5],true) := by
@@ -5949,60 +6325,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3459820096522813440,5,[
     decide +kernel
 end Map7
 namespace Map8
-private def row (y : Row) : Row := ([24, 40, 25, 41, 28, 44, 29, 45, 16, 32, 17, 33, 20, 36, 21, 37, 24, 40, 25, 41, 28, 44, 29, 45, 16, 32, 17, 33, 20, 36, 21, 37, 24, 40, 25, 41, 28, 44, 29, 45, 16, 32, 17, 33, 20, 36, 21, 37, 24, 40, 25, 41, 28, 44, 29, 45, 16, 32, 17, 33, 20, 36, 21, 37] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37,24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37,24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37,24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank127982.s1_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank127982.s1_R))))
-  · rw [wire1]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank127982.s1_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank127982.s1_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank127982.s1_R))))
-  · rw [wire5]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank127982.s1_R))))
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294995329024,7,[0,1,2,3,4,5],false) := by
@@ -6015,60 +6351,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294995329024,7,[0,1,2
     decide +kernel
 end Map8
 namespace Map9
-private def row (y : Row) : Row := ([61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2, 61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2, 61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2, 61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2,61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2,61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2,61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank126940.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126940.s6_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126940.s6_R))))
-  · rw [wire2]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank126940.s6_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126940.s6_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank126940.s6_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126940.s6_R))))
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (2454780730589612100,8,[0,1,2,3,4,5],true) := by
@@ -6081,60 +6377,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (2454780730589612100,8,[
     decide +kernel
 end Map9
 namespace Map10
-private def row (y : Row) : Row := ([49, 51, 48, 50, 45, 47, 44, 46, 17, 19, 16, 18, 13, 15, 12, 14, 49, 51, 48, 50, 45, 47, 44, 46, 17, 19, 16, 18, 13, 15, 12, 14, 49, 51, 48, 50, 45, 47, 44, 46, 17, 19, 16, 18, 13, 15, 12, 14, 49, 51, 48, 50, 45, 47, 44, 46, 17, 19, 16, 18, 13, 15, 12, 14] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14,49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14,49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14,49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128482.s20_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128482.s20_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128482.s20_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128482.s20_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128482.s20_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128482.s20_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128482.s20_R))))
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (4486007442370560,5,[0,1,2,3,4,5],true) := by
@@ -6147,60 +6403,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (4486007442370560,5,[0,1
     decide +kernel
 end Map10
 namespace Map11
-private def row (y : Row) : Row := ([51, 19, 55, 23, 34, 2, 38, 6, 59, 27, 63, 31, 42, 10, 46, 14, 51, 19, 55, 23, 34, 2, 38, 6, 59, 27, 63, 31, 42, 10, 46, 14, 51, 19, 55, 23, 34, 2, 38, 6, 59, 27, 63, 31, 42, 10, 46, 14, 51, 19, 55, 23, 34, 2, 38, 6, 59, 27, 63, 31, 42, 10, 46, 14] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14,51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14,51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14,51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = fun _ => true := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128201.s18_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128201.s18_R))))
-  · rw [wire1]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128201.s18_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128201.s18_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128201.s18_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128201.s18_R))))
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (9838188447129945156,6,[0,1,2,3,4,5],true) := by
@@ -6213,60 +6429,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (9838188447129945156,6,[
     decide +kernel
 end Map11
 namespace Map12
-private def row (y : Row) : Row := ([39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8, 39, 34, 5, 0, 47, 42, 13, 8] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = inv (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank126260.s2_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126260.s2_R))))
-  · rw [wire1]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126260.s2_R))))
-  · rw [wire2]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank126260.s2_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank126260.s2_R))))
-  · rw [wire4]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank126260.s2_R))))
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (145702470557985,5,[0,1,2,3,4,5],false) := by
@@ -6279,60 +6455,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (145702470557985,5,[0,1,
     decide +kernel
 end Map12
 namespace Map13
-private def row (y : Row) : Row := ([44, 46, 60, 62, 41, 43, 57, 59, 4, 6, 20, 22, 1, 3, 17, 19, 44, 46, 60, 62, 41, 43, 57, 59, 4, 6, 20, 22, 1, 3, 17, 19, 44, 46, 60, 62, 41, 43, 57, 59, 4, 6, 20, 22, 1, 3, 17, 19, 44, 46, 60, 62, 41, 43, 57, 59, 4, 6, 20, 22, 1, 3, 17, 19] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19,44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19,44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19,44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128885.s17_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128885.s17_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128885.s17_R))))
-  · rw [wire2]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128885.s17_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128885.s17_R))))
-  · rw [wire4]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128885.s17_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128885.s17_R))))
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (6485282419465912410,6,[0,1,2,3,4,5],true) := by
@@ -6345,60 +6481,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (6485282419465912410,6,[
     decide +kernel
 end Map13
 namespace Map14
-private def row (y : Row) : Row := ([35, 43, 39, 47, 19, 27, 23, 31, 33, 41, 37, 45, 17, 25, 21, 29, 35, 43, 39, 47, 19, 27, 23, 31, 33, 41, 37, 45, 17, 25, 21, 29, 35, 43, 39, 47, 19, 27, 23, 31, 33, 41, 37, 45, 17, 25, 21, 29, 35, 43, 39, 47, 19, 27, 23, 31, 33, 41, 37, 45, 17, 25, 21, 29] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29,35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29,35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29,35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = fun _ => true := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank129435.s24_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire1]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank129435.s24_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank129435.s24_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank129435.s24_R))))
-  · rw [wire4]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank129435.s24_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank129435.s24_R))))
+  · exact rootConst true (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (187649984430080,5,[0,1,2,3,4,5],true) := by
@@ -6411,60 +6507,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (187649984430080,5,[0,1,
     decide +kernel
 end Map14
 namespace Map15
-private def row (y : Row) : Row := ([9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52, 9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52, 9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52, 9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52,9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52,9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52,9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128047.s32_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128047.s32_R))))
-  · rw [wire1]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128047.s32_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128047.s32_R))))
-  · rw [wire4]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128047.s32_R))))
-  · rw [wire5]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128047.s32_R))))
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1302123111085380114,6,[0,1,2,3,4,5],false) := by
@@ -6477,60 +6533,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1302123111085380114,6,[
     decide +kernel
 end Map15
 namespace Map16
-private def row (y : Row) : Row := ([24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39, 24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39, 24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39, 24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39,24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39,24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39,24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128077.s14_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128077.s14_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128077.s14_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128077.s14_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128077.s14_R))))
-  · rw [wire5]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128077.s14_R))))
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (5809732167517472010,5,[0,1,2,3,4,5],false) := by
@@ -6543,60 +6559,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (5809732167517472010,5,[
     decide +kernel
 end Map16
 namespace Map17
-private def row (y : Row) : Row := ([40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21, 40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21, 40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21, 40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21,40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21,40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21,40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128047.s32_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128047.s32_R))))
-  · rw [wire1]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128047.s32_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128047.s32_R))))
-  · rw [wire4]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128047.s32_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128047.s32_R))))
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217020519272165424,6,[0,1,2,3,4,5],false) := by
@@ -6609,60 +6585,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217020519272165424,6,[0
     decide +kernel
 end Map17
 namespace Map18
-private def row (y : Row) : Row := ([56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7, 56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7, 56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7, 56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7,56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7,56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7,56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank129435.s24_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank129435.s24_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank129435.s24_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank129435.s24_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank129435.s24_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank129435.s24_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank129435.s24_R))))
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1080863979019960560,5,[0,1,2,3,4,5],false) := by
@@ -6675,60 +6611,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1080863979019960560,5,[
     decide +kernel
 end Map18
 namespace Map19
-private def row (y : Row) : Row := ([24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39, 24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39, 24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39, 24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39,24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39,24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39,24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank127886.s26_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank127886.s26_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank127886.s26_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank127886.s26_R))))
-  · rw [wire3]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank127886.s26_R))))
-  · rw [wire4]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank127886.s26_R))))
-  · rw [wire5]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank127886.s26_R))))
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (23926104590952960,6,[0,1,2,3,4,5],false) := by
@@ -6741,60 +6637,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (23926104590952960,6,[0,
     decide +kernel
 end Map19
 namespace Map20
-private def row (y : Row) : Row := ([33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30, 33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30, 33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30, 33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30,33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30,33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30,33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank127577.s40_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank127577.s40_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank127577.s40_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank127577.s40_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank127577.s40_R))))
-  · rw [wire4]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank127577.s40_R))))
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank127577.s40_R))))
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3674937518400209100,6,[0,1,2,3,4,5],true) := by
@@ -6807,60 +6663,20 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3674937518400209100,6,[
     decide +kernel
 end Map20
 namespace Map21
-private def row (y : Row) : Row := ([33, 35, 32, 34, 45, 47, 44, 46, 1, 3, 0, 2, 13, 15, 12, 14, 33, 35, 32, 34, 45, 47, 44, 46, 1, 3, 0, 2, 13, 15, 12, 14, 33, 35, 32, 34, 45, 47, 44, 46, 1, 3, 0, 2, 13, 15, 12, 14, 33, 35, 32, 34, 45, 47, 44, 46, 1, 3, 0, 2, 13, 15, 12, 14] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14,33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14,33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14,33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem wire0 : restrictRows row (observe (W (xN 0))) = inv (observe (W (xN 1))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire1 : restrictRows row (observe (W (xN 1))) = (observe (W (xN 0))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire2 : restrictRows row (observe (W (xN 2))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire3 : restrictRows row (observe (W (xN 3))) = (observe (W (xN 2))) := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire4 : restrictRows row (observe (W (xN 4))) = fun _ => false := by
-  funext r
-  revert r
-  decide +kernel
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem wire5 : restrictRows row (observe (W (xN 5))) = inv (observe (W (xN 3))) := by
-  funext r
-  revert r
-  decide +kernel
 private theorem found : supply true ((rootsW Bank128482.s20_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [wire0]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 1 ∈ Bank128482.s20_R))))
-  · rw [wire1]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 0 ∈ Bank128482.s20_R))))
-  · rw [wire2]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128482.s20_R))))
-  · rw [wire3]
-    exact (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 2 ∈ Bank128482.s20_R))))
-  · rw [wire4]
-    exact Or.inr (Or.inl ⟨_,rfl⟩)
-  · rw [wire5]
-    exact avail_inv rfl (Or.inl (List.mem_map_of_mem (List.mem_map_of_mem (by decide : 3 ∈ Bank128482.s20_R))))
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (263947215237135,5,[0,1,2,3,4,5],true) := by
@@ -6919,8 +6735,8 @@ theorem checkedStep {target : Sig} {cap : Nat} {ws : List Sig} {child : List Sig
     (test : stepOK target cap ws child = true)
     (prov : ∀ v, child v = true → Impossible true target (cap - 1) v.toFinset) :
     Impossible true target cap ws.toFinset := by
-  have raw := Bool.and_eq_true.mp test
-  have hdr := Bool.and_eq_true.mp raw.1
+  have raw := Bool.and_eq_true_iff.mp test
+  have hdr := Bool.and_eq_true_iff.mp raw.1
   have nd : ws.Nodup := of_decide_eq_true hdr.1
   have out : target ∉ ws := by simpa using hdr.2
   apply enum_step nd out
@@ -6931,7 +6747,7 @@ theorem checkedStep {target : Sig} {cap : Nat} {ws : List Sig} {child : List Sig
   have h2 := List.all_eq_true.mp h1 o (by simp)
   have h3 := List.all_eq_true.mp h2 ka (by cases ka <;> simp)
   have h4 := List.all_eq_true.mp h3 kb (by cases kb <;> simp)
-  rcases Bool.or_eq_true.mp h4 with hh|hh
+  rcases Bool.or_eq_true_iff.mp h4 with hh|hh
   · simp only [canSkip, Bool.or_eq_true, beq_iff_eq, List.contains_eq_mem, decide_eq_true_eq] at hh
     rcases hh with (((h|h)|h)|h)|h
     · exact False.elim (hab h)
@@ -6976,17 +6792,17 @@ theorem treeSound {leaf : Nat → List Nat → Bool} {goal : Sig}
       Impossible true goal cap ws.toFinset := by
     have eq : (ws.map BitVec.toNat).map W = ws := by
       simp [List.map_map, Function.comp_def, W]
-    obtain ⟨hn, hl⟩ := Bool.and_eq_true.mp h
+    obtain ⟨hn, hl⟩ := Bool.and_eq_true_iff.mp h
     have ok : ((ws.map BitVec.toNat).map W).Nodup := eq.symm ▸ of_decide_eq_true hn
     simpa only [eq] using sound ok hl
   induction depth generalizing cap ws with
   | zero =>
-    rcases Bool.or_eq_true.mp h with hl | hf
+    rcases Bool.or_eq_true_iff.mp h with hl | hf
     · exact stop hl
     · exact separatesFail_sound hf
   | succ d ih =>
-    rcases Bool.or_eq_true.mp h with keep | go
-    · rcases Bool.or_eq_true.mp keep with hl | hf
+    rcases Bool.or_eq_true_iff.mp h with keep | go
+    · rcases Bool.or_eq_true_iff.mp keep with hl | hf
       · exact stop hl
       · exact separatesFail_sound hf
     · exact checkedStep go (fun _ he => ih he)
