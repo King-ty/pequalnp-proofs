@@ -1,8 +1,9 @@
 import PEqualNP.Defs
+namespace PEqualNP.Outside.V_meta_129804__k12
+
 /- SPDX-License-Identifier: Apache-2.0
    Checker and bridge adapted from open-goat/pequalnp-proofs pull request #141322
    (V_meta_126997__k12.lean) by MiguelTorresPerez. Namespace and row payload changed. -/
-namespace PEqualNP.Outside.V_meta_129804__k12
 open PEqualNP.CircuitLowerBounds
 abbrev Sig := BitVec 64
 abbrev Row := Fin 64
