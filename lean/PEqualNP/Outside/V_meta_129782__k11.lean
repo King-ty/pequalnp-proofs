@@ -3279,50 +3279,100 @@ theorem tooSmall_two_not {T Tp V p0 p1 p2 p3 : Nat} {E} (hTp : Nat.beq (plainOf 
   exact excludes hB hf k (by omega) (hTpEq ▸ run)
 
 
-namespace Bank126260
-def s2_T : Nat := 4774451407313060418
+namespace Bank127986
+def s2_T : Nat := 2604246222170760228
 def s2_R : List Nat := [0,1,2]
-def s2_E : List (Nat × Nat × Nat) := [(0,0,1),(1,1,3),(2,1,5)]
+def s2_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,1,5)]
 set_option maxHeartbeats 0 in
 theorem s2_B : baseOK s2_T s2_R s2_E = true := by decide +kernel
 def s2_Z : List SliceD := []
 theorem s2_Z_ok : ∀ s ∈ s2_Z, SliceProp true s2_R s2_T s := fun _ h => by cases h
 def s2_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s2_t : Tabs := (s2_C.map (mkCut true s2_Z),[],[[],[1]],[1,6],[0,2,3,4,5,7])
+def s2_t : Tabs := (s2_C.map (mkCut true s2_Z),[],[[]],[2,5],[0,1,3,4,6,7])
 set_option maxHeartbeats 0 in
 theorem s2_tp : TabsP true s2_R s2_T s2_t := mkTabsP (cutsGood s2_Z_ok (by decide)) (by decide +kernel)
+def s2_PM : List Nat := [4,32]
+def s2_QM : List Nat := [1,2,8,16,64,128]
 def s2_C16 := toC16 s2_t.cuts
 def s2_K16 := toC16 (s2_t.kws.map mkKwM)
 set_option maxHeartbeats 0 in
-theorem s2_cfg : DagCfg true s2_R s2_T s2_E s2_t 0 0 63 2 6 65 4095 s2_C16 s2_K16 := mkDagCfg s2_B s2_tp (by decide +kernel)
-def s2_P : List (List Nat) := [[5,0,9,10,3,4,6,12,15,1,7,8,2,13]]
-def s2_d_0 : List (List Nat) := []
-theorem s2_l_0 : LevelN true s2_T 0 s2_d_0 := LevelN_nil true s2_T 0
-def s2_d_1 : List (List Nat) := []
-theorem s2_l_1 : LevelN true s2_T 1 s2_d_1 := LevelN_nil true s2_T 1
-def s2_x_1 := toC16 s2_d_1
-theorem s2_n_1 : 0 = s2_d_1.length := rfl
-def s2_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292,17940362863843014904],[5497853135693827148,12297829382473034410,17361641481138401520],[12297829382473034410,14468034567615334600,17361641481138401520],[1012762419733073422,12297829382473034410,14757395258967641292],[723401728380766730,5787213827046133840,14757395258967641292],[12297829382473034410,13889313184910721216,18229723555195321596],[12587190073825341102,14757395258967641292,17361641481138401520],[9982943851654580874,14757395258967641292,17361641481138401520]]
+theorem s2_cfg : DagCfg true s2_R s2_T s2_E s2_t 0 0 63 2 6 64 65 4095 s2_PM s2_QM s2_C16 s2_K16 := mkDagCfg s2_B s2_tp (by decide +kernel)
+def s2_P : List (List Nat) := [[4,5,0,1,2,3,6,7,8,9,10,11,14,12,13,0]]
+set_option maxRecDepth 16384 in
+def s2_d_2_0 : List (List Nat) := [[12297829382473034410,14757395258967641292,17940362863843014904],[8102099357864587376,12297829382473034410,14757395258967641292],[12297829382473034410,14757395258967641292,16204198715729174752],[1012762419733073422,12297829382473034410,14757395258967641292],[2459565876494606882,4919131752989213764,17361641481138401520],[11574427654092267680,14757395258967641292,18085043209519168250],[12297829382473034410,14902075604643794638,17361641481138401520],[12297829382473034410,14178673876263027908,17361641481138401520]]
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem s2_l_2 : LevelN true s2_T 2 s2_d_2 := levelStep_fast (nl := 0) (nx := s2_x_1) (decHints s2_P 0 []) s2_cfg s2_l_1 s2_n_1 rfl (by decide +kernel)
+theorem s2_l_2_0 : LevelN true s2_T 2 s2_d_2_0 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
+set_option maxRecDepth 16384 in
+def s2_d_2_1 : List (List Nat) := [[12297829382473034410,15914838024376868060,17361641481138401520],[10127624197330734220,12297829382473034410,17361641481138401520],[14757395258967641292,16927600444109941482,17361641481138401520],[3038287259199220266,14757395258967641292,17361641481138401520],[12153149036796881064,14757395258967641292,17361641481138401520],[6076574518398440532,14757395258967641292,17361641481138401520],[868082074056920076,3472328296227680304,12297829382473034410]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s2_l_2_1 : LevelN true s2_T 2 s2_d_2_1 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
+def s2_d_2 : List (List Nat) := (s2_d_2_0 ++ s2_d_2_1)
+set_option maxRecDepth 16384 in
+theorem s2_l_2 : LevelN true s2_T 2 s2_d_2 := (LevelN_append s2_l_2_0 s2_l_2_1)
 def s2_x_2 := toC16 s2_d_2
-theorem s2_n_2 : 8 = s2_d_2.length := rfl
-def s2_d_3 : List (List Nat) := [[9838263505978427528,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17216961135462248174,17361641481138401520],[723401728380766730,12297829382473034410,14757395258967641292,17361641481138401520],[4919131752989213764,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+theorem s2_n_2 : 15 = s2_d_2.length := rfl
+set_option maxRecDepth 16384 in
+def s2_d_3_0 : List (List Nat) := [[9838263505978427528,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17216961135462248174,17361641481138401520],[2459565876494606882,12297829382473034410,14757395258967641292,17361641481138401520],[4919131752989213764,12297829382473034410,14757395258967641292,17361641481138401520],[11574427654092267680,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18085043209519168250],[723401728380766730,12297829382473034410,14757395258967641292,17361641481138401520],[5787213827046133840,12297829382473034410,14757395258967641292,17361641481138401520]]
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem s2_l_3 : LevelN true s2_T 3 s2_d_3 := levelStep_fast (nl := 8) (nx := s2_x_2) (decHints s2_P 10 [575533302561]) s2_cfg s2_l_2 s2_n_2 rfl (by decide +kernel)
+theorem s2_l_3_0 : LevelN true s2_T 3 s2_d_3_0 := levelStep_fast (nl := 15) (nx := s2_x_2) (decHints s2_P 12 [167632858797106]) s2_cfg s2_l_2 s2_n_2 rfl (by decide +kernel)
+set_option maxRecDepth 16384 in
+def s2_d_3_1 : List (List Nat) := [[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520],[3472328296227680304,12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s2_l_3_1 : LevelN true s2_T 3 s2_d_3_1 := levelStep_fast (nl := 15) (nx := s2_x_2) (decHints s2_P 6 [1862735671482]) s2_cfg s2_l_2 s2_n_2 rfl (by decide +kernel)
+def s2_d_3 : List (List Nat) := (s2_d_3_0 ++ s2_d_3_1)
+set_option maxRecDepth 16384 in
+theorem s2_l_3 : LevelN true s2_T 3 s2_d_3 := (LevelN_append s2_l_3_0 s2_l_3_1)
 def s2_x_3 := toC16 s2_d_3
-theorem s2_n_3 : 7 = s2_d_3.length := rfl
+set_option maxRecDepth 16384 in
+theorem s2_n_3 : 12 = s2_d_3.length := rfl
+set_option maxRecDepth 16384 in
 def s2_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem s2_l_4 : LevelN true s2_T 4 s2_d_4 := levelStep_fast (nl := 7) (nx := s2_x_3) (decHints s2_P 12 [195349344813728401]) s2_cfg s2_l_3 s2_n_3 rfl (by decide +kernel)
+theorem s2_l_4 : LevelN true s2_T 4 s2_d_4 := levelStep_fast (nl := 12) (nx := s2_x_3) (decHints s2_P 12 [205163978576946]) s2_cfg s2_l_3 s2_n_3 rfl (by decide +kernel)
 set_option maxHeartbeats 0 in
 theorem s2_L : LowN true s2_R s2_T 5 := lowSearch s2_B s2_l_4 (by decide +kernel)
 
+def s18_T : Nat := 1742919650635683888
+def s18_R : List Nat := [0,1,2,3]
+def s18_E : List (Nat × Nat × Nat) := [(0,10,11),(1,4,6),(2,0,4),(3,3,11)]
+set_option maxHeartbeats 0 in
+theorem s18_B : baseOK s18_T s18_R s18_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s18_s_0 : SliceProp true s18_R s18_T (43690,5,[1,2,3],false) := mkSlice (w := 1) s18_B s2_B s2_L (by decide +kernel)
+def s18_Z : List SliceD := [(43690,5,[1,2,3],false)]
+theorem s18_Z_ok : ∀ s ∈ s18_Z, SliceProp true s18_R s18_T s := by
+  intro s hs
+  unfold s18_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s18_s_0
+  exact absurd hs (by simp)
+def s18_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s18_t : Tabs := (s18_C.map (mkCut true s18_Z),[],[[]],[4,5,11,12],[0,1,2,3,6,7,8,9,10,13,14,15])
+set_option maxHeartbeats 0 in
+theorem s18_tp : TabsP true s18_R s18_T s18_t := mkTabsP (cutsGood s18_Z_ok (by decide +kernel)) (by decide +kernel)
+def s18_PM : List Nat := [16,32,2048,4096]
+def s18_QM : List Nat := [1,2,4,8,64,128,256,512,1024,8192,16384,32768]
+def s18_C16 := toC16 s18_t.cuts
+def s18_K16 := toC16 (s18_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s18_cfg : DagCfg true s18_R s18_T s18_E s18_t 1 1 4095 4 12 4096 68736258049 281474976710655 s18_PM s18_QM s18_C16 s18_K16 := mkDagCfg s18_B s18_tp (by decide +kernel)
+def s18_P : List (List Nat) := [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
+set_option maxRecDepth 16384 in
+def s18_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s18_l_5 : LevelN true s18_T 5 s18_d_5 := levelStep_fast (nl := 0) (nx := []) (decHints s18_P 2 [49120]) s18_cfg (LevelN_nil true s18_T 4) rfl rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s18_L : LowN true s18_R s18_T 6 := lowSearch s18_B s18_l_5 (by decide +kernel)
 
-end Bank126260
+
+end Bank127986
 
 namespace Bank129435
 def s2_T : Nat := 0x3e3e3e3e3e3e3e3e
@@ -3559,392 +3609,6 @@ theorem s25_L : LowN true s25_R s25_T 6 := lowSearch s25_B s25_l_5 (by decide +k
 
 
 end Bank129435
-
-namespace Bank128517
-def s7_T : Nat := 0x2c2c2c2c2c2c2c2c
-def s7_R : List Nat := [0,1,2]
-def s7_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
-set_option maxHeartbeats 0 in
-theorem s7_B : baseOK s7_T s7_R s7_E = true := by decide +kernel
-def s7_Z : List SliceD := []
-theorem s7_Z_ok : ∀ s ∈ s7_Z, SliceProp true s7_R s7_T s := fun _ h => by cases h
-def s7_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s7_t : Tabs := (s7_C.map (mkCut true s7_Z),[],[[]],[2,3,5],[0,1,4,6,7])
-set_option maxHeartbeats 0 in
-theorem s7_tp : TabsP true s7_R s7_T s7_t := mkTabsP (cutsGood s7_Z_ok (by decide +kernel)) (by decide +kernel)
-def s7_PM : List Nat := [0x4,0x8,0x20]
-def s7_QM : List Nat := [0x1,0x2,0x10,0x40,0x80]
-def s7_C16 := toC16 s7_t.cuts
-def s7_K16 := toC16 (s7_t.kws.map mkKwM)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
-theorem s7_cfg : DagCfg true s7_R s7_T s7_E s7_t 0 0 31 3 5 32 1057 32767 s7_PM s7_QM s7_C16 s7_K16 := mkDagCfg s7_B s7_tp (by decide +kernel)
-def s7_P : List (List Nat) := [[0,1,2,3]]
-def s7_d_1 : List (List Nat) := [[0xcccccccccccccccc,0xe0e0e0e0e0e0e0e0],[0xdcdcdcdcdcdcdcdc,0xf0f0f0f0f0f0f0f0]]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-theorem s7_l_1 : LevelN true s7_T 1 s7_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s7_P 0 []) s7_cfg (LevelN_nil true s7_T 0) rfl rfl (by decide +kernel)
-def s7_x_1 := toC16 s7_d_1
-theorem s7_n_1 : 2 = s7_d_1.length := rfl
-def s7_d_2 : List (List Nat) := [[0xcccccccccccccccc,0xeeeeeeeeeeeeeeee,0xf0f0f0f0f0f0f0f0],[0x2222222222222222,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0],[0xa0a0a0a0a0a0a0a0,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0],[0x5050505050505050,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-theorem s7_l_2 : LevelN true s7_T 2 s7_d_2 := levelStep_fast (nl := 2) (nx := s7_x_1) (decHints s7_P 2 [0x10]) s7_cfg s7_l_1 s7_n_1 rfl (by decide +kernel)
-def s7_x_2 := toC16 s7_d_2
-theorem s7_n_2 : 4 = s7_d_2.length := rfl
-def s7_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-theorem s7_l_3 : LevelN true s7_T 3 s7_d_3 := levelStep_fast (nl := 4) (nx := s7_x_2) (decHints s7_P 4 [0x3210]) s7_cfg s7_l_2 s7_n_2 rfl (by decide +kernel)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
-theorem s7_L : LowN true s7_R s7_T 4 := lowSearch s7_B s7_l_3 (by decide +kernel)
-
-def s21_T : Nat := 0x23cc23cc23cc23cc
-def s21_R : List Nat := [0,1,2,3]
-def s21_E : List (Nat × Nat × Nat) := [(0,12,13),(1,0,2),(2,8,12),(3,0,8)]
-set_option maxHeartbeats 0 in
-theorem s21_B : baseOK s21_T s21_R s21_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s21_s_0 : SliceProp true s21_R s21_T (0xf0f0f0f0f0f0f0f0,4,[0,1,3],false) := mkSlice (w := 4) s21_B s7_B s7_L (by decide +kernel)
-def s21_Z : List SliceD := [(0xf0f0f0f0f0f0f0f0,4,[0,1,3],false)]
-theorem s21_Z_ok : ∀ s ∈ s21_Z, SliceProp true s21_R s21_T s := by
-  intro s hs
-  unfold s21_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s21_s_0
-  exact absurd hs (by simp)
-def s21_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s21_t : Tabs := (s21_C.map (mkCut true s21_Z),[],[[]],[2,3,6,7,8,9,13],[0,1,4,5,10,11,12,14,15])
-set_option maxHeartbeats 0 in
-theorem s21_tp : TabsP true s21_R s21_T s21_t := mkTabsP (cutsGood s21_Z_ok (by decide +kernel)) (by decide +kernel)
-def s21_PM : List Nat := [0x4,0x8,0x40,0x80,0x100,0x200,0x2000]
-def s21_QM : List Nat := [0x1,0x2,0x10,0x20,0x400,0x800,0x1000,0x4000,0x8000]
-def s21_C16 := toC16 s21_t.cuts
-def s21_K16 := toC16 (s21_t.kws.map mkKwM)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
-theorem s21_cfg : DagCfg true s21_R s21_T s21_E s21_t 1 1 511 7 9 512 18049651735527937 (ofL [1152921504606846975,7]) s21_PM s21_QM s21_C16 s21_K16 := mkDagCfg s21_B s21_tp (by decide +kernel)
-def s21_P : List (List Nat) := [[0]]
-def s21_d_4 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 0 in
-theorem s21_l_4 : LevelN true s21_T 4 s21_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s21_P 2 [0xae0]) s21_cfg (LevelN_nil true s21_T 3) rfl rfl (by decide +kernel)
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 0 in
-theorem s21_L : LowN true s21_R s21_T 5 := lowSearch s21_B s21_l_4 (by decide +kernel)
-
-
-end Bank128517
-
-namespace Bank128077
-def s2_T : Nat := 7378697629483820646
-def s2_R : List Nat := [0,1]
-def s2_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
-set_option maxHeartbeats 0 in
-theorem s2_B : baseOK s2_T s2_R s2_E = true := by decide +kernel
-def s2_Z : List SliceD := []
-theorem s2_Z_ok : ∀ s ∈ s2_Z, SliceProp true s2_R s2_T s := fun _ h => by cases h
-def s2_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s2_t : Tabs := (s2_C.map (mkCut true s2_Z),[],[[]],[1,2],[0,3])
-set_option maxHeartbeats 0 in
-theorem s2_tp : TabsP true s2_R s2_T s2_t := mkTabsP (cutsGood s2_Z_ok (by decide +kernel)) (by decide +kernel)
-def s2_PM : List Nat := s2_t.mts.map (Nat.pow 2)
-def s2_QM : List Nat := s2_t.xts.map (Nat.pow 2)
-def s2_C16 := toC16 s2_t.cuts
-def s2_K16 := toC16 (s2_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s2_cfg : DagCfg true s2_R s2_T s2_E s2_t 0 0 (Nat.pow 2 2 - 1) 2 2 (Nat.pow 2 2) (mkRep 2 2) (Nat.pow 2 4 - 1) s2_PM s2_QM s2_C16 s2_K16 := mkDagCfg s2_B s2_tp (by decide +kernel)
-def s2_P : List (List Nat) := []
-def s2_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s2_l_2 : LevelN true s2_T 2 s2_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
-def s2_x_2 := toC16 s2_d_2
-theorem s2_n_2 : 1 = s2_d_2.length := rfl
-set_option maxHeartbeats 0 in
-theorem s2_L : LowN true s2_R s2_T 3 := lowSearch s2_B s2_l_2 (by decide +kernel)
-
-def s11_T : Nat := 7957419012188434030
-def s11_R : List Nat := [0,1,2]
-def s11_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,3,7)]
-set_option maxHeartbeats 0 in
-theorem s11_B : baseOK s11_T s11_R s11_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s11_s_0 : SliceProp true s11_R s11_T (17361641481138401520,3,[0,1],false) := mkSlice (w := 4) s11_B s2_B s2_L (by decide +kernel)
-def s11_Z : List SliceD := [(17361641481138401520,3,[0,1],false)]
-theorem s11_Z_ok : ∀ s ∈ s11_Z, SliceProp true s11_R s11_T s := by
-  intro s hs
-  simp only [s11_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
-  rcases hs with rfl
-  · exact s11_s_0
-def s11_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s11_t : Tabs := (s11_C.map (mkCut true s11_Z),[],[[]],[1,2,3,5,6],[0,4,7])
-set_option maxHeartbeats 0 in
-theorem s11_tp : TabsP true s11_R s11_T s11_t := mkTabsP (cutsGood s11_Z_ok (by decide +kernel)) (by decide +kernel)
-def s11_PM : List Nat := s11_t.mts.map (Nat.pow 2)
-def s11_QM : List Nat := s11_t.xts.map (Nat.pow 2)
-def s11_C16 := toC16 s11_t.cuts
-def s11_K16 := toC16 (s11_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s11_cfg : DagCfg true s11_R s11_T s11_E s11_t 1 1 (Nat.pow 2 3 - 1) 5 3 (Nat.pow 2 3) (mkRep 3 5) (Nat.pow 2 15 - 1) s11_PM s11_QM s11_C16 s11_K16 := mkDagCfg s11_B s11_tp (by decide +kernel)
-def s11_P : List (List Nat) := [[0]]
-def s11_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s11_l_3 : LevelN true s11_T 3 s11_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s11_P 2 [0x1e0]) s11_cfg (LevelN_nil true s11_T 2) rfl rfl (by decide +kernel)
-def s11_x_3 := toC16 s11_d_3
-theorem s11_n_3 : 1 = s11_d_3.length := rfl
-set_option maxHeartbeats 0 in
-theorem s11_L : LowN true s11_R s11_T 4 := lowSearch s11_B s11_l_3 (by decide +kernel)
-
-def s14_T : Nat := 5398209473496632042
-def s14_R : List Nat := [0,1,2,3]
-def s14_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,2,6),(3,5,13)]
-set_option maxHeartbeats 0 in
-theorem s14_B : baseOK s14_T s14_R s14_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s14_s_0 : SliceProp true s14_R s14_T (14757395258967641292,4,[0,2,3],false) := mkSlice (w := 2) s14_B s11_B s11_L (by decide +kernel)
-def s14_Z : List SliceD := [(14757395258967641292,4,[0,2,3],false)]
-theorem s14_Z_ok : ∀ s ∈ s14_Z, SliceProp true s14_R s14_T s := by
-  intro s hs
-  simp only [s14_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
-  rcases hs with rfl
-  · exact s14_s_0
-def s14_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s14_t : Tabs := (s14_C.map (mkCut true s14_Z),[],[[]],[1,3,5,6,7,9,11,14],[0,2,4,8,10,12,13,15])
-set_option maxHeartbeats 0 in
-theorem s14_tp : TabsP true s14_R s14_T s14_t := mkTabsP (cutsGood s14_Z_ok (by decide +kernel)) (by decide +kernel)
-def s14_PM : List Nat := s14_t.mts.map (Nat.pow 2)
-def s14_QM : List Nat := s14_t.xts.map (Nat.pow 2)
-def s14_C16 := toC16 s14_t.cuts
-def s14_K16 := toC16 (s14_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s14_cfg : DagCfg true s14_R s14_T s14_E s14_t 1 1 (Nat.pow 2 8 - 1) 8 8 (Nat.pow 2 8) (mkRep 8 8) (Nat.pow 2 64 - 1) s14_PM s14_QM s14_C16 s14_K16 := mkDagCfg s14_B s14_tp (by decide +kernel)
-def s14_P : List (List Nat) := [[0]]
-def s14_d_4 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s14_l_4 : LevelN true s14_T 4 s14_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s14_P 2 [0x5e0]) s14_cfg (LevelN_nil true s14_T 3) rfl rfl (by decide +kernel)
-def s14_x_4 := toC16 s14_d_4
-theorem s14_n_4 : 1 = s14_d_4.length := rfl
-set_option maxHeartbeats 0 in
-theorem s14_L : LowN true s14_R s14_T 5 := lowSearch s14_B s14_l_4 (by decide +kernel)
-
-
-end Bank128077
-
-namespace Bank128885
-def s2_T : Nat := 7378697629483820646
-def s2_R : List Nat := [0,1]
-def s2_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
-set_option maxHeartbeats 0 in
-theorem s2_B : baseOK s2_T s2_R s2_E = true := by decide +kernel
-def s2_Z : List SliceD := []
-theorem s2_Z_ok : ∀ s ∈ s2_Z, SliceProp true s2_R s2_T s := fun _ h => by cases h
-def s2_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s2_t : Tabs := (s2_C.map (mkCut true s2_Z),[],[],[1,2],[0,3])
-set_option maxHeartbeats 0 in
-theorem s2_tp : TabsP true s2_R s2_T s2_t := mkTabsP (cutsGood s2_Z_ok (by decide)) (by decide +kernel)
-def s2_C16 := toC16 s2_t.cuts
-def s2_K16 := toC16 (s2_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s2_cfg : DagCfg true s2_R s2_T s2_E s2_t 0 0 3 2 2 5 15 s2_C16 s2_K16 := mkDagCfg s2_B s2_tp (by decide +kernel)
-def s2_P : List (List Nat) := []
-def s2_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292]]
-set_option maxHeartbeats 0 in
-theorem s2_l_2 : LevelN true s2_T 2 s2_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s2_L : LowN true s2_R s2_T 3 := lowSearch s2_B s2_l_2 (by decide +kernel)
-
-def s3_T : Nat := 8970181431921507452
-def s3_R : List Nat := [0,1,2]
-def s3_E : List (Nat × Nat × Nat) := [(0,6,7),(1,0,2),(2,0,4)]
-set_option maxHeartbeats 0 in
-theorem s3_B : baseOK s3_T s3_R s3_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s3_s_0 : SliceProp true s3_R s3_T (12297829382473034410,3,[1,2],false) := mkSlice (w := 1) s3_B s2_B s2_L (by decide +kernel)
-def s3_Z : List SliceD := [(12297829382473034410,3,[1,2],false)]
-theorem s3_Z_ok : ∀ s ∈ s3_Z, SliceProp true s3_R s3_T s := by
-  intro s hs
-  unfold s3_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s3_s_0
-  exact absurd hs (by simp)
-def s3_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s3_t : Tabs := (s3_C.map (mkCut true s3_Z),[],[],[2,3,4,5,6],[0,1,7])
-set_option maxHeartbeats 0 in
-theorem s3_tp : TabsP true s3_R s3_T s3_t := mkTabsP (cutsGood s3_Z_ok (by decide +kernel)) (by decide +kernel)
-def s3_C16 := toC16 s3_t.cuts
-def s3_K16 := toC16 (s3_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s3_cfg : DagCfg true s3_R s3_T s3_E s3_t 1 1 7 5 3 4681 32767 s3_C16 s3_K16 := mkDagCfg s3_B s3_tp (by decide +kernel)
-def s3_P : List (List Nat) := [[0]]
-def s3_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxHeartbeats 0 in
-theorem s3_l_3 : LevelN true s3_T 3 s3_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s3_P 2 [480]) s3_cfg (LevelN_nil true s3_T 2) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s3_L : LowN true s3_R s3_T 4 := lowSearch s3_B s3_l_3 (by decide +kernel)
-
-def s11_T : Nat := 12442509728149187756
-def s11_R : List Nat := [0,1,2]
-def s11_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
-set_option maxHeartbeats 0 in
-theorem s11_B : baseOK s11_T s11_R s11_E = true := by decide +kernel
-def s11_Z : List SliceD := []
-theorem s11_Z_ok : ∀ s ∈ s11_Z, SliceProp true s11_R s11_T s := fun _ h => by cases h
-def s11_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s11_t : Tabs := (s11_C.map (mkCut true s11_Z),[],[],[2,3,5,7],[0,1,4,6])
-set_option maxHeartbeats 0 in
-theorem s11_tp : TabsP true s11_R s11_T s11_t := mkTabsP (cutsGood s11_Z_ok (by decide)) (by decide +kernel)
-def s11_C16 := toC16 s11_t.cuts
-def s11_K16 := toC16 (s11_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s11_cfg : DagCfg true s11_R s11_T s11_E s11_t 0 0 15 4 4 4369 65535 s11_C16 s11_K16 := mkDagCfg s11_B s11_tp (by decide +kernel)
-def s11_P : List (List Nat) := []
-def s11_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxHeartbeats 0 in
-theorem s11_l_2 : LevelN true s11_T 2 s11_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s11_P 0 []) s11_cfg (LevelN_nil true s11_T 1) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s11_L : LowN true s11_R s11_T 3 := lowSearch s11_B s11_l_2 (by decide +kernel)
-
-def s15_T : Nat := 15336116641672254676
-def s15_R : List Nat := [0,1,2]
-def s15_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,0,4)]
-set_option maxHeartbeats 0 in
-theorem s15_B : baseOK s15_T s15_R s15_E = true := by decide +kernel
-def s15_Z : List SliceD := []
-theorem s15_Z_ok : ∀ s ∈ s15_Z, SliceProp true s15_R s15_T s := fun _ h => by cases h
-def s15_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s15_t : Tabs := (s15_C.map (mkCut true s15_Z),[],[],[2,4,6,7],[0,1,3,5])
-set_option maxHeartbeats 0 in
-theorem s15_tp : TabsP true s15_R s15_T s15_t := mkTabsP (cutsGood s15_Z_ok (by decide)) (by decide +kernel)
-def s15_C16 := toC16 s15_t.cuts
-def s15_K16 := toC16 (s15_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s15_cfg : DagCfg true s15_R s15_T s15_E s15_t 0 0 15 4 4 4369 65535 s15_C16 s15_K16 := mkDagCfg s15_B s15_tp (by decide +kernel)
-def s15_P : List (List Nat) := []
-def s15_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxHeartbeats 0 in
-theorem s15_l_3 : LevelN true s15_T 3 s15_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s15_P 0 []) s15_cfg (LevelN_nil true s15_T 2) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s15_L : LowN true s15_R s15_T 4 := lowSearch s15_B s15_l_3 (by decide +kernel)
-
-def s16_T : Nat := 1446803456761533460
-def s16_R : List Nat := [0,1,2]
-def s16_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,0,4)]
-set_option maxHeartbeats 0 in
-theorem s16_B : baseOK s16_T s16_R s16_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s16_s_0 : SliceProp true s16_R s16_T (6148914691236517205,3,[1,2],false) := mkSlice (w := 0) s16_B s2_B s2_L (by decide +kernel)
-def s16_Z : List SliceD := [(6148914691236517205,3,[1,2],false)]
-theorem s16_Z_ok : ∀ s ∈ s16_Z, SliceProp true s16_R s16_T s := by
-  intro s hs
-  unfold s16_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s16_s_0
-  exact absurd hs (by simp)
-def s16_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s16_t : Tabs := (s16_C.map (mkCut true s16_Z),[],[],[2,4],[0,1,3,5,6,7])
-set_option maxHeartbeats 0 in
-theorem s16_tp : TabsP true s16_R s16_T s16_t := mkTabsP (cutsGood s16_Z_ok (by decide +kernel)) (by decide +kernel)
-def s16_C16 := toC16 s16_t.cuts
-def s16_K16 := toC16 (s16_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s16_cfg : DagCfg true s16_R s16_T s16_E s16_t 1 1 63 2 6 65 4095 s16_C16 s16_K16 := mkDagCfg s16_B s16_tp (by decide +kernel)
-def s16_P : List (List Nat) := [[0]]
-def s16_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxHeartbeats 0 in
-theorem s16_l_3 : LevelN true s16_T 3 s16_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s16_P 2 [480]) s16_cfg (LevelN_nil true s16_T 2) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s16_L : LowN true s16_R s16_T 4 := lowSearch s16_B s16_l_3 (by decide +kernel)
-
-def s17_T : Nat := 5994382571049341744
-def s17_R : List Nat := [0,1,2,3]
-def s17_E : List (Nat × Nat × Nat) := [(0,12,13),(1,4,6),(2,0,4),(3,0,8)]
-set_option maxHeartbeats 0 in
-theorem s17_B : baseOK s17_T s17_R s17_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s17_s_0 : SliceProp true s17_R s17_T (6148914691236517205,4,[1,2,3],false) := mkSlice (w := 0) s17_B s15_B s15_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s17_s_1 : SliceProp true s17_R s17_T (12297829382473034410,4,[1,2,3],false) := mkSlice (w := 1) s17_B s16_B s16_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s17_s_2 : SliceProp true s17_R s17_T (3689348814741910323,4,[0,2,3],false) := mkSlice (w := 0) s17_B s3_B s3_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s17_s_3 : SliceProp true s17_R s17_T (17361641481138401520,3,[0,1,3],true) := mkSlice (w := 4) s17_B s11_B s11_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s17_s_4 : SliceProp true s17_R s17_T (18374966859414961920,3,[0,1,2],true) := mkSlice (w := 8) s17_B s11_B s11_L (by decide +kernel)
-def s17_Z : List SliceD := [(6148914691236517205,4,[1,2,3],false),(12297829382473034410,4,[1,2,3],false),(3689348814741910323,4,[0,2,3],false),(17361641481138401520,3,[0,1,3],true),(18374966859414961920,3,[0,1,2],true)]
-theorem s17_Z_ok : ∀ s ∈ s17_Z, SliceProp true s17_R s17_T s := by
-  intro s hs
-  unfold s17_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s17_s_0
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s17_s_1
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s17_s_2
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s17_s_3
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s17_s_4
-  exact absurd hs (by simp)
-def s17_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[]),(1,[]),(2,[]),(3,[]),(4,[])]
-def s17_t : Tabs := (s17_C.map (mkCut true s17_Z),[],[[]],[4,5,8,9,12,14],[0,1,2,3,6,7,10,11,13,15])
-set_option maxHeartbeats 0 in
-theorem s17_tp : TabsP true s17_R s17_T s17_t := mkTabsP (cutsGood s17_Z_ok (by decide +kernel)) (by decide +kernel)
-def s17_C16 := toC16 s17_t.cuts
-def s17_K16 := toC16 (s17_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s17_cfg : DagCfg true s17_R s17_T s17_E s17_t 5 5 1023 6 10 1127000493261825 1152921504606846975 s17_C16 s17_K16 := mkDagCfg s17_B s17_tp (by decide +kernel)
-def s17_P : List (List Nat) := [[0,2,1,3,5,4]]
-def s17_d_3 : List (List Nat) := [[12297829382473034410,17361641481138401520,18216212550151634124,18374966859414961920]]
-set_option maxHeartbeats 0 in
-theorem s17_l_3 : LevelN true s17_T 3 s17_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s17_P 0 []) s17_cfg (LevelN_nil true s17_T 2) rfl rfl (by decide +kernel)
-def s17_x_3 := toC16 s17_d_3
-theorem s17_n_3 : 1 = s17_d_3.length := rfl
-def s17_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17294086455919964160,17361641481138401520,18374966859414961920]]
-set_option maxHeartbeats 0 in
-theorem s17_l_4 : LevelN true s17_T 4 s17_d_4 := levelStep_fast (nl := 1) (nx := s17_x_3) (decHints s17_P 5 [201760]) s17_cfg s17_l_3 s17_n_3 rfl (by decide +kernel)
-def s17_x_4 := toC16 s17_d_4
-theorem s17_n_4 : 1 = s17_d_4.length := rfl
-def s17_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxHeartbeats 0 in
-theorem s17_l_5 : LevelN true s17_T 5 s17_d_5 := levelStep_fast (nl := 1) (nx := s17_x_4) (decHints s17_P 12 [239612038435841760]) s17_cfg s17_l_4 s17_n_4 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s17_L : LowN true s17_R s17_T 6 := lowSearch s17_B s17_l_5 (by decide +kernel)
-
-def s34_T : Nat := 17447211179748422176
-def s34_R : List Nat := [0,1,2,3]
-def s34_E : List (Nat × Nat × Nat) := [(0,4,5),(1,5,7),(2,1,5),(3,1,9)]
-set_option maxHeartbeats 0 in
-theorem s34_B : baseOK s34_T s34_R s34_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s34_s_0 : SliceProp true s34_R s34_T (12297829382473034410,4,[1,2,3],false) := mkSlice (w := 1) s34_B s15_B s15_L (by decide +kernel)
-def s34_Z : List SliceD := [(12297829382473034410,4,[1,2,3],false)]
-theorem s34_Z_ok : ∀ s ∈ s34_Z, SliceProp true s34_R s34_T s := by
-  intro s hs
-  unfold s34_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s34_s_0
-  exact absurd hs (by simp)
-def s34_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s34_t : Tabs := (s34_C.map (mkCut true s34_Z),[],[],[5,9,12,13,14,15],[0,1,2,3,4,6,7,8,10,11])
-set_option maxHeartbeats 0 in
-theorem s34_tp : TabsP true s34_R s34_T s34_t := mkTabsP (cutsGood s34_Z_ok (by decide +kernel)) (by decide +kernel)
-def s34_C16 := toC16 s34_t.cuts
-def s34_K16 := toC16 (s34_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s34_cfg : DagCfg true s34_R s34_T s34_E s34_t 1 1 1023 6 10 1127000493261825 1152921504606846975 s34_C16 s34_K16 := mkDagCfg s34_B s34_tp (by decide +kernel)
-def s34_P : List (List Nat) := [[0]]
-def s34_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxHeartbeats 0 in
-theorem s34_l_4 : LevelN true s34_T 4 s34_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s34_P 2 [736]) s34_cfg (LevelN_nil true s34_T 3) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s34_L : LowN true s34_R s34_T 5 := lowSearch s34_B s34_l_4 (by decide +kernel)
-
-
-end Bank128885
 
 namespace Bank126940
 def s0_T : Nat := 10416984888683040912
@@ -4397,1371 +4061,179 @@ theorem s6_L : LowN true s6_R s6_T 8 := lowSearch s6_B s6_l_7 (by decide +kernel
 
 end Bank126940
 
-namespace Bank128474
-def Slice (u : Bool) (raw : List Sig) (T d : Sig) (L : Nat) : Prop :=
-  ∃ (f : Row → Row) (roots : List Sig), (∀ r, bit (f r) d = true) ∧
-    (∀ a ∈ raw, Available u (roots.map observe) (restrictRows f (observe a))) ∧
-    ¬Constant (restrictRows f (observe T)) ∧
-    ∀ p bank, Reach u (roots.map observe) p bank → Available u bank (restrictRows f (observe T)) → L ≤ p
-def SliceN (u : Bool) (R : List Nat) (T : Nat) (s : SliceD) : Prop :=
-  Slice u (rootsW R) (W T) (W s.1) s.2.1 ∧ ∀ v ∈ s.2.2, v ∈ R
-def keepB (u : Bool) (d : Nat) (P : List Nat) (ka : Bool) (a : Nat) : Bool := bif ka then av u d P a else true
-def same (u : Bool) (p : Nat × Nat) (v : Nat) : Bool :=
-  bif u then Nat.testBit v p.1 == Nat.testBit v p.2 else !(Nat.testBit v p.1) || Nat.testBit v p.2
-def sepEval (u : Bool) (rest : List Nat) (a b z : Nat) (ka kb : Bool) (p : Nat × Nat) : Bool :=
-  same u p z && (!ka || same u p a) && (!kb || same u p b) && rest.all (same u p)
-def findW (l : List Nat) (p n : Nat) : Nat := (l.find? (fun x => Nat.testBit x p && !(Nat.testBit x n))).getD 0
-def kwList (l : List Nat) (q : KwD) : Bool :=
-  let a := findW l q.1 q.2.2.1
-  let b := findW l q.1 q.2.2.2.2.1
-  only l q.1 q.2.2.1 a && only l q.2.2.2.1 q.2.1 a &&
-  (bif Nat.beq q.1 q.2.2.2.2.2 && Nat.beq q.2.1 q.2.2.2.2.1 then !(Nat.testBit a q.1 && !(Nat.testBit a q.2.1))
-   else only l q.1 q.2.2.2.2.1 b && only l q.2.2.2.2.2 q.2.1 b && !(Nat.beq a b))
-def picks : List Nat → List (Nat × List Nat)
-  | [] => []
-  | x::xs => (x,xs) :: (picks xs).map fun p => (p.1,x::p.2)
-def pairs : List Nat → List (Nat × Nat × List Nat)
-  | [] => []
-  | x::xs => ((picks xs).map fun p => (x,p.1,p.2)) ++ (pairs xs).map fun p => (p.1,p.2.1,x::p.2.2)
-def beqL : List Nat → List Nat → Bool
-  | [],[] => true
-  | x::xs,y::ys => Nat.beq x y && beqL xs ys
-  | _,_ => false
-theorem beqL_ok {a b : List Nat} (h : beqL a b = true) : a = b := by
-  induction a generalizing b with
-  | nil => cases b with
-    | nil => rfl
-    | cons => simp [beqL] at h
-  | cons x xs ih => cases b with
-    | nil => simp [beqL] at h
-    | cons y ys =>
-      simp only [beqL,Bool.and_eq_true] at h
-      rw [Nat.eq_of_beq_eq_true h.1,ih h.2]
-def ins (z : Nat) : List Nat → List Nat
-  | [] => [z]
-  | x::xs => bif Nat.ble z x then z::x::xs else x :: ins z xs
-def kidN (rest : List Nat) (a b z : Nat) (ka kb : Bool) : List Nat :=
-  ins z (bif ka then ins a (bif kb then ins b rest else rest) else bif kb then ins b rest else rest)
-def keeps : List (Bool × Bool) := [(true,true),(true,false),(false,true),(false,false)]
-theorem RTree.all_map {α β : Type} {f : α → β} {P : α → Prop} {Q : β → Prop} {t : RTree α}
-    (ht : t.All P) (hf : ∀ x, P x → Q (f x)) : (t.map f).All Q := by
-  induction t with
-  | empty => trivial
-  | leaf v => exact hf v ht
-  | node l r ihl ihr => exact ⟨ihl ht.1, ihr ht.2⟩
-def BTree.get {α : Type} : BTree α → Nat → List α
-  | .leaf xs, _ => xs
-  | .node l r, i => bif Nat.beq (Nat.land i 1) 0 then l.get (Nat.shiftRight i 1) else r.get (Nat.shiftRight i 1)
-def h6Aux (acc : Nat) : List Nat → Nat
-  | [] => Nat.land acc 63
-  | x :: xs =>
-    let v := Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29) (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63
-    h6Aux (Nat.land (Nat.xor (Nat.mul acc 3) v) 63) xs
-def h6 (s : List Nat) : Nat := h6Aux 0 s
-abbrev StP := List Nat × List Nat
-def kidOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (rest : List Nat) (hints : List Nat)
-    (a b z : Nat) (kk : Bool × Bool) : Bool :=
-  Nat.blt k (Nat.add (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) 0) ||
-  hints.any (hintOK u k next t rest a b z kk.1 kk.2)
-def opsOf (u : Bool) : List Nat := bif u then [0,1,2,3] else [0,1]
-def pairOK (u : Bool) (k : Nat) (next : BTree StP) (t : Tabs) (s : List Nat)
-    (p : Nat × Nat × List Nat) (hints : List Nat) : Bool :=
-  (opsOf u).all fun o =>
-    let z := nb o p.1 p.2.1
-    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
-      keeps.all (kidOK u k next t p.2.2 hints p.1 p.2.1 z)
-theorem cutsGoodT {u R T} {Z : List SliceD} {C : RTree (Nat × List (Nat × Nat × Nat))}
-    (hZ : ∀ s ∈ Z, SliceN u R T s)
-    (hC : C.allB (fun c => Nat.blt c.1 Z.length) = true) : (C.map (mkCut u Z)).All (CutP u R T) := by
-  refine RTree.all_map (RTree.allB_ok hC) ?_
-  intro q hq
-  have hi : q.1 < Z.length := by simpa only [Nat.blt_eq] using hq
-  have hm : Z.getD q.1 (0,0,[]) ∈ Z := by
-    rw [List.getD_eq_getElem?_getD,List.getElem?_eq_getElem hi]
-    exact List.getElem_mem hi
-  obtain ⟨⟨f,roots,dom,base,nc,lo⟩,hv⟩ := hZ _ hm
-  have ps : PS u f (roots.map observe) (initPool (Z.getD q.1 (0,0,[])).1 (Z.getD q.1 (0,0,[])).2.2) := by
-    intro v hv'
-    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp hv'
-    rw [rf_land dom]
-    exact base _ (List.mem_map_of_mem (hv j hj))
-  obtain ⟨bank,b1,b2⟩ := mkPool_ok q.2 (Reach.start (u:=u) (roots:=roots.map observe)) ps
-  refine ⟨f,roots,bank,dom,nc,?_,b2,lo⟩
-  simpa [mkCut] using b1
-def LevelNT (u : Bool) (T k : Nat) (D : BTree StP) : Prop :=
-  ∀ b, ∀ p ∈ D.get b, Impossible u (W T) k ((p.1).map W).toFinset
-def bad2 (f : Nat → Bool) : List Nat → Option (List Nat)
-  | [] => some []
-  | x :: xs =>
-    match bad2 f xs with
-    | none => none
-    | some bs =>
-      bif f x then some bs
-      else match bs with
-        | [] => some [x]
-        | [y] => some [x, y]
-        | _ => none
-theorem bad2_ok {f : Nat → Bool} {l bs : List Nat} (h : bad2 f l = some bs) :
-    ∀ x ∈ l, x ∉ bs → f x = true := by
-  induction l generalizing bs with
-  | nil => intro x hx; cases hx
-  | cons a xs ih =>
-    unfold bad2 at h
-    cases hb : bad2 f xs with
-    | none => rw [hb] at h; cases h
-    | some bs' =>
-      rw [hb] at h; dsimp at h
-      cases hfa : f a
-      · rw [hfa, Bool.cond_false] at h
-        cases bs' with
-        | nil =>
-          injection h with h; subst h; intro x hx hnx
-          rcases List.mem_cons.mp hx with rfl | hx
-          · exact False.elim (hnx (by simp))
-          · exact ih hb x hx (by simp)
-        | cons y ys =>
-          cases ys with
-          | nil =>
-            injection h with h; subst h; intro x hx hnx
-            rcases List.mem_cons.mp hx with rfl | hx
-            · exact False.elim (hnx (by simp))
-            · exact ih hb x hx (fun hxy => hnx (by simp at hxy ⊢; right; exact hxy))
-          | cons _ _ => cases h
-      · rw [hfa, Bool.cond_true] at h
-        injection h with h; subst h; intro x hx hnx
-        rcases List.mem_cons.mp hx with rfl | hx
-        · exact hfa
-        · exact ih hb x hx hnx
-def allIn2 (a b : Nat) : List Nat → Bool
-  | [] => true
-  | x :: xs => (Nat.beq x a || Nat.beq x b) && allIn2 a b xs
-theorem allIn2_ok {a b : Nat} {bs : List Nat} (h : allIn2 a b bs = true) :
-    ∀ x ∈ bs, x = a ∨ x = b := by
-  induction bs with
-  | nil => intro x hx; cases hx
-  | cons y ys ih =>
-    simp only [allIn2, Bool.and_eq_true, Bool.or_eq_true] at h
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact h.1.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true
-    · exact ih h.2 x hx
-theorem not_mem1_ok {x : Nat} {l : List Nat} (h : !(mem1 x l) = true) : x ∉ l := by
-  intro hm
-  have : mem1 x l = true := List.any_eq_true.mpr ⟨x, hm, Nat.beq_refl x⟩
-  rw [this] at h; exact Bool.noConfusion h
-theorem sumc_perm {d : Nat} {l1 l2 : List Nat} (hp : l1.Perm l2) : sumc d l1 = sumc d l2 := by
-  induction hp with
-  | nil => rfl
-  | cons x _ ih => simp only [sumc, ih]
-  | swap x y l => simp only [sumc, Nat.add_eq]; omega
-  | trans _ _ ih1 ih2 => exact ih1.trans ih2
-def splitHints (t : Tabs) : List Nat → Bool × List (Nat × Nat) × List CutV × List KwD
-  | [] => (false, [], [], [])
-  | i :: hs =>
-    let r := splitHints t hs
-    bif Nat.beq i 0 then (true, r.2.1, r.2.2.1, r.2.2.2)
-    else bif Nat.blt (i - 1) t.ns then
-      match t.seps.get? (i - 1) with
-      | some q => (r.1, q :: r.2.1, r.2.2.1, r.2.2.2)
-      | none => r
-    else bif Nat.blt (i - 1 - t.ns) t.nc then
-      match t.cuts.get? (i - 1 - t.ns) with
-      | some c => (r.1, r.2.1, c :: r.2.2.1, r.2.2.2)
-      | none => r
-    else
-      match t.kws.get? (i - 1 - t.ns - t.nc) with
-      | some q => (r.1, r.2.1, r.2.2.1, q :: r.2.2.2)
-      | none => r
-theorem splitHints_ok {t : Tabs} {hs : List Nat} :
-    ((splitHints t hs).1 = true → ∃ i ∈ hs, Nat.beq i 0 = true) ∧
-    (∀ q ∈ (splitHints t hs).2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = true ∧ t.seps.get? (i - 1) = some q) ∧
-    (∀ c ∈ (splitHints t hs).2.2.1, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = true ∧ t.cuts.get? (i - 1 - t.ns) = some c) ∧
-    (∀ q ∈ (splitHints t hs).2.2.2, ∃ i ∈ hs, Nat.beq i 0 = false ∧ Nat.blt (i - 1) t.ns = false ∧ Nat.blt (i - 1 - t.ns) t.nc = false ∧ t.kws.get? (i - 1 - t.ns - t.nc) = some q) := by
-  induction hs with
-  | nil => simp [splitHints]
-  | cons i hs ih =>
-    obtain ⟨h0, h1, h2, h3⟩ := ih
-    have lift0 : (splitHints t hs).1 = true → ∃ j ∈ i :: hs, Nat.beq j 0 = true :=
-      fun h => let ⟨j, hj, e⟩ := h0 h; ⟨j, List.mem_cons_of_mem _ hj, e⟩
-    have lift1 : ∀ q ∈ (splitHints t hs).2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = true ∧ t.seps.get? (j - 1) = some q :=
-      fun q hq => let ⟨j, hj, e⟩ := h1 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
-    have lift2 : ∀ c ∈ (splitHints t hs).2.2.1, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = true ∧ t.cuts.get? (j - 1 - t.ns) = some c :=
-      fun c hc => let ⟨j, hj, e⟩ := h2 c hc; ⟨j, List.mem_cons_of_mem _ hj, e⟩
-    have lift3 : ∀ q ∈ (splitHints t hs).2.2.2, ∃ j ∈ i :: hs, Nat.beq j 0 = false ∧ Nat.blt (j - 1) t.ns = false ∧ Nat.blt (j - 1 - t.ns) t.nc = false ∧ t.kws.get? (j - 1 - t.ns - t.nc) = some q :=
-      fun q hq => let ⟨j, hj, e⟩ := h3 q hq; ⟨j, List.mem_cons_of_mem _ hj, e⟩
-    unfold splitHints
-    cases hi0 : Nat.beq i 0
-    · simp only [Bool.cond_false]
-      cases hi1 : Nat.blt (i - 1) t.ns
-      · simp only [Bool.cond_false]
-        cases hi2 : Nat.blt (i - 1 - t.ns) t.nc
-        · simp only [Bool.cond_false]
-          cases hg : t.kws.get? (i - 1 - t.ns - t.nc) with
-          | none => exact ⟨lift0, lift1, lift2, lift3⟩
-          | some q0 =>
-            refine ⟨lift0, lift1, lift2, fun q hq => ?_⟩
-            rcases List.mem_cons.mp hq with rfl | hq
-            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
-            · exact lift3 q hq
-        · simp only [Bool.cond_true]
-          cases hg : t.cuts.get? (i - 1 - t.ns) with
-          | none => exact ⟨lift0, lift1, lift2, lift3⟩
-          | some c0 =>
-            refine ⟨lift0, lift1, fun c hc => ?_, lift3⟩
-            rcases List.mem_cons.mp hc with rfl | hc
-            · exact ⟨i, List.mem_cons_self .., hi0, hi1, hi2, hg⟩
-            · exact lift2 c hc
-      · simp only [Bool.cond_true]
-        cases hg : t.seps.get? (i - 1) with
-        | none => exact ⟨lift0, lift1, lift2, lift3⟩
-        | some q0 =>
-          refine ⟨lift0, fun q hq => ?_, lift2, lift3⟩
-          rcases List.mem_cons.mp hq with rfl | hq
-          · exact ⟨i, List.mem_cons_self .., hi0, hi1, hg⟩
-          · exact lift1 q hq
-    · simp only [Bool.cond_true]
-      exact ⟨fun _ => ⟨i, List.mem_cons_self .., hi0⟩, lift1, lift2, lift3⟩
-abbrev SepS := (Nat × Nat) × List Nat
-abbrev CutS := Nat × Nat × Nat × List Nat × List Nat × Nat
-abbrev SepP := (Nat × Nat) × Bool × Bool
-abbrev CutP0 := Nat × Nat × Nat × List Nat × Nat × Nat × Bool × Bool
-def mkSepsS (u : Bool) (s : List Nat) (ss : List (Nat × Nat)) : List SepS :=
-  ss.filterMap fun q => match bad2 (same u q) s with | some bs => some (q, bs) | none => none
-def mkCutsS (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
-  let sLen1 := Nat.add s.length 1
-  cs.filterMap fun c => match c with
-    | (d, L, pr, P) =>
-      bif Nat.blt (Nat.add k pr) (Nat.add L sLen1) then
-        match bad2 (av u d P) s with | some bs => some (d, L, pr, P, bs, sumc d s) | none => none
-      else none
-def mkSepsP (a b : Nat) (sepsS : List SepS) : List SepP :=
-  sepsS.filterMap fun q => bif allIn2 a b q.2 then some (q.1, !(mem1 a q.2), !(mem1 b q.2)) else none
-def mkCutsP (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
-  cutsS.filterMap fun c => match c with
-    | (d, L, pr, P, bs, tot) =>
-      bif allIn2 a b bs then some (d, Nat.add k pr, Nat.add L tot, P, cn d a, cn d b, !(mem1 a bs), !(mem1 b bs)) else none
-def mkSepsZ (u : Bool) (z : Nat) (sepsP : List SepP) : List (Bool × Bool) :=
-  sepsP.filterMap fun q => bif same u q.1 z then some q.2 else none
-def mkCutsZ (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
-  cutsP.filterMap fun c => match c with
-    | (d, kp, lt, P, ca, cb, ava, avb) =>
-      let ltz := Nat.add lt (cn d z)
-      bif Nat.blt kp ltz then
-        let avz := av u d P z
-        bif avz || (ava && avb) then some (kp, ltz, ca, cb, ava, avb, avz) else none
-      else none
-def pairOKF (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
-    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
-  let a := p.1; let b := p.2.1; let rest := p.2.2
-  let sepsP := mkSepsP a b sepsS
-  let cutsP := mkCutsP k a b cutsS
-  (opsOf u).all fun o =>
-    let z := nb o a b
-    mem1 z s || Nat.beq z 0 || Nat.beq z full ||
-      let sepsZ := mkSepsZ u z sepsP
-      sepsZ.any (fun q => q.1 && q.2) ||
-        let remK := keeps.filter fun kk =>
-          !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
-            sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
-        remK.isEmpty ||
-          let cutsZ := mkCutsZ u z cutsP
-          remK.all fun kk =>
-            cutsZ.any (fun c => match c with
-              | (kp, ltz, ca, cb, ava, avb, avz) =>
-                (!kk.1 || ava) && (!kk.2 || avb) &&
-                Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
-                  (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
-            (un && (let kid := kidN rest a b z kk.1 kk.2; (next.get (h6 kid)).any (fun q => beqL kid q.1))) ||
-            (!u && !kws.isEmpty && (let kid := kidN rest a b z kk.1 kk.2; Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid)))
-def stOKF (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
-  asc st.1 && !(mem1 T st.1) &&
-  let sh := splitHints t st.2
-  (pairs st.1).all (pairOKF u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsS u k st.1 sh.2.2.1) sh.2.2.2 st.1)
-theorem pairs_perm : ∀ (l : List Nat), ∀ q ∈ pairs l, (q.1 :: q.2.1 :: q.2.2).Perm l
-  | [], _, hq => by cases hq
-  | x :: xs, q, hq => by
-    simp only [pairs, List.mem_append, List.mem_map] at hq
-    rcases hq with ⟨⟨y, r⟩, hy, rfl⟩ | ⟨⟨a, b, r⟩, hab, rfl⟩
-    · have hp1 : ∀ (m : List Nat), ∀ pr ∈ picks m, (pr.1 :: pr.2).Perm m := by
-        intro m; induction m with
-        | nil => intro pr hpr; cases hpr
-        | cons z zs ihz =>
-          intro pr hpr; simp only [picks, List.mem_cons, List.mem_map] at hpr
-          rcases hpr with rfl | ⟨⟨w, rw_⟩, hw, rfl⟩
-          · exact List.Perm.refl _
-          · exact (List.Perm.swap _ _ _).trans ((ihz _ hw).cons z)
-      exact (hp1 xs _ hy).cons x
-    · have h1 := (pairs_perm xs (a, b, r) hab).cons x
-      exact ((List.Perm.swap x b r).cons a).trans ((List.Perm.swap x a (b :: r)).trans h1)
-theorem stOKF_sound {u T t k next st} (h : stOKF u T t k next st = true) :
-    stOK u T t k next st = true := by
-  unfold stOKF at h; simp only [Bool.and_eq_true] at h
-  obtain ⟨⟨ha, hT⟩, hpairs⟩ := h
-  unfold stOK; simp only [Bool.and_eq_true, ha, hT, true_and]
-  obtain ⟨nd, _⟩ := asc_nodup ha
-  obtain ⟨hsh0, hsh1, hsh2, hsh3⟩ := splitHints_ok (t := t) (hs := st.2)
-  rw [List.all_eq_true]; intro p hp
-  have hpf := List.all_eq_true.mp hpairs p hp
-  have hperm : (p.1 :: p.2.1 :: p.2.2).Perm st.1 := pairs_perm st.1 p hp
-  have hndp : (p.1 :: p.2.1 :: p.2.2).Nodup := hperm.nodup_iff.mpr nd
-  simp only [List.nodup_cons, List.mem_cons, not_or] at hndp
-  have hlen : p.2.2.length + 2 = st.1.length := by have := hperm.length_eq; simp at this; omega
-  unfold pairOK; unfold pairOKF at hpf; rw [List.all_eq_true] at hpf ⊢
-  intro o ho; have hfo := hpf o ho; simp only [Bool.or_eq_true] at hfo ⊢
-  rcases hfo with ((hz | h0) | hf) | hrest
-  · exact Or.inl (Or.inl (Or.inl hz))
-  · exact Or.inl (Or.inl (Or.inr h0))
-  · exact Or.inl (Or.inr hf)
-  · right; rw [List.all_eq_true]; intro kk hkk; simp only [kidOK, Bool.or_eq_true]
-    cases hbud : Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2)))
-    · right
-      let sepsZ := mkSepsZ u (nb o p.1 p.2.1) (mkSepsP p.1 p.2.1 (mkSepsS u st.1 (splitHints t st.2).2.1))
-      have sep_hit : ∀ qr ∈ sepsZ, (!kk.1 || qr.1) && (!kk.2 || qr.2) = true →
-          st.2.any (hintOK u k next t p.2.2 p.1 p.2.1 (nb o p.1 p.2.1) kk.1 kk.2) = true := by
-        intro qr hqr hqok
-        simp only [sepsZ, mkSepsZ, mkSepsP, mkSepsS, List.mem_filterMap] at hqr
-        obtain ⟨⟨q0, sa, sb⟩, ⟨⟨q1, bs⟩, ⟨q2, hq2, hbad⟩, hall⟩, hsz⟩ := hqr
-        cases hbd : bad2 (same u q2) st.1 with
-        | none => rw [hbd] at hbad; cases hbad
-        | some bs' =>
-          rw [hbd] at hbad; cases hbad
-          cases ha2 : allIn2 p.1 p.2.1 bs with
-          | false => rw [ha2, Bool.cond_false] at hall; cases hall
-          | true =>
-            rw [ha2, Bool.cond_true] at hall; cases hall
-            cases hsz' : same u q1 (nb o p.1 p.2.1) with
-            | false => rw [hsz', Bool.cond_false] at hsz; cases hsz
-            | true =>
-              rw [hsz', Bool.cond_true] at hsz; cases hsz
-              obtain ⟨i, hi, hi0, hi1, hg⟩ := hsh1 q1 hq2
-              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
-              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_true, hg, sepEval, hsz', true_and, Bool.and_eq_true]
-              simp only [Bool.and_eq_true] at hqok
-              refine ⟨⟨?_, ?_⟩, ?_⟩
-              · cases hkk1 : kk.1
-                · rfl
-                · rw [hkk1] at hqok
-                  have h1 : !(mem1 p.1 bs) = true := by simpa using hqok.1
-                  simpa using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
-              · cases hkk2 : kk.2
-                · rfl
-                · rw [hkk2] at hqok
-                  have h2 : !(mem1 p.2.1 bs) = true := by simpa using hqok.2
-                  simpa using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
-              · rw [List.all_eq_true]; intro x hx
-                apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
-                intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
-                · exact hndp.1.2 hx
-                · exact hndp.2.1 hx
-      rcases hrest with hsepsAll | hrest
-      · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hsepsAll
-        simp only [Bool.and_eq_true] at hqok
-        exact sep_hit qr hqr (by simp [hqok.1, hqok.2])
-      · cases hseps1 : sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2))
-        · have hmemRem : kk ∈ keeps.filter (fun kk =>
-              !(Nat.blt k (Nat.add p.2.2.length (Nat.add (bl kk.1) (bl kk.2))) ||
-                sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))) := by
-            rw [List.mem_filter]; refine ⟨hkk, ?_⟩; simp only [hbud, Bool.false_or, hseps1, Bool.not_false]
-          rcases hrest with hempty | hallRem
-          · rw [List.isEmpty_iff] at hempty; rw [hempty] at hmemRem; cases hmemRem
-          · have hkk_ok := List.all_eq_true.mp hallRem kk hmemRem
-            simp only [Bool.or_eq_true] at hkk_ok
-            rcases hkk_ok with (hcut | hnext) | hkw
-            · obtain ⟨cz, hcz, hczok⟩ := List.any_eq_true.mp hcut
-              simp only [mkCutsZ, mkCutsP, mkCutsS, List.mem_filterMap] at hcz
-              obtain ⟨⟨d, kp, lt, P, ca, cb, ava, avb⟩, ⟨⟨d1, L, pr, P1, bs, tot⟩, ⟨⟨d2, L2, pr2, P2⟩, hc2, hbad⟩, hall⟩, hczm⟩ := hcz
-              cases hlt0 : Nat.blt (Nat.add k pr2) (Nat.add L2 (Nat.add st.1.length 1)) with
-              | false => rw [hlt0, Bool.cond_false] at hbad; cases hbad
-              | true =>
-                rw [hlt0, Bool.cond_true] at hbad
-                cases hbd : bad2 (av u d2 P2) st.1 with
-                | none => rw [hbd] at hbad; cases hbad
-                | some bs' =>
-                  rw [hbd] at hbad; cases hbad
-                  cases ha2 : allIn2 p.1 p.2.1 bs with
-                  | false => rw [ha2, Bool.cond_false] at hall; cases hall
-                  | true =>
-                    rw [ha2, Bool.cond_true] at hall; cases hall
-                    cases hlt1 : Nat.blt (Nat.add k pr2) (Nat.add (Nat.add L2 (sumc d2 st.1)) (cn d2 (nb o p.1 p.2.1))) with
-                    | false => rw [hlt1, Bool.cond_false] at hczm; cases hczm
-                    | true =>
-                      rw [hlt1, Bool.cond_true] at hczm
-                      cases hav0 : av u d2 P2 (nb o p.1 p.2.1) || (!(mem1 p.1 bs) && !(mem1 p.2.1 bs)) with
-                      | false => rw [hav0, Bool.cond_false] at hczm; cases hczm
-                      | true =>
-                        rw [hav0, Bool.cond_true] at hczm; cases hczm
-                        obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh2 (d2, L2, pr2, P2) hc2
-                        rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
-                        simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_true, hg, cutEval, Bool.and_eq_true]
-                        have hsum : sumc d2 st.1 = cn d2 p.1 + cn d2 p.2.1 + sumc d2 p.2.2 := by
-                          rw [←sumc_perm hperm]; simp only [sumc, Nat.add_eq]; omega
-                        have hrest_av : p.2.2.all (av u d2 P2) = true := by
-                          rw [List.all_eq_true]; intro x hx
-                          apply bad2_ok hbd x (hperm.mem_iff.mp (by simp [hx]))
-                          intro hxb; rcases allIn2_ok ha2 x hxb with rfl | rfl
-                          · exact hndp.1.2 hx
-                          · exact hndp.2.1 hx
-                        simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.add_eq] at hczok hlt0
-                        have hka : keepB u d2 P2 kk.1 p.1 = true := by
-                          cases hkk1 : kk.1
-                          · rfl
-                          · rw [hkk1] at hczok
-                            have h1 : !(mem1 p.1 bs) = true := by simpa using hczok.1.1
-                            simpa [keepB] using bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h1)
-                        have hkb : keepB u d2 P2 kk.2 p.2.1 = true := by
-                          cases hkk2 : kk.2
-                          · rfl
-                          · rw [hkk2] at hczok
-                            have h2 : !(mem1 p.2.1 bs) = true := by simpa using hczok.1.2
-                            simpa [keepB] using bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok h2)
-                        have hsc : (bif av u d2 P2 (nb o p.1 p.2.1) then k + pr2 else k + pr2 + 1) <
-                            L2 + ((sumc d2 p.2.2 + cn d2 (nb o p.1 p.2.1)) + (keepC d2 kk.1 p.1 + keepC d2 kk.2 p.2.1)) := by
-                          have h1 := hczok.2
-                          cases hkk1 : kk.1 <;> cases hkk2 : kk.2 <;> simp only [hkk1, hkk2, keepC, Bool.cond_true, Bool.cond_false] at h1 ⊢ <;> omega
-                        refine ⟨?_, ⟨⟨⟨⟨?_, ?_⟩, hka⟩, hkb⟩, hrest_av⟩⟩
-                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]; omega
-                        · rw [Nat.blt_eq]; simp only [Nat.add_eq]
-                          cases havz : av u d2 P2 (nb o p.1 p.2.1) <;> simp only [havz, Bool.cond_true, Bool.cond_false] at hsc <;> omega
-                        · cases havz : av u d2 P2 (nb o p.1 p.2.1)
-                          · rw [havz, Bool.false_or, Bool.and_eq_true] at hav0
-                            simp only [havz, Bool.cond_false, Bool.and_eq_true, Nat.blt_eq, Nat.add_eq] at hsc ⊢
-                            exact ⟨⟨hsc, bad2_ok hbd p.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.1)⟩,
-                              bad2_ok hbd p.2.1 (hperm.mem_iff.mp (by simp)) (not_mem1_ok hav0.2)⟩
-                          · rfl
-            · simp only [Bool.and_eq_true] at hnext
-              obtain ⟨i, hi, hi0⟩ := hsh0 hnext.1
-              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
-              simp only [hintOK, hi0, Bool.cond_true]; exact hnext.2
-            · simp only [Bool.and_eq_true] at hkw
-              obtain ⟨q, hq, hqok⟩ := List.any_eq_true.mp hkw.2.2
-              obtain ⟨i, hi, hi0, hi1, hi2, hg⟩ := hsh3 q hq
-              rw [List.any_eq_true]; refine ⟨i, hi, ?_⟩
-              simp only [hintOK, hi0, Bool.cond_false, hi1, Bool.cond_false, hi2, Bool.cond_false, hg, Bool.and_eq_true]
-              exact ⟨⟨hkw.1.1, hkw.2.1⟩, hqok⟩
-        · obtain ⟨qr, hqr, hqok⟩ := List.any_eq_true.mp hseps1
-          exact sep_hit qr hqr hqok
-    · exact Or.inl (by simpa [Nat.add_zero] using hbud)
-def stK {α : Type} (n : Nat) (f : Nat → α) : α :=
-  Nat.rec (motive := fun _ => α) (f 0) (fun m _ => f m) (Nat.succ n)
-theorem stK_eq {α : Type} (n : Nat) (f : Nat → α) : stK n f = f n := by
-  cases n <;> rfl
-def avF (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : Bool :=
-  stK (Nat.land v d) fun m =>
-    Bool.rec (motive := fun _ => Bool)
-      (Bool.rec (motive := fun _ => Bool)
-        (Bool.rec (motive := fun _ => Bool)
-          (P.any (Nat.beq m))
-          (stK (Nat.xor d m) fun dm => P.any (fun x => Nat.beq x m || Nat.beq x dm)) u)
-        true (Nat.beq m d))
-      true (Nat.beq m 0)
-theorem avF_eq (u : Bool) (d : Nat) (P : List Nat) (v : Nat) : avF u d P v = av u d P v := by
-  unfold avF av
-  dsimp only
-  simp only [stK_eq]
-  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> cases u <;> simp [h0, hd]
-def cnF (d v : Nat) : Nat :=
-  stK (Nat.land v d) fun m =>
-    Bool.rec (motive := fun _ => Nat)
-      (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq m d))
-      1 (Nat.beq m 0)
-theorem cnF_eq (d v : Nat) : cnF d v = cn d v := by
-  unfold cnF cn
-  dsimp only
-  simp only [stK_eq]
-  cases h0 : Nat.beq (Nat.land v d) 0 <;> cases hd : Nat.beq (Nat.land v d) d <;> simp [h0, hd]
-def btreeGetF {α : Type} : BTree α → Nat → List α
-  | .leaf xs, _ => xs
-  | .node l r, i => stK i fun i =>
-    Bool.rec (motive := fun _ => List α)
-      (btreeGetF r (Nat.shiftRight i 1))
-      (btreeGetF l (Nat.shiftRight i 1))
-      (Nat.beq (Nat.land i 1) 0)
-theorem btreeGetF_eq {α : Type} (t : BTree α) (i : Nat) : btreeGetF t i = t.get i := by
-  induction t generalizing i with
-  | leaf xs => rfl
-  | node l r ihl ihr =>
-    unfold btreeGetF BTree.get
-    rw [stK_eq]
-    cases Nat.beq (Nat.land i 1) 0 <;> simp [ihl, ihr]
-def h6AuxF (acc : Nat) : List Nat → Nat
-  | [] => Nat.land acc 63
-  | x :: xs =>
-    stK (Nat.land (Nat.xor (Nat.mul acc 3)
-      (Nat.land (Nat.xor (Nat.shiftRight x 13) (Nat.xor (Nat.shiftRight x 29)
-        (Nat.xor (Nat.shiftRight x 43) (Nat.shiftRight x 59)))) 63)) 63) fun acc' =>
-      h6AuxF acc' xs
-theorem h6AuxF_eq (acc : Nat) (l : List Nat) : h6AuxF acc l = h6Aux acc l := by
-  induction l generalizing acc with
-  | nil => rfl
-  | cons x xs ih =>
-    unfold h6AuxF h6Aux
-    rw [stK_eq]
-    exact ih _
-def sumcF (d : Nat) : List Nat → Nat
-  | [] => 0
-  | v :: l => Nat.add (cnF d v) (sumcF d l)
-theorem sumcF_eq (d : Nat) (l : List Nat) : sumcF d l = sumc d l := by
-  induction l with
-  | nil => rfl
-  | cons v l ih => simp [sumcF, sumc, cnF_eq, ih]
-def mkCutsSF (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) : List CutS :=
-  let sLen1 := Nat.add s.length 1
-  cs.filterMap fun c => match c with
-    | (d, L, pr, P) =>
-      Bool.rec (motive := fun _ => Option CutS) none
-        (match bad2 (avF u d P) s with | some bs => some (d, L, pr, P, bs, sumcF d s) | none => none)
-        (Nat.blt (Nat.add k pr) (Nat.add L sLen1))
-theorem mkCutsSF_eq (u : Bool) (k : Nat) (s : List Nat) (cs : List CutV) :
-    mkCutsSF u k s cs = mkCutsS u k s cs := by
-  unfold mkCutsSF mkCutsS
-  dsimp only
-  congr 1; funext c
-  rcases c with ⟨d, L, pr, P⟩
-  have hav : avF u d P = av u d P := funext (avF_eq u d P)
-  cases h : Nat.blt (Nat.add k pr) (Nat.add L (Nat.add s.length 1)) <;> simp [h, hav, sumcF_eq]
-def mkCutsPF (k a b : Nat) (cutsS : List CutS) : List CutP0 :=
-  cutsS.filterMap fun c => match c with
-    | (d, L, pr, P, bs, tot) =>
-      Bool.rec (motive := fun _ => Option CutP0) none
-        (some (d, Nat.add k pr, Nat.add L tot, P, cnF d a, cnF d b, !(mem1 a bs), !(mem1 b bs)))
-        (allIn2 a b bs)
-theorem mkCutsPF_eq (k a b : Nat) (cutsS : List CutS) :
-    mkCutsPF k a b cutsS = mkCutsP k a b cutsS := by
-  unfold mkCutsPF mkCutsP
-  congr 1; funext c
-  rcases c with ⟨d, L, pr, P, bs, tot⟩
-  cases h : allIn2 a b bs <;> simp [h, cnF_eq]
-def mkCutsZF (u : Bool) (z : Nat) (cutsP : List CutP0) : List (Nat × Nat × Nat × Nat × Bool × Bool × Bool) :=
-  cutsP.filterMap fun c => match c with
-    | (d, kp, lt, P, ca, cb, ava, avb) =>
-      stK (Nat.add lt (cnF d z)) fun ltz =>
-        Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
-          (let avz := avF u d P z
-           Bool.rec (motive := fun _ => Option (Nat × Nat × Nat × Nat × Bool × Bool × Bool)) none
-             (some (kp, ltz, ca, cb, ava, avb, avz)) (avz || (ava && avb)))
-          (Nat.blt kp ltz)
-theorem mkCutsZF_eq (u : Bool) (z : Nat) (cutsP : List CutP0) :
-    mkCutsZF u z cutsP = mkCutsZ u z cutsP := by
-  unfold mkCutsZF mkCutsZ
-  congr 1; funext c
-  rcases c with ⟨d, kp, lt, P, ca, cb, ava, avb⟩
-  dsimp only
-  simp only [stK_eq, cnF_eq, avF_eq]
-  cases Nat.blt kp (Nat.add lt (cn d z))
-  · rfl
-  · cases av u d P z <;> cases ava <;> cases avb <;> rfl
-def pairOKK (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
-    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) : Bool :=
-  let a := p.1; let b := p.2.1; let rest := p.2.2
-  let sepsP := mkSepsP a b sepsS
-  let cutsP := mkCutsPF k a b cutsS
-  (opsOf u).all fun o =>
-    stK (nb o a b) fun z =>
-      mem1 z s || Nat.beq z 0 || Nat.beq z full ||
-        let sepsZ := mkSepsZ u z sepsP
-        sepsZ.any (fun q => q.1 && q.2) ||
-          let remK := keeps.filter fun kk =>
-            !(Nat.blt k (Nat.add rest.length (Nat.add (bl kk.1) (bl kk.2))) ||
-              sepsZ.any (fun q => (!kk.1 || q.1) && (!kk.2 || q.2)))
-          remK.isEmpty ||
-            let cutsZ := mkCutsZF u z cutsP
-            remK.all fun kk =>
-              cutsZ.any (fun c => match c with
-                | (kp, ltz, ca, cb, ava, avb, avz) =>
-                  (!kk.1 || ava) && (!kk.2 || avb) &&
-                  Nat.blt (Nat.add (bif avz then kp else Nat.add kp 1)
-                    (Nat.add (bif kk.1 then 0 else ca) (bif kk.2 then 0 else cb))) ltz) ||
-              (let kid := kidN rest a b z kk.1 kk.2
-               (un && stK (h6AuxF 0 kid) fun hk => (btreeGetF next hk).any (fun q => beqL kid q.1)) ||
-               (!u && !kws.isEmpty && (Nat.beq kid.length (Nat.add k 1) && kws.any (kwList kid))))
-theorem pairOKK_eq (u : Bool) (k : Nat) (next : BTree StP) (un : Bool) (sepsS : List SepS) (cutsS : List CutS)
-    (kws : List KwD) (s : List Nat) (p : Nat × Nat × List Nat) :
-    pairOKK u k next un sepsS cutsS kws s p = pairOKF u k next un sepsS cutsS kws s p := by
-  unfold pairOKK pairOKF
-  dsimp only
-  simp only [mkCutsPF_eq]
-  congr 1; funext o
-  simp only [stK_eq, mkCutsZF_eq, h6AuxF_eq, btreeGetF_eq, h6, Bool.or_assoc]
-def stOKK (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) : Bool :=
-  asc st.1 && !(mem1 T st.1) &&
-  let sh := splitHints t st.2
-  (pairs st.1).all (pairOKK u k next sh.1 (mkSepsS u st.1 sh.2.1) (mkCutsSF u k st.1 sh.2.2.1) sh.2.2.2 st.1)
-theorem stOKK_eq (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (st : StP) :
-    stOKK u T t k next st = stOKF u T t k next st := by
-  unfold stOKK stOKF
-  simp only [mkCutsSF_eq]
-  congr 1; congr 1; funext p
-  exact pairOKK_eq ..
-def stOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (p : StP) : Bool :=
-  stOKK u T t k next p
-def levelOKP (u : Bool) (T : Nat) (t : Tabs) (k : Nat) (next : BTree StP) (D : List StP) : Bool :=
-  D.all (stOKP u T t k next)
-theorem levelLeaf {u R T E t k next xs} (hB : baseOK T R E = true) (ht : TabsP u R T t)
-    (hI : LevelNT u T k next) (h : levelOKP u T t k next xs = true) :
-    LevelNT u T (k+1) (.leaf xs) := by
-  intro _ p hp
-  exact stStep hB ht hI (stOKF_sound (stOKK_eq u T t k next p ▸ List.all_eq_true.mp h p hp))
-theorem levelEmpty {u T k} : LevelNT u T k (.leaf []) := by
-  intro _ _ hp; cases hp
-theorem lowSearchT {u R T E K D} (hB : baseOK T R E = true) (hI : LevelNT u T K D)
-    (b : Nat) (h : (D.get b).any (fun p => beqL (R.map xN) (p.1)) = true) : LowN u R T (K+1) := by
-  apply lowOf hB
-  obtain ⟨q, hq, e⟩ := List.any_eq_true.mp h
-  have := hI b q hq
-  rw [←beqL_ok e] at this
-  simpa only [rootsW,List.map_map,Function.comp_def] using this
-abbrev RE {α : Type} : RTree α := RTree.empty
-abbrev RL {α : Type} := @RTree.leaf α
-abbrev RN {α : Type} := @RTree.node α
-abbrev BL {α : Type} := @BTree.leaf α
-abbrev LL {u R T E t k next xs} := @levelLeaf u R T E t k next xs
-abbrev K := levelOKP
-theorem phaseSlice {R T R' G E' d L vs w} {flip : Bool}
-    (hB : baseOK G R' E' = true) (hL : LowN true R' G L)
-    (h : sliceChk R (if flip then Nat.xor T full else T) R' G d vs w = true) :
-    SliceN true R T (d,L,vs) := by
-  have b := baseOK_ok hB
-  simp only [sliceChk, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
-    beq_iff_eq, Bool.not_eq_true', List.any_eq_true, Nat.blt_eq, List.contains_eq_mem,
-    decide_eq_true_eq] at h
-  obtain ⟨⟨hv,hr⟩,hR⟩ := h
-  let f : Row → Row := fun r => ⟨rowOf vs w r.val,(hr r.val r.isLt).1.1⟩
-  have fe (r : Row) (a : Nat) : bit (f r) (W a) = a.testBit (rowOf vs w r.val) := bit_W _ _
-  let v := restrictRows f (observe (W T))
-  have e : (if flip then inv v else v) = observe (W G) := by
-    funext r
-    have eq := (hr r.val r.isLt).2
-    change (if flip then Nat.xor T full else T).testBit (f r).val = G.testBit r.val at eq
-    have hf : full.testBit (f r).val = true := by rw [← bit_W (f r) full, W_full, bit_one]
-    have obs : v r = T.testBit (f r).val := bit_W _ _
-    change (if flip then inv v else v) r = bit r (W G)
-    rw [bit_W, ← eq]
-    cases flip
-    · exact obs
-    · change Bool.not (v r) = (Nat.xor T full).testBit (f r).val
-      rw [obs, tb_xor, hf]
-      cases T.testBit (f r).val <;> rfl
-  refine ⟨⟨f,rootsW R',?_,?_,?_,?_⟩,hv⟩
-  · intro r
-    rw [fe]
-    exact (hr r.val r.isLt).1.2
-  · intro a ha
-    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
-    rcases hR i hi with (h | h) | ⟨j,hj,h⟩
-    · exact Or.inr (Or.inl ⟨false,funext fun r => (fe r _).trans (h r.val r.isLt)⟩)
-    · exact Or.inr (Or.inl ⟨true,funext fun r => (fe r _).trans (h r.val r.isLt)⟩)
-    · have eq : restrictRows f (observe (W (xN i))) = observe (W (xN j)) := by
-        funext r
-        exact (fe r _).trans ((h r.val r.isLt).trans (bit_W r _).symm)
-      rw [eq]
-      exact Or.inl (List.mem_map_of_mem (List.mem_map_of_mem hj))
-  · intro hc
-    apply observe_proper b.prop
-    rw [← e]
-    cases flip
-    · exact hc
-    · exact inv_constant hc
-  · intro p bank run hit
-    apply hL p bank run
-    rw [← e]
-    cases flip
-    · exact hit
-    · exact avail_inv rfl hit
-theorem lowProjected {R T E d L vs k}
-    (hB : baseOK T R E = true) (sl : SliceN true R T (d,L,vs))
-    (h : k < L + sumc d (R.map xN)) : LowN true R T (k+1) := by
-  have root := baseOK_ok hB
-  obtain ⟨⟨f,roots,dom,rest,nc,lo⟩,_⟩ := sl
-  apply lowOf hB
-  intro j hj live
-  have run := list_run live (rootsW R) root.nodup rfl
-  have supply' : supply true (roots.map observe)
-      (((rootsW R).map observe).map (restrictRows f)) := by
-    intro v hv
-    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hv
-    obtain ⟨w,hw,rfl⟩ := List.mem_map.mp ha
-    exact rest w hw
-  have cost' : sumc d (R.map xN) ≤ mass (((rootsW R).map observe).map (restrictRows f)) := by
-    simpa only [rootsW, RF, List.map_map, Function.comp_def] using sumc_ok dom (R.map xN)
-  have bound := projected_bound f run nc Reach.start supply' lo
-  change L + mass (((rootsW R).map observe).map (restrictRows f)) ≤ 0+j at bound
-  omega
-def s0_T : Nat := 0x6666666666666666
-def s0_R : List Nat := [0,1]
-def s0_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
-theorem s0_B : baseOK s0_T s0_R s0_E = true := by decide +kernel
-def s0_Z : List SliceD := []
-set_option maxRecDepth 8192 in
+namespace Bank128517
+def s7_T : Nat := 0x2c2c2c2c2c2c2c2c
+def s7_R : List Nat := [0,1,2]
+def s7_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
 set_option maxHeartbeats 0 in
-theorem s0_Y : ∀ q ∈ s0_Z, SliceN true s0_R s0_T q := by
-  intro q h; cases h
-def s0_C : RTree (Nat × List (Nat × Nat × Nat)) := RE
-def s0_t : Tabs := (0,4,s0_C.map (mkCut true s0_Z),(RN (RN (RL (1,0)) (RL (2,0))) (RN (RL (1,3)) (RL (2,3)))),RE)
-set_option maxRecDepth 8192 in
+theorem s7_B : baseOK s7_T s7_R s7_E = true := by decide +kernel
+def s7_Z : List SliceD := []
+theorem s7_Z_ok : ∀ s ∈ s7_Z, SliceProp true s7_R s7_T s := fun _ h => by cases h
+def s7_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s7_t : Tabs := (s7_C.map (mkCut true s7_Z),[],[[]],[2,3,5],[0,1,4,6,7])
 set_option maxHeartbeats 0 in
-theorem s0_W : TabsP true s0_R s0_T s0_t := ⟨cutsGoodT s0_Y rfl,RTree.allB_ok rfl,RTree.allB_ok rfl⟩
-noncomputable def s0_D1 : BTree StP := BL []
-theorem s0_I1 : LevelNT true s0_T 1 s0_D1 := levelEmpty
-noncomputable def s0_G2x0 : List StP := [([0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc],[1,2,3,4])]
-set_option maxRecDepth 8192 in
+theorem s7_tp : TabsP true s7_R s7_T s7_t := mkTabsP (cutsGood s7_Z_ok (by decide +kernel)) (by decide +kernel)
+def s7_PM : List Nat := [0x4,0x8,0x20]
+def s7_QM : List Nat := [0x1,0x2,0x10,0x40,0x80]
+def s7_C16 := toC16 s7_t.cuts
+def s7_K16 := toC16 (s7_t.kws.map mkKwM)
+set_option maxRecDepth 32768 in
 set_option maxHeartbeats 0 in
-theorem s0_G2x0_ok : K true s0_T s0_t 1 s0_D1 s0_G2x0 = true := by decide +kernel
-noncomputable def s0_D2 : BTree StP := (BL s0_G2x0)
-theorem s0_I2 : LevelNT true s0_T 2 s0_D2 := (LL s0_B s0_W s0_I1 s0_G2x0_ok)
-theorem s0_L : LowN true s0_R s0_T 3 := lowSearchT s0_B s0_I2 0 rfl
-def s1_T : Nat := 0x2c2c2c2c2c2c2c2c
-def s1_R : List Nat := [0,1,2]
-def s1_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
-theorem s1_B : baseOK s1_T s1_R s1_E = true := by decide +kernel
-set_option maxRecDepth 8192 in
+theorem s7_cfg : DagCfg true s7_R s7_T s7_E s7_t 0 0 31 3 5 32 1057 32767 s7_PM s7_QM s7_C16 s7_K16 := mkDagCfg s7_B s7_tp (by decide +kernel)
+def s7_P : List (List Nat) := [[0,1,2,3]]
+def s7_d_1 : List (List Nat) := [[0xcccccccccccccccc,0xe0e0e0e0e0e0e0e0],[0xdcdcdcdcdcdcdcdc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 65536 in
 set_option maxHeartbeats 0 in
-theorem s1_slice : SliceN true s1_R s1_T (0xaaaaaaaaaaaaaaaa,3,[1,2]) := mkSlice (w := 1) s1_B s0_B s0_L rfl
-theorem s1_L : LowN true s1_R s1_T 4 := lowProjected (k := 3) s1_B s1_slice (by decide)
-def s2_T : Nat := 0x3e3e3e3e3e3e3e3e
-def s2_R : List Nat := [0,1,2]
-def s2_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,0,4)]
-theorem s2_B : baseOK s2_T s2_R s2_E = true := by decide +kernel
-set_option maxRecDepth 8192 in
+theorem s7_l_1 : LevelN true s7_T 1 s7_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s7_P 0 []) s7_cfg (LevelN_nil true s7_T 0) rfl rfl (by decide +kernel)
+def s7_x_1 := toC16 s7_d_1
+theorem s7_n_1 : 2 = s7_d_1.length := rfl
+def s7_d_2 : List (List Nat) := [[0xcccccccccccccccc,0xeeeeeeeeeeeeeeee,0xf0f0f0f0f0f0f0f0],[0x2222222222222222,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0],[0xa0a0a0a0a0a0a0a0,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0],[0x5050505050505050,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 65536 in
 set_option maxHeartbeats 0 in
-theorem s2_slice : SliceN true s2_R s2_T (0x5555555555555555,3,[1,2]) := mkSlice (w := 0) s2_B s0_B s0_L rfl
-theorem s2_L : LowN true s2_R s2_T 4 := lowProjected (k := 3) s2_B s2_slice (by decide)
-def s3_T : Nat := 0x9a9a9a9a9a9a9a9a
-def s3_R : List Nat := [0,1,2]
-def s3_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,0,4)]
-theorem s3_B : baseOK s3_T s3_R s3_E = true := by decide +kernel
-set_option maxRecDepth 8192 in
+theorem s7_l_2 : LevelN true s7_T 2 s7_d_2 := levelStep_fast (nl := 2) (nx := s7_x_1) (decHints s7_P 2 [0x10]) s7_cfg s7_l_1 s7_n_1 rfl (by decide +kernel)
+def s7_x_2 := toC16 s7_d_2
+theorem s7_n_2 : 4 = s7_d_2.length := rfl
+def s7_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 65536 in
 set_option maxHeartbeats 0 in
-theorem s3_slice : SliceN true s3_R s3_T (0x3333333333333333,3,[0,2]) := mkSlice (w := 0) s3_B s0_B s0_L rfl
-theorem s3_L : LowN true s3_R s3_T 4 := lowProjected (k := 3) s3_B s3_slice (by decide)
-def s4_T : Nat := 0x6a6a6a6a6a6a6a6a
-def s4_R : List Nat := [0,1,2]
-def s4_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,2,6)]
-theorem s4_B : baseOK s4_T s4_R s4_E = true := by decide +kernel
-set_option maxRecDepth 8192 in
+theorem s7_l_3 : LevelN true s7_T 3 s7_d_3 := levelStep_fast (nl := 4) (nx := s7_x_2) (decHints s7_P 4 [0x3210]) s7_cfg s7_l_2 s7_n_2 rfl (by decide +kernel)
+set_option maxRecDepth 32768 in
 set_option maxHeartbeats 0 in
-theorem s4_slice : SliceN true s4_R s4_T (0xcccccccccccccccc,3,[0,2]) := mkSlice (w := 2) s4_B s0_B s0_L rfl
-theorem s4_L : LowN true s4_R s4_T 4 := lowProjected (k := 3) s4_B s4_slice (by decide)
-def s5_T : Nat := 0x2e2e2e2e2e2e2e2e
-def s5_R : List Nat := [0,1,2]
-def s5_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,2,6)]
-theorem s5_B : baseOK s5_T s5_R s5_E = true := by decide +kernel
-def s5_Z : List SliceD := []
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s5_Y : ∀ q ∈ s5_Z, SliceN true s5_R s5_T q := by
-  intro q h; cases h
-def s5_C : RTree (Nat × List (Nat × Nat × Nat)) := RE
-def s5_t : Tabs := (0,4,s5_C.map (mkCut true s5_Z),(RN (RN (RL (1,0)) (RL (5,4))) (RN (RL (2,0)) (RL (5,7)))),RE)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s5_W : TabsP true s5_R s5_T s5_t := ⟨cutsGoodT s5_Y rfl,RTree.allB_ok rfl,RTree.allB_ok rfl⟩
-noncomputable def s5_D1 : BTree StP := BL []
-theorem s5_I1 : LevelNT true s5_T 1 s5_D1 := levelEmpty
-noncomputable def s5_G2x0 : List StP := [([0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0],[1,2,3,4])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s5_G2x0_ok : K true s5_T s5_t 1 s5_D1 s5_G2x0 = true := by decide +kernel
-noncomputable def s5_D2 : BTree StP := (BL s5_G2x0)
-theorem s5_I2 : LevelNT true s5_T 2 s5_D2 := (LL s5_B s5_W s5_I1 s5_G2x0_ok)
-theorem s5_L : LowN true s5_R s5_T 3 := lowSearchT s5_B s5_I2 0 rfl
-def s6_T : Nat := 0x87f287f287f287f2
-def s6_R : List Nat := [0,1,2,3]
-def s6_E : List (Nat × Nat × Nat) := [(0,0,1),(1,1,3),(2,0,4),(3,0,8)]
-theorem s6_B : baseOK s6_T s6_R s6_E = true := by decide +kernel
-def s6_Z : List SliceD := [(0xaaaaaaaaaaaaaaaa,4,[3,1,2]),(0x3333333333333333,4,[0,2,3]),(0xcccccccccccccccc,4,[2,0,3]),(0xff00ff00ff00ff00,4,[2,0,1]),(0xf0f0f0f0f0f0f0f,3,[3,0,1]),(0x1111111111111111,3,[2,3])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s6_Y : ∀ q ∈ s6_Z, SliceN true s6_R s6_T q := by
-  unfold s6_Z
-  simp only [List.forall_mem_cons]
-  exact ⟨phaseSlice (w := 1) (flip := true) s1_B s1_L rfl,mkSlice (w := 0) s6_B s2_B s2_L rfl,mkSlice (w := 2) s6_B s3_B s3_L rfl,phaseSlice (w := 8) (flip := true) s4_B s4_L rfl,mkSlice (w := 0) s6_B s5_B s5_L rfl,mkSlice (w := 0) s6_B s0_B s0_L rfl,by simp⟩
-def s6_C : RTree (Nat × List (Nat × Nat × Nat)) := (RN (RN (RN (RN (RL (0,[])) (RL (3,[(2,1,2)]))) (RL (0,[(0,0,2)]))) (RN (RL (1,[])) (RL (4,[])))) (RN (RN (RL (5,[])) (RL (3,[]))) (RN (RL (2,[])) (RL (3,[(0,1,2)])))))
-def s6_t : Tabs := (9,20,s6_C.map (mkCut true s6_Z),(RN (RN (RN (RN (RN (RL (1,0)) (RL (6,14))) (RL (4,12))) (RN (RL (15,13)) (RL (9,11)))) (RN (RN (RN (RL (4,0)) (RL (10,11))) (RL (1,13))) (RN (RL (5,13)) (RL (15,14))))) (RN (RN (RN (RN (RL (1,3)) (RL (9,13))) (RL (7,3))) (RN (RL (8,12)) (RL (15,12)))) (RN (RN (RN (RL (8,0)) (RL (15,11))) (RL (7,11))) (RN (RL (8,11)) (RL (10,2)))))),RE)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s6_W : TabsP true s6_R s6_T s6_t := ⟨cutsGoodT s6_Y rfl,RTree.allB_ok rfl,RTree.allB_ok rfl⟩
-noncomputable def s6_D3 : BTree StP := BL []
-theorem s6_I3 : LevelNT true s6_T 3 s6_D3 := levelEmpty
-noncomputable def s6_G4x0 : List StP := [([0x8888888888888888,0xaaaaaaaaaaaaaaaa,0xf000f000f000f000,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,4,5,6,8,9,10,12,21,22,25]),([0xf000f000f000f00,0x8888888888888888,0xaaaaaaaaaaaaaaaa,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,4,6,7,8,9,10,11,13,21,22]),([0x2222222222222222,0xaaaaaaaaaaaaaaaa,0xf000f000f000f000,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,4,5,6,8,9,12,14,25]),([0xf000f000f000f00,0x2222222222222222,0xaaaaaaaaaaaaaaaa,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,3,4,5,6,7,8,9,11,13,14])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s6_G4x0_ok : K true s6_T s6_t 3 s6_D3 s6_G4x0 = true := by decide +kernel
-noncomputable def s6_D4 : BTree StP := (BL s6_G4x0)
-theorem s6_I4 : LevelNT true s6_T 4 s6_D4 := (LL s6_B s6_W s6_I3 s6_G4x0_ok)
-noncomputable def s6_G5x0 : List StP := [([0x8888888888888888,0xaaaaaaaaaaaaaaaa,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,4,5,6,7,8,10,21,22,23,28,0]),([0x2222222222222222,0xaaaaaaaaaaaaaaaa,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,4,5,7,8,14,18,21,22,23,24,29,0]),([0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf000f000f000f000,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,4,5,6,9,10,12,15,16,21,22,23,24,25,26,27,0]),([0xf000f000f000f00,0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,4,5,6,7,10,11,13,15,17,19,21,22,23,24,26,27,0])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s6_G5x0_ok : K true s6_T s6_t 4 s6_D4 s6_G5x0 = true := by decide +kernel
-noncomputable def s6_D5 : BTree StP := (BL s6_G5x0)
-theorem s6_I5 : LevelNT true s6_T 5 s6_D5 := (LL s6_B s6_W s6_I4 s6_G5x0_ok)
-noncomputable def s6_G6x0 : List StP := [([0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[1,2,3,5,7,15,16,20,21,22,23,24,26,0])]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem s6_G6x0_ok : K true s6_T s6_t 5 s6_D5 s6_G6x0 = true := by decide +kernel
-noncomputable def s6_D6 : BTree StP := (BL s6_G6x0)
-theorem s6_I6 : LevelNT true s6_T 6 s6_D6 := (LL s6_B s6_W s6_I5 s6_G6x0_ok)
-theorem s6_L : LowN true s6_R s6_T 7 := lowSearchT s6_B s6_I6 0 rfl
+theorem s7_L : LowN true s7_R s7_T 4 := lowSearch s7_B s7_l_3 (by decide +kernel)
 
-end Bank128474
+def s21_T : Nat := 0x23cc23cc23cc23cc
+def s21_R : List Nat := [0,1,2,3]
+def s21_E : List (Nat × Nat × Nat) := [(0,12,13),(1,0,2),(2,8,12),(3,0,8)]
+set_option maxHeartbeats 0 in
+theorem s21_B : baseOK s21_T s21_R s21_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s21_s_0 : SliceProp true s21_R s21_T (0xf0f0f0f0f0f0f0f0,4,[0,1,3],false) := mkSlice (w := 4) s21_B s7_B s7_L (by decide +kernel)
+def s21_Z : List SliceD := [(0xf0f0f0f0f0f0f0f0,4,[0,1,3],false)]
+theorem s21_Z_ok : ∀ s ∈ s21_Z, SliceProp true s21_R s21_T s := by
+  intro s hs
+  unfold s21_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s21_s_0
+  exact absurd hs (by simp)
+def s21_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s21_t : Tabs := (s21_C.map (mkCut true s21_Z),[],[[]],[2,3,6,7,8,9,13],[0,1,4,5,10,11,12,14,15])
+set_option maxHeartbeats 0 in
+theorem s21_tp : TabsP true s21_R s21_T s21_t := mkTabsP (cutsGood s21_Z_ok (by decide +kernel)) (by decide +kernel)
+def s21_PM : List Nat := [0x4,0x8,0x40,0x80,0x100,0x200,0x2000]
+def s21_QM : List Nat := [0x1,0x2,0x10,0x20,0x400,0x800,0x1000,0x4000,0x8000]
+def s21_C16 := toC16 s21_t.cuts
+def s21_K16 := toC16 (s21_t.kws.map mkKwM)
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s21_cfg : DagCfg true s21_R s21_T s21_E s21_t 1 1 511 7 9 512 18049651735527937 (ofL [1152921504606846975,7]) s21_PM s21_QM s21_C16 s21_K16 := mkDagCfg s21_B s21_tp (by decide +kernel)
+def s21_P : List (List Nat) := [[0]]
+def s21_d_4 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
+theorem s21_l_4 : LevelN true s21_T 4 s21_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s21_P 2 [0xae0]) s21_cfg (LevelN_nil true s21_T 3) rfl rfl (by decide +kernel)
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s21_L : LowN true s21_R s21_T 5 := lowSearch s21_B s21_l_4 (by decide +kernel)
 
-namespace Bank127982
-def s2_T : Nat := 2604246222170760228
-def s2_R : List Nat := [0,1,2]
-def s2_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,1,5)]
+
+end Bank128517
+
+namespace Bank128077
+def s2_T : Nat := 7378697629483820646
+def s2_R : List Nat := [0,1]
+def s2_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
 set_option maxHeartbeats 0 in
 theorem s2_B : baseOK s2_T s2_R s2_E = true := by decide +kernel
 def s2_Z : List SliceD := []
 theorem s2_Z_ok : ∀ s ∈ s2_Z, SliceProp true s2_R s2_T s := fun _ h => by cases h
 def s2_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s2_t : Tabs := (s2_C.map (mkCut true s2_Z),[],[[]],[2,5],[0,1,3,4,6,7])
+def s2_t : Tabs := (s2_C.map (mkCut true s2_Z),[],[[]],[1,2],[0,3])
 set_option maxHeartbeats 0 in
-theorem s2_tp : TabsP true s2_R s2_T s2_t := mkTabsP (cutsGood s2_Z_ok (by decide)) (by decide +kernel)
-def s2_PM : List Nat := [4,32]
-def s2_QM : List Nat := [1,2,8,16,64,128]
+theorem s2_tp : TabsP true s2_R s2_T s2_t := mkTabsP (cutsGood s2_Z_ok (by decide +kernel)) (by decide +kernel)
+def s2_PM : List Nat := s2_t.mts.map (Nat.pow 2)
+def s2_QM : List Nat := s2_t.xts.map (Nat.pow 2)
 def s2_C16 := toC16 s2_t.cuts
 def s2_K16 := toC16 (s2_t.kws.map mkKwM)
 set_option maxHeartbeats 0 in
-theorem s2_cfg : DagCfg true s2_R s2_T s2_E s2_t 0 0 63 2 6 64 65 4095 s2_PM s2_QM s2_C16 s2_K16 := mkDagCfg s2_B s2_tp (by decide +kernel)
-def s2_P : List (List Nat) := [[4,5,0,1,2,3,6,7,8,9,10,11,14,12,13,0]]
-set_option maxRecDepth 16384 in
-def s2_d_2_0 : List (List Nat) := [[12297829382473034410,14757395258967641292,17940362863843014904],[8102099357864587376,12297829382473034410,14757395258967641292],[12297829382473034410,14757395258967641292,16204198715729174752],[1012762419733073422,12297829382473034410,14757395258967641292],[2459565876494606882,4919131752989213764,17361641481138401520],[11574427654092267680,14757395258967641292,18085043209519168250],[12297829382473034410,14902075604643794638,17361641481138401520],[12297829382473034410,14178673876263027908,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s2_l_2_0 : LevelN true s2_T 2 s2_d_2_0 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
-set_option maxRecDepth 16384 in
-def s2_d_2_1 : List (List Nat) := [[12297829382473034410,15914838024376868060,17361641481138401520],[10127624197330734220,12297829382473034410,17361641481138401520],[14757395258967641292,16927600444109941482,17361641481138401520],[3038287259199220266,14757395258967641292,17361641481138401520],[12153149036796881064,14757395258967641292,17361641481138401520],[6076574518398440532,14757395258967641292,17361641481138401520],[868082074056920076,3472328296227680304,12297829382473034410]]
+theorem s2_cfg : DagCfg true s2_R s2_T s2_E s2_t 0 0 (Nat.pow 2 2 - 1) 2 2 (Nat.pow 2 2) (mkRep 2 2) (Nat.pow 2 4 - 1) s2_PM s2_QM s2_C16 s2_K16 := mkDagCfg s2_B s2_tp (by decide +kernel)
+def s2_P : List (List Nat) := []
+def s2_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc]]
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem s2_l_2_1 : LevelN true s2_T 2 s2_d_2_1 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
-def s2_d_2 : List (List Nat) := (s2_d_2_0 ++ s2_d_2_1)
-set_option maxRecDepth 16384 in
-theorem s2_l_2 : LevelN true s2_T 2 s2_d_2 := (LevelN_append s2_l_2_0 s2_l_2_1)
+theorem s2_l_2 : LevelN true s2_T 2 s2_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s2_P 0 []) s2_cfg (LevelN_nil true s2_T 1) rfl rfl (by decide +kernel)
 def s2_x_2 := toC16 s2_d_2
-set_option maxRecDepth 16384 in
-theorem s2_n_2 : 15 = s2_d_2.length := rfl
-set_option maxRecDepth 16384 in
-def s2_d_3_0 : List (List Nat) := [[9838263505978427528,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17216961135462248174,17361641481138401520],[2459565876494606882,12297829382473034410,14757395258967641292,17361641481138401520],[4919131752989213764,12297829382473034410,14757395258967641292,17361641481138401520],[11574427654092267680,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18085043209519168250],[723401728380766730,12297829382473034410,14757395258967641292,17361641481138401520],[5787213827046133840,12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxRecDepth 16384 in
+theorem s2_n_2 : 1 = s2_d_2.length := rfl
 set_option maxHeartbeats 0 in
-theorem s2_l_3_0 : LevelN true s2_T 3 s2_d_3_0 := levelStep_fast (nl := 15) (nx := s2_x_2) (decHints s2_P 12 [167632858797106]) s2_cfg s2_l_2 s2_n_2 rfl (by decide +kernel)
-set_option maxRecDepth 16384 in
-def s2_d_3_1 : List (List Nat) := [[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520],[3472328296227680304,12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s2_l_3_1 : LevelN true s2_T 3 s2_d_3_1 := levelStep_fast (nl := 15) (nx := s2_x_2) (decHints s2_P 6 [1862735671482]) s2_cfg s2_l_2 s2_n_2 rfl (by decide +kernel)
-def s2_d_3 : List (List Nat) := (s2_d_3_0 ++ s2_d_3_1)
-set_option maxRecDepth 16384 in
-theorem s2_l_3 : LevelN true s2_T 3 s2_d_3 := (LevelN_append s2_l_3_0 s2_l_3_1)
-def s2_x_3 := toC16 s2_d_3
-set_option maxRecDepth 16384 in
-theorem s2_n_3 : 12 = s2_d_3.length := rfl
-set_option maxRecDepth 16384 in
-def s2_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s2_l_4 : LevelN true s2_T 4 s2_d_4 := levelStep_fast (nl := 12) (nx := s2_x_3) (decHints s2_P 12 [205163978576946]) s2_cfg s2_l_3 s2_n_3 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s2_L : LowN true s2_R s2_T 5 := lowSearch s2_B s2_l_4 (by decide +kernel)
+theorem s2_L : LowN true s2_R s2_T 3 := lowSearch s2_B s2_l_2 (by decide +kernel)
 
-def s3_T : Nat := 7378697629483820646
-def s3_R : List Nat := [0,1]
-def s3_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
-set_option maxHeartbeats 0 in
-theorem s3_B : baseOK s3_T s3_R s3_E = true := by decide +kernel
-def s3_Z : List SliceD := []
-theorem s3_Z_ok : ∀ s ∈ s3_Z, SliceProp true s3_R s3_T s := fun _ h => by cases h
-def s3_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s3_t : Tabs := (s3_C.map (mkCut true s3_Z),[],[[]],[1,2],[0,3])
-set_option maxHeartbeats 0 in
-theorem s3_tp : TabsP true s3_R s3_T s3_t := mkTabsP (cutsGood s3_Z_ok (by decide)) (by decide +kernel)
-def s3_PM : List Nat := [2,4]
-def s3_QM : List Nat := [1,8]
-def s3_C16 := toC16 s3_t.cuts
-def s3_K16 := toC16 (s3_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s3_cfg : DagCfg true s3_R s3_T s3_E s3_t 0 0 3 2 2 4 5 15 s3_PM s3_QM s3_C16 s3_K16 := mkDagCfg s3_B s3_tp (by decide +kernel)
-def s3_P : List (List Nat) := [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]
-set_option maxRecDepth 16384 in
-def s3_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s3_l_2 : LevelN true s3_T 2 s3_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s3_P 0 []) s3_cfg (LevelN_nil true s3_T 1) rfl rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s3_L : LowN true s3_R s3_T 3 := lowSearch s3_B s3_l_2 (by decide +kernel)
-
-def s1_T : Nat := 6372690712272590960
-def s1_R : List Nat := [0,1,2,3]
-def s1_E : List (Nat × Nat × Nat) := [(0,6,7),(1,5,7),(2,0,4),(3,3,11)]
-set_option maxHeartbeats 0 in
-theorem s1_B : baseOK s1_T s1_R s1_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s1_s_0 : SliceProp true s1_R s1_T (43690,5,[1,2,3],false) := mkSlice (w := 1) s1_B s2_B s2_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s1_s_1 : SliceProp true s1_R s1_T (52224,3,[0,2],false) := mkSlice (w := 10) s1_B s3_B s3_L (by decide +kernel)
-def s1_Z : List SliceD := [(43690,5,[1,2,3],false),(52224,3,[0,2],false)]
-theorem s1_Z_ok : ∀ s ∈ s1_Z, SliceProp true s1_R s1_T s := by
-  intro s hs
-  unfold s1_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s1_s_0
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s1_s_1
-  exact absurd hs (by simp)
-def s1_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[]),(0,[(0,0,1)]),(1,[]),(0,[(0,0,1),(3,3,2)]),(0,[(2,0,1)]),(0,[(0,1,2)]),(0,[(0,1,2),(2,0,3)]),(0,[(3,1,2)])]
-def s1_t : Tabs := (s1_C.map (mkCut true s1_Z),[],[[]],[4,5,6,11,12,14],[0,1,2,3,7,8,9,10,13,15])
-set_option maxHeartbeats 0 in
-theorem s1_tp : TabsP true s1_R s1_T s1_t := mkTabsP (cutsGood s1_Z_ok (by decide +kernel)) (by decide +kernel)
-def s1_PM : List Nat := [16,32,64,2048,4096,16384]
-def s1_QM : List Nat := [1,2,4,8,128,256,512,1024,8192,32768]
-def s1_C16 := toC16 s1_t.cuts
-def s1_K16 := toC16 (s1_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s1_cfg : DagCfg true s1_R s1_T s1_E s1_t 8 8 1023 6 10 1024 1127000493261825 1152921504606846975 s1_PM s1_QM s1_C16 s1_K16 := mkDagCfg s1_B s1_tp (by decide +kernel)
-def s1_P : List (List Nat) := [[2,0,1,8,4,5,13,7,3,6,9,10,11,12,0,0]]
-set_option maxRecDepth 16384 in
-def s1_d_4 : List (List Nat) := [[868082074056920076,12297829382473034410,13889313184910721216,17361641481138401520,18374966859414961920],[4539697694678990592,12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520],[4539697694678990592,12297829382473034410,14757395258967641292,17361641481138401520],[922126094231669964,12297829382473034410,17294086455919964160,17361641481138401520,18374966859414961920],[922126094231669964,12297829382473034410,17361641481138401520,18374966859414961920],[1080880403494997760,12297829382473034410,14757395258967641292,17294086455919964160,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s1_l_4 : LevelN true s1_T 4 s1_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s1_P 12 [282475705040897]) s1_cfg (LevelN_nil true s1_T 3) rfl rfl (by decide +kernel)
-def s1_x_4 := toC16 s1_d_4
-set_option maxRecDepth 16384 in
-theorem s1_n_4 : 6 = s1_d_4.length := rfl
-set_option maxRecDepth 16384 in
-def s1_d_5 : List (List Nat) := [[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520,18374966859414961920],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17294086455919964160,17361641481138401520,18374966859414961920],[1080880403494997760,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s1_l_5 : LevelN true s1_T 5 s1_d_5 := levelStep_fast (nl := 6) (nx := s1_x_4) (decHints s1_P 65 [49721978229232146,305684247358791728,4469001385260483332,8149089667109628699,63156911858541536]) s1_cfg s1_l_4 s1_n_4 rfl (by decide +kernel)
-def s1_x_5 := toC16 s1_d_5
-set_option maxRecDepth 16384 in
-theorem s1_n_5 : 4 = s1_d_5.length := rfl
-set_option maxRecDepth 16384 in
-def s1_d_6 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s1_l_6 : LevelN true s1_T 6 s1_d_6 := levelStep_fast (nl := 4) (nx := s1_x_5) (decHints s1_P 11 [121597958211780065]) s1_cfg s1_l_5 s1_n_5 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s1_L : LowN true s1_R s1_T 7 := lowSearch s1_B s1_l_6 (by decide +kernel)
-
-
-end Bank127982
-
-namespace Bank128482
-def s0_T : Nat := 7378697629483820646
-def s0_R : List Nat := [0,1]
-def s0_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
-set_option maxHeartbeats 0 in
-theorem s0_B : baseOK s0_T s0_R s0_E = true := by decide +kernel
-def s0_Z : List SliceD := []
-theorem s0_Z_ok : ∀ s ∈ s0_Z, SliceProp true s0_R s0_T s := fun _ h => by cases h
-def s0_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s0_t : Tabs := (s0_C.map (mkCut true s0_Z),[],[[],[0]],[1,2],[0,3])
-set_option maxHeartbeats 0 in
-theorem s0_tp : TabsP true s0_R s0_T s0_t := mkTabsP (cutsGood s0_Z_ok (by decide)) (by decide +kernel)
-def s0_C16 := toC16 s0_t.cuts
-def s0_K16 := toC16 (s0_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s0_cfg : DagCfg true s0_R s0_T s0_E s0_t 0 0 3 2 2 5 15 s0_C16 s0_K16 := mkDagCfg s0_B s0_tp (by decide +kernel)
-def s0_P : List (List Nat) := [[0]]
-def s0_d_0 : List (List Nat) := []
-theorem s0_l_0 : LevelN true s0_T 0 s0_d_0 := LevelN_nil true s0_T 0
-def s0_d_1 : List (List Nat) := []
-theorem s0_l_1 : LevelN true s0_T 1 s0_d_1 := LevelN_nil true s0_T 1
-def s0_x_1 := toC16 s0_d_1
-theorem s0_n_1 : 0 = s0_d_1.length := rfl
-def s0_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s0_l_2 : LevelN true s0_T 2 s0_d_2 := levelStep_fast (nl := 0) (nx := s0_x_1) (decHints s0_P 0 []) s0_cfg s0_l_1 s0_n_1 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s0_L : LowN true s0_R s0_T 3 := lowSearch s0_B s0_l_2 (by decide +kernel)
-
-def s10_T : Nat := 3906369333256140342
-def s10_R : List Nat := [0,1,2]
-def s10_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,0,4)]
-set_option maxHeartbeats 0 in
-theorem s10_B : baseOK s10_T s10_R s10_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s10_s_0 : SliceProp true s10_R s10_T (85,3,[1,2],false) := mkSlice (w := 0) s10_B s0_B s0_L (by decide +kernel)
-def s10_Z : List SliceD := [(85,3,[1,2],false)]
-theorem s10_Z_ok : ∀ s ∈ s10_Z, SliceProp true s10_R s10_T s := by
-  intro s hs
-  unfold s10_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s10_s_0
-  exact absurd hs (by simp)
-def s10_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s10_t : Tabs := (s10_C.map (mkCut true s10_Z),[],[[],[0,1,0]],[1,2,4,5],[0,3,6,7])
-set_option maxHeartbeats 0 in
-theorem s10_tp : TabsP true s10_R s10_T s10_t := mkTabsP (cutsGood s10_Z_ok (by decide +kernel)) (by decide +kernel)
-def s10_C16 := toC16 s10_t.cuts
-def s10_K16 := toC16 (s10_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s10_cfg : DagCfg true s10_R s10_T s10_E s10_t 1 1 15 4 4 4369 65535 s10_C16 s10_K16 := mkDagCfg s10_B s10_tp (by decide +kernel)
-def s10_P : List (List Nat) := [[0]]
-def s10_d_0 : List (List Nat) := []
-theorem s10_l_0 : LevelN true s10_T 0 s10_d_0 := LevelN_nil true s10_T 0
-def s10_d_1 : List (List Nat) := []
-theorem s10_l_1 : LevelN true s10_T 1 s10_d_1 := LevelN_nil true s10_T 1
-def s10_d_2 : List (List Nat) := []
-theorem s10_l_2 : LevelN true s10_T 2 s10_d_2 := LevelN_nil true s10_T 2
-def s10_x_2 := toC16 s10_d_2
-theorem s10_n_2 : 0 = s10_d_2.length := rfl
-def s10_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s10_l_3 : LevelN true s10_T 3 s10_d_3 := levelStep_fast (nl := 0) (nx := s10_x_2) (decHints s10_P 1 [62]) s10_cfg s10_l_2 s10_n_2 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s10_L : LowN true s10_R s10_T 4 := lowSearch s10_B s10_l_3 (by decide +kernel)
-
-def s20_T : Nat := 374930389962327348
-def s20_R : List Nat := [0,1,2,3]
-def s20_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,0,4),(3,0,8)]
-set_option maxHeartbeats 0 in
-theorem s20_B : baseOK s20_T s20_R s20_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s20_s_0 : SliceProp true s20_R s20_T (21845,4,[1,2,3],false) := mkSlice (w := 0) s20_B s10_B s10_L (by decide +kernel)
-def s20_Z : List SliceD := [(21845,4,[1,2,3],false)]
-theorem s20_Z_ok : ∀ s ∈ s20_Z, SliceProp true s20_R s20_T s := by
-  intro s hs
-  unfold s20_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s20_s_0
-  exact absurd hs (by simp)
-def s20_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s20_t : Tabs := (s20_C.map (mkCut true s20_Z),[],[[],[1,2,1]],[2,4,5,8,10],[0,1,3,6,7,9,11,12,13,14,15])
-set_option maxHeartbeats 0 in
-theorem s20_tp : TabsP true s20_R s20_T s20_t := mkTabsP (cutsGood s20_Z_ok (by decide +kernel)) (by decide +kernel)
-def s20_C16 := toC16 s20_t.cuts
-def s20_K16 := toC16 (s20_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s20_cfg : DagCfg true s20_R s20_T s20_E s20_t 1 1 2047 5 11 17600780175361 36028797018963967 s20_C16 s20_K16 := mkDagCfg s20_B s20_tp (by decide +kernel)
-def s20_P : List (List Nat) := [[0]]
-def s20_d_0 : List (List Nat) := []
-theorem s20_l_0 : LevelN true s20_T 0 s20_d_0 := LevelN_nil true s20_T 0
-def s20_d_1 : List (List Nat) := []
-theorem s20_l_1 : LevelN true s20_T 1 s20_d_1 := LevelN_nil true s20_T 1
-def s20_d_2 : List (List Nat) := []
-theorem s20_l_2 : LevelN true s20_T 2 s20_d_2 := LevelN_nil true s20_T 2
-def s20_d_3 : List (List Nat) := []
-theorem s20_l_3 : LevelN true s20_T 3 s20_d_3 := LevelN_nil true s20_T 3
-def s20_x_3 := toC16 s20_d_3
-theorem s20_n_3 : 0 = s20_d_3.length := rfl
-def s20_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s20_l_4 : LevelN true s20_T 4 s20_d_4 := levelStep_fast (nl := 0) (nx := s20_x_3) (decHints s20_P 1 [94]) s20_cfg s20_l_3 s20_n_3 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s20_L : LowN true s20_R s20_T 5 := lowSearch s20_B s20_l_4 (by decide +kernel)
-
-
-end Bank128482
-
-namespace Bank128201
-def s10_T : Nat := 5208492444341520456
-def s10_R : List Nat := [0,1,2]
-def s10_E : List (Nat × Nat × Nat) := [(0,2,3),(1,1,3),(2,2,6)]
-set_option maxHeartbeats 0 in
-theorem s10_B : baseOK s10_T s10_R s10_E = true := by decide +kernel
-def s10_Z : List SliceD := []
-theorem s10_Z_ok : ∀ s ∈ s10_Z, SliceProp true s10_R s10_T s := fun _ h => by cases h
-def s10_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s10_t : Tabs := (s10_C.map (mkCut true s10_Z),[],[[]],[3,6],[1,2,4,7])
-set_option maxHeartbeats 0 in
-theorem s10_tp : TabsP true s10_R s10_T s10_t := mkTabsP (cutsGood s10_Z_ok (by decide +kernel)) (by decide +kernel)
-def s10_PM : List Nat := [8,64]
-def s10_QM : List Nat := [2,4,16,128]
-def s10_C16 := toC16 s10_t.cuts
-def s10_K16 := toC16 (s10_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s10_cfg : DagCfg true s10_R s10_T s10_E s10_t 0 0 15 2 4 16 17 255 s10_PM s10_QM s10_C16 s10_K16 := mkDagCfg s10_B s10_tp (by decide +kernel)
-def s10_P : List (List Nat) := [[0,1,2,3]]
-def s10_d_1 : List (List Nat) := [[9838263505978427528,13889313184910721216],[868082074056920076,4919131752989213764]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s10_l_1 : LevelN true s10_T 1 s10_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s10_P 0 []) s10_cfg (LevelN_nil true s10_T 0) rfl rfl (by decide +kernel)
-def s10_x_1 := toC16 s10_d_1
-set_option maxHeartbeats 0 in
-theorem s10_n_1 : 2 = s10_d_1.length := by decide +kernel
-def s10_d_2 : List (List Nat) := [[9838263505978427528,14757395258967641292,17361641481138401520],[4919131752989213764,14757395258967641292,17361641481138401520],[12297829382473034410,13889313184910721216,14757395258967641292],[868082074056920076,12297829382473034410,14757395258967641292]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s10_l_2 : LevelN true s10_T 2 s10_d_2 := levelStep_fast (nl := 2) (nx := s10_x_1) (decHints s10_P 4 [4112]) s10_cfg s10_l_1 s10_n_1 rfl (by decide +kernel)
-def s10_x_2 := toC16 s10_d_2
-set_option maxHeartbeats 0 in
-theorem s10_n_2 : 4 = s10_d_2.length := by decide +kernel
-def s10_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s10_l_3 : LevelN true s10_T 3 s10_d_3 := levelStep_fast (nl := 4) (nx := s10_x_2) (decHints s10_P 4 [12816]) s10_cfg s10_l_2 s10_n_2 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s10_L : LowN true s10_R s10_T 4 := lowSearch s10_B s10_l_3 (by decide +kernel)
-
-def s11_T : Nat := 6365935209750747224
+def s11_T : Nat := 7957419012188434030
 def s11_R : List Nat := [0,1,2]
-def s11_E : List (Nat × Nat × Nat) := [(0,2,3),(1,1,3),(2,0,4)]
+def s11_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,3,7)]
 set_option maxHeartbeats 0 in
 theorem s11_B : baseOK s11_T s11_R s11_E = true := by decide +kernel
-def s11_Z : List SliceD := []
-theorem s11_Z_ok : ∀ s ∈ s11_Z, SliceProp true s11_R s11_T s := fun _ h => by cases h
-def s11_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s11_t : Tabs := (s11_C.map (mkCut true s11_Z),[],[[]],[3,4],[0,1,2,5,7])
+set_option maxHeartbeats 0 in
+theorem s11_s_0 : SliceProp true s11_R s11_T (17361641481138401520,3,[0,1],false) := mkSlice (w := 4) s11_B s2_B s2_L (by decide +kernel)
+def s11_Z : List SliceD := [(17361641481138401520,3,[0,1],false)]
+theorem s11_Z_ok : ∀ s ∈ s11_Z, SliceProp true s11_R s11_T s := by
+  intro s hs
+  simp only [s11_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl
+  · exact s11_s_0
+def s11_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s11_t : Tabs := (s11_C.map (mkCut true s11_Z),[],[[]],[1,2,3,5,6],[0,4,7])
 set_option maxHeartbeats 0 in
 theorem s11_tp : TabsP true s11_R s11_T s11_t := mkTabsP (cutsGood s11_Z_ok (by decide +kernel)) (by decide +kernel)
-def s11_PM : List Nat := [8,16]
-def s11_QM : List Nat := [1,2,4,32,128]
+def s11_PM : List Nat := s11_t.mts.map (Nat.pow 2)
+def s11_QM : List Nat := s11_t.xts.map (Nat.pow 2)
 def s11_C16 := toC16 s11_t.cuts
 def s11_K16 := toC16 (s11_t.kws.map mkKwM)
 set_option maxHeartbeats 0 in
-theorem s11_cfg : DagCfg true s11_R s11_T s11_E s11_t 0 0 31 2 5 32 33 1023 s11_PM s11_QM s11_C16 s11_K16 := mkDagCfg s11_B s11_tp (by decide +kernel)
-def s11_P : List (List Nat) := [[0,1,2,3]]
-def s11_d_1 : List (List Nat) := [[12297829382473034410,17506321826814554866],[12153149036796881064,17361641481138401520]]
+theorem s11_cfg : DagCfg true s11_R s11_T s11_E s11_t 1 1 (Nat.pow 2 3 - 1) 5 3 (Nat.pow 2 3) (mkRep 3 5) (Nat.pow 2 15 - 1) s11_PM s11_QM s11_C16 s11_K16 := mkDagCfg s11_B s11_tp (by decide +kernel)
+def s11_P : List (List Nat) := [[0]]
+def s11_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem s11_l_1 : LevelN true s11_T 1 s11_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s11_P 0 []) s11_cfg (LevelN_nil true s11_T 0) rfl rfl (by decide +kernel)
-def s11_x_1 := toC16 s11_d_1
-set_option maxHeartbeats 0 in
-theorem s11_n_1 : 2 = s11_d_1.length := by decide +kernel
-def s11_d_2 : List (List Nat) := [[9838263505978427528,12297829382473034410,17361641481138401520],[2459565876494606882,12297829382473034410,17361641481138401520],[12297829382473034410,17361641481138401520,18229723555195321596],[868082074056920076,12297829382473034410,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s11_l_2 : LevelN true s11_T 2 s11_d_2 := levelStep_fast (nl := 2) (nx := s11_x_1) (decHints s11_P 2 [16]) s11_cfg s11_l_1 s11_n_1 rfl (by decide +kernel)
-def s11_x_2 := toC16 s11_d_2
-set_option maxHeartbeats 0 in
-theorem s11_n_2 : 4 = s11_d_2.length := by decide +kernel
-def s11_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s11_l_3 : LevelN true s11_T 3 s11_d_3 := levelStep_fast (nl := 4) (nx := s11_x_2) (decHints s11_P 4 [12816]) s11_cfg s11_l_2 s11_n_2 rfl (by decide +kernel)
+theorem s11_l_3 : LevelN true s11_T 3 s11_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s11_P 2 [0x1e0]) s11_cfg (LevelN_nil true s11_T 2) rfl rfl (by decide +kernel)
+def s11_x_3 := toC16 s11_d_3
+theorem s11_n_3 : 1 = s11_d_3.length := rfl
 set_option maxHeartbeats 0 in
 theorem s11_L : LowN true s11_R s11_T 4 := lowSearch s11_B s11_l_3 (by decide +kernel)
 
-def s18_T : Nat := 3656978698491409088
-def s18_R : List Nat := [0,1,2,3]
-def s18_E : List (Nat × Nat × Nat) := [(0,8,9),(1,4,6),(2,2,6),(3,1,9)]
+def s14_T : Nat := 5398209473496632042
+def s14_R : List Nat := [0,1,2,3]
+def s14_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,2,6),(3,5,13)]
 set_option maxHeartbeats 0 in
-theorem s18_B : baseOK s18_T s18_R s18_E = true := by decide +kernel
+theorem s14_B : baseOK s14_T s14_R s14_E = true := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem s18_s_0 : SliceProp true s18_R s18_T (6148914691236517205,4,[1,2,3],false) := mkSlice (w := 0) s18_B s10_B s10_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s18_s_1 : SliceProp true s18_R s18_T (12297829382473034410,4,[1,2,3],false) := mkSlice (w := 1) s18_B s11_B s11_L (by decide +kernel)
-def s18_Z : List SliceD := [(6148914691236517205,4,[1,2,3],false),(12297829382473034410,4,[1,2,3],false)]
-theorem s18_Z_ok : ∀ s ∈ s18_Z, SliceProp true s18_R s18_T s := by
+theorem s14_s_0 : SliceProp true s14_R s14_T (14757395258967641292,4,[0,2,3],false) := mkSlice (w := 2) s14_B s11_B s11_L (by decide +kernel)
+def s14_Z : List SliceD := [(14757395258967641292,4,[0,2,3],false)]
+theorem s14_Z_ok : ∀ s ∈ s14_Z, SliceProp true s14_R s14_T s := by
   intro s hs
-  unfold s18_Z at hs
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s18_s_0
-  rcases List.mem_cons.mp hs with rfl | hs
-  · exact s18_s_1
-  exact absurd hs (by simp)
-def s18_C : List (Nat × List (Nat × Nat × Nat)) := [(1,[(2,0,1),(1,2,3)]),(1,[(1,1,2),(0,0,3)]),(1,[]),(0,[]),(0,[(0,0,1)]),(1,[(0,0,1)]),(1,[(2,0,1)]),(0,[(3,0,1)]),(0,[(0,1,2)]),(1,[(1,1,2)]),(1,[(2,1,2)]),(0,[(2,1,2)])]
-def s18_t : Tabs := (s18_C.map (mkCut true s18_Z),[],[[]],[6,7,9,12],[0,1,2,3,4,5,8,10,11,14,15])
-set_option maxHeartbeats 0 in
-theorem s18_tp : TabsP true s18_R s18_T s18_t := mkTabsP (cutsGood s18_Z_ok (by decide +kernel)) (by decide +kernel)
-def s18_PM : List Nat := [64,128,512,4096]
-def s18_QM : List Nat := [1,2,4,8,16,32,256,1024,2048,16384,32768]
-def s18_C16 := toC16 s18_t.cuts
-def s18_K16 := toC16 (s18_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s18_cfg : DagCfg true s18_R s18_T s18_E s18_t 12 12 2047 4 11 2048 8594130945 17592186044415 s18_PM s18_QM s18_C16 s18_K16 := mkDagCfg s18_B s18_tp (by decide +kernel)
-def s18_P : List (List Nat) := [[3,2,18,12,13,14,15,16,17,19,20,0,1,4,5,6],[7,8,9,10,11,21,22,23]]
-def s18_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18378344610675883788],[12297829382473034410,14757395258967641292,17361641481138401520,17510262536618963712],[12297829382473034410,14757395258967641292,18226345803934399728,18374966859414961920],[3526372316402430192,12297829382473034410,14757395258967641292,18374966859414961920],[12297829382473034410,14757395258967641292,17348130476094714048,18374966859414961920],[1084258154755919628,12297829382473034410,14757395258967641292,18374966859414961920],[57421771435671756,3674993371882992384,12297829382473034410,17361641481138401520],[12297829382473034410,14754017507706719424,17361641481138401520,18374966859414961920],[3688504376926679856,12297829382473034410,17361641481138401520,18374966859414961920]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s18_l_3 : LevelN true s18_T 3 s18_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s18_P 2 [6923]) s18_cfg (LevelN_nil true s18_T 2) rfl rfl (by decide +kernel)
-def s18_x_3 := toC16 s18_d_3
-set_option maxHeartbeats 0 in
-theorem s18_n_3 : 9 = s18_d_3.length := by decide +kernel
-def s18_d_4 : List (List Nat) := [[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596,18374966859414961920],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3472328296227680304,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14699973487531969536,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18432388630850633676],[57421771435671756,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3674993371882992384,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17294086455919964160,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18442521884633399280],[67555025218437360,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[1080880403494997760,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s18_l_4 : LevelN true s18_T 4 s18_d_4 := levelStep_fast (nl := 9) (nx := s18_x_3) (decHints s18_P 42 [93241888885910273,2378465232812310875,11208053923279235841,16]) s18_cfg s18_l_3 s18_n_3 rfl (by decide +kernel)
-def s18_x_4 := toC16 s18_d_4
-set_option maxHeartbeats 0 in
-theorem s18_n_4 : 12 = s18_d_4.length := by decide +kernel
-def s18_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s18_l_5 : LevelN true s18_T 5 s18_d_5 := levelStep_fast (nl := 12) (nx := s18_x_4) (decHints s18_P 21 [8526494274335670528,875026950440]) s18_cfg s18_l_4 s18_n_4 rfl (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s18_L : LowN true s18_R s18_T 6 := lowSearch s18_B s18_l_5 (by decide +kernel)
-
-
-end Bank128201
-
-namespace Bank128047
-def s8_T : Nat := 7378697629483820646
-def s8_R : List Nat := [0,1]
-def s8_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
-set_option maxHeartbeats 0 in
-theorem s8_B : baseOK s8_T s8_R s8_E = true := by decide +kernel
-def s8_Z : List SliceD := []
-theorem s8_Z_ok : ∀ s ∈ s8_Z, SliceProp true s8_R s8_T s := fun _ h => by cases h
-def s8_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s8_t : Tabs := (s8_C.map (mkCut true s8_Z),[],[[]],[1,2],[0,3])
-set_option maxHeartbeats 0 in
-theorem s8_tp : TabsP true s8_R s8_T s8_t := mkTabsP (cutsGood s8_Z_ok (by decide +kernel)) (by decide +kernel)
-def s8_PM : List Nat := s8_t.mts.map (Nat.pow 2)
-def s8_QM : List Nat := s8_t.xts.map (Nat.pow 2)
-def s8_C16 := toC16 s8_t.cuts
-def s8_K16 := toC16 (s8_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s8_cfg : DagCfg true s8_R s8_T s8_E s8_t 0 0 (Nat.pow 2 2 - 1) 2 2 (Nat.pow 2 2) (mkRep 2 2) (Nat.pow 2 4 - 1) s8_PM s8_QM s8_C16 s8_K16 := mkDagCfg s8_B s8_tp (by decide +kernel)
-def s8_P : List (List Nat) := []
-def s8_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s8_l_2 : LevelN true s8_T 2 s8_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s8_P 0 []) s8_cfg (LevelN_nil true s8_T 1) rfl rfl (by decide +kernel)
-def s8_x_2 := toC16 s8_d_2
-theorem s8_n_2 : 1 = s8_d_2.length := rfl
-set_option maxHeartbeats 0 in
-theorem s8_L : LowN true s8_R s8_T 3 := lowSearch s8_B s8_l_2 (by decide +kernel)
-
-def s9_T : Nat := 17795682518166861558
-def s9_R : List Nat := [0,1,2]
-def s9_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,0,4)]
-set_option maxHeartbeats 0 in
-theorem s9_B : baseOK s9_T s9_R s9_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s9_s_0 : SliceProp true s9_R s9_T (1085102592571150095,3,[0,1],false) := mkSlice (w := 0) s9_B s8_B s8_L (by decide +kernel)
-def s9_Z : List SliceD := [(1085102592571150095,3,[0,1],false)]
-theorem s9_Z_ok : ∀ s ∈ s9_Z, SliceProp true s9_R s9_T s := by
-  intro s hs
-  simp only [s9_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
+  simp only [s14_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl
-  · exact s9_s_0
-def s9_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s9_t : Tabs := (s9_C.map (mkCut true s9_Z),[],[[]],[1,2,4,5,6,7],[0,3])
+  · exact s14_s_0
+def s14_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s14_t : Tabs := (s14_C.map (mkCut true s14_Z),[],[[]],[1,3,5,6,7,9,11,14],[0,2,4,8,10,12,13,15])
 set_option maxHeartbeats 0 in
-theorem s9_tp : TabsP true s9_R s9_T s9_t := mkTabsP (cutsGood s9_Z_ok (by decide +kernel)) (by decide +kernel)
-def s9_PM : List Nat := s9_t.mts.map (Nat.pow 2)
-def s9_QM : List Nat := s9_t.xts.map (Nat.pow 2)
-def s9_C16 := toC16 s9_t.cuts
-def s9_K16 := toC16 (s9_t.kws.map mkKwM)
+theorem s14_tp : TabsP true s14_R s14_T s14_t := mkTabsP (cutsGood s14_Z_ok (by decide +kernel)) (by decide +kernel)
+def s14_PM : List Nat := s14_t.mts.map (Nat.pow 2)
+def s14_QM : List Nat := s14_t.xts.map (Nat.pow 2)
+def s14_C16 := toC16 s14_t.cuts
+def s14_K16 := toC16 (s14_t.kws.map mkKwM)
 set_option maxHeartbeats 0 in
-theorem s9_cfg : DagCfg true s9_R s9_T s9_E s9_t 1 1 (Nat.pow 2 2 - 1) 6 2 (Nat.pow 2 2) (mkRep 2 6) (Nat.pow 2 12 - 1) s9_PM s9_QM s9_C16 s9_K16 := mkDagCfg s9_B s9_tp (by decide +kernel)
-def s9_P : List (List Nat) := [[0]]
-def s9_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+theorem s14_cfg : DagCfg true s14_R s14_T s14_E s14_t 1 1 (Nat.pow 2 8 - 1) 8 8 (Nat.pow 2 8) (mkRep 8 8) (Nat.pow 2 64 - 1) s14_PM s14_QM s14_C16 s14_K16 := mkDagCfg s14_B s14_tp (by decide +kernel)
+def s14_P : List (List Nat) := [[0]]
+def s14_d_4 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
-theorem s9_l_3 : LevelN true s9_T 3 s9_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s9_P 2 [0x1e0]) s9_cfg (LevelN_nil true s9_T 2) rfl rfl (by decide +kernel)
-def s9_x_3 := toC16 s9_d_3
-theorem s9_n_3 : 1 = s9_d_3.length := rfl
+theorem s14_l_4 : LevelN true s14_T 4 s14_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s14_P 2 [0x5e0]) s14_cfg (LevelN_nil true s14_T 3) rfl rfl (by decide +kernel)
+def s14_x_4 := toC16 s14_d_4
+theorem s14_n_4 : 1 = s14_d_4.length := rfl
 set_option maxHeartbeats 0 in
-theorem s9_L : LowN true s9_R s9_T 4 := lowSearch s9_B s9_l_3 (by decide +kernel)
-
-def s20_T : Nat := 16348879061405328098
-def s20_R : List Nat := [0,1,2]
-def s20_E : List (Nat × Nat × Nat) := [(0,0,1),(1,1,3),(2,2,6)]
-set_option maxHeartbeats 0 in
-theorem s20_B : baseOK s20_T s20_R s20_E = true := by decide +kernel
-def s20_Z : List SliceD := []
-theorem s20_Z_ok : ∀ s ∈ s20_Z, SliceProp true s20_R s20_T s := fun _ h => by cases h
-def s20_C : List (Nat × List (Nat × Nat × Nat)) := []
-def s20_t : Tabs := (s20_C.map (mkCut true s20_Z),[],[[]],[1,5,6,7],[0,2,3,4])
-set_option maxHeartbeats 0 in
-theorem s20_tp : TabsP true s20_R s20_T s20_t := mkTabsP (cutsGood s20_Z_ok (by decide +kernel)) (by decide +kernel)
-def s20_PM : List Nat := s20_t.mts.map (Nat.pow 2)
-def s20_QM : List Nat := s20_t.xts.map (Nat.pow 2)
-def s20_C16 := toC16 s20_t.cuts
-def s20_K16 := toC16 (s20_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s20_cfg : DagCfg true s20_R s20_T s20_E s20_t 0 0 (Nat.pow 2 4 - 1) 4 4 (Nat.pow 2 4) (mkRep 4 4) (Nat.pow 2 16 - 1) s20_PM s20_QM s20_C16 s20_K16 := mkDagCfg s20_B s20_tp (by decide +kernel)
-def s20_P : List (List Nat) := []
-def s20_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s20_l_2 : LevelN true s20_T 2 s20_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s20_P 0 []) s20_cfg (LevelN_nil true s20_T 1) rfl rfl (by decide +kernel)
-def s20_x_2 := toC16 s20_d_2
-theorem s20_n_2 : 1 = s20_d_2.length := rfl
-set_option maxHeartbeats 0 in
-theorem s20_L : LowN true s20_R s20_T 3 := lowSearch s20_B s20_l_2 (by decide +kernel)
-
-def s31_T : Nat := 3182967604875373612
-def s31_R : List Nat := [0,1,2]
-def s31_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
-set_option maxHeartbeats 0 in
-theorem s31_B : baseOK s31_T s31_R s31_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s31_s_0 : SliceProp true s31_R s31_T (12297829382473034410,3,[1,2],false) := mkSlice (w := 1) s31_B s8_B s8_L (by decide +kernel)
-def s31_Z : List SliceD := [(12297829382473034410,3,[1,2],false)]
-theorem s31_Z_ok : ∀ s ∈ s31_Z, SliceProp true s31_R s31_T s := by
-  intro s hs
-  simp only [s31_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
-  rcases hs with rfl
-  · exact s31_s_0
-def s31_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
-def s31_t : Tabs := (s31_C.map (mkCut true s31_Z),[],[[]],[2,3,5],[0,1,4,6,7])
-set_option maxHeartbeats 0 in
-theorem s31_tp : TabsP true s31_R s31_T s31_t := mkTabsP (cutsGood s31_Z_ok (by decide +kernel)) (by decide +kernel)
-def s31_PM : List Nat := s31_t.mts.map (Nat.pow 2)
-def s31_QM : List Nat := s31_t.xts.map (Nat.pow 2)
-def s31_C16 := toC16 s31_t.cuts
-def s31_K16 := toC16 (s31_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s31_cfg : DagCfg true s31_R s31_T s31_E s31_t 1 1 (Nat.pow 2 5 - 1) 3 5 (Nat.pow 2 5) (mkRep 5 3) (Nat.pow 2 15 - 1) s31_PM s31_QM s31_C16 s31_K16 := mkDagCfg s31_B s31_tp (by decide +kernel)
-def s31_P : List (List Nat) := [[0]]
-def s31_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s31_l_3 : LevelN true s31_T 3 s31_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s31_P 2 [0x1e0]) s31_cfg (LevelN_nil true s31_T 2) rfl rfl (by decide +kernel)
-def s31_x_3 := toC16 s31_d_3
-theorem s31_n_3 : 1 = s31_d_3.length := rfl
-set_option maxHeartbeats 0 in
-theorem s31_L : LowN true s31_R s31_T 4 := lowSearch s31_B s31_l_3 (by decide +kernel)
-
-def s32_T : Nat := 17162354156744011308
-def s32_R : List Nat := [0,1,2,3]
-def s32_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5),(3,1,9)]
-set_option maxHeartbeats 0 in
-theorem s32_B : baseOK s32_T s32_R s32_E = true := by decide +kernel
-set_option maxHeartbeats 0 in
-theorem s32_s_0 : SliceProp true s32_R s32_T (12297829382473034410,4,[1,2,3],false) := mkSlice (w := 1) s32_B s9_B s9_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s32_s_1 : SliceProp true s32_R s32_T (17361641481138401520,3,[0,1,3],false) := mkSlice (w := 4) s32_B s20_B s20_L (by decide +kernel)
-set_option maxHeartbeats 0 in
-theorem s32_s_2 : SliceProp true s32_R s32_T (71777214294589695,4,[0,1,2],false) := mkSlice (w := 0) s32_B s31_B s31_L (by decide +kernel)
-def s32_Z : List SliceD := [(12297829382473034410,4,[1,2,3],false),(17361641481138401520,3,[0,1,3],false),(71777214294589695,4,[0,1,2],false)]
-theorem s32_Z_ok : ∀ s ∈ s32_Z, SliceProp true s32_R s32_T s := by
-  intro s hs
-  simp only [s32_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
-  rcases hs with rfl | rfl | rfl
-  · exact s32_s_0
-  · exact s32_s_1
-  · exact s32_s_2
-def s32_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[]),(2,[]),(1,[]),(2,[(2,0,1)])]
-def s32_t : Tabs := (s32_C.map (mkCut true s32_Z),[],[[]],[2,3,5,9,10,11,13,14,15],[0,1,4,6,7,8,12])
-set_option maxHeartbeats 0 in
-theorem s32_tp : TabsP true s32_R s32_T s32_t := mkTabsP (cutsGood s32_Z_ok (by decide +kernel)) (by decide +kernel)
-def s32_PM : List Nat := s32_t.mts.map (Nat.pow 2)
-def s32_QM : List Nat := s32_t.xts.map (Nat.pow 2)
-def s32_C16 := toC16 s32_t.cuts
-def s32_K16 := toC16 (s32_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s32_cfg : DagCfg true s32_R s32_T s32_E s32_t 4 4 (Nat.pow 2 7 - 1) 9 7 (Nat.pow 2 7) (mkRep 7 9) (Nat.pow 2 63 - 1) s32_PM s32_QM s32_C16 s32_K16 := mkDagCfg s32_B s32_tp (by decide +kernel)
-def s32_P : List (List Nat) := [[0,5,1,4,3,6,2]]
-def s32_d_3 : List (List Nat) := [[0x2a2a2a2a2a2a2a2a,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff30ff30ff30ff30]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s32_l_3 : LevelN true s32_T 3 s32_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s32_P 0 []) s32_cfg (LevelN_nil true s32_T 2) rfl rfl (by decide +kernel)
-def s32_x_3 := toC16 s32_d_3
-theorem s32_n_3 : 2 = s32_d_3.length := rfl
-def s32_d_4 : List (List Nat) := [[0x2222222222222222,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[0x3030303030303030,0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[0xaaaaaaaaaaaaaaaa,0xc0c0c0c0c0c0c0c0,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s32_l_4 : LevelN true s32_T 4 s32_d_4 := levelStep_fast (nl := 2) (nx := s32_x_3) (decHints s32_P 8 [0x30214400]) s32_cfg (s32_l_3) s32_n_3 rfl (by decide +kernel)
-def s32_x_4 := toC16 s32_d_4
-theorem s32_n_4 : 3 = s32_d_4.length := rfl
-def s32_d_5 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 0 in
-theorem s32_l_5 : LevelN true s32_T 5 s32_d_5 := levelStep_fast (nl := 3) (nx := s32_x_4) (decHints s32_P 11 [0x7e216656e031e0]) s32_cfg (s32_l_4) s32_n_4 rfl (by decide +kernel)
-def s32_x_5 := toC16 s32_d_5
-theorem s32_n_5 : 1 = s32_d_5.length := rfl
-set_option maxHeartbeats 0 in
-theorem s32_L : LowN true s32_R s32_T 6 := lowSearch s32_B s32_l_5 (by decide +kernel)
+theorem s14_L : LowN true s14_R s14_T 5 := lowSearch s14_B s14_l_4 (by decide +kernel)
 
 
-end Bank128047
+end Bank128077
 
 namespace Bank127886
 def s5_T : Nat := 0x6c6c6c6c6c6c6c6c
@@ -5944,6 +4416,912 @@ theorem s26_L : LowN true s26_R s26_T 6 := lowSearch s26_B s26_l_5 (by decide +k
 
 end Bank127886
 
+namespace Bank127899
+def s4_T : Nat := 0x3636363636363636
+def s4_R : List Nat := [0,1,2]
+def s4_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s4_B : baseOK s4_T s4_R s4_E = true := by decide +kernel
+def s4_Z : List SliceD := []
+theorem s4_Z_ok : ∀ s ∈ s4_Z, SliceProp true s4_R s4_T s := fun _ h => by cases h
+def s4_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s4_t : Tabs := (s4_C.map (mkCut true s4_Z),[],[[]],[1,2,4,5],[0,3,6,7])
+set_option maxHeartbeats 0 in
+theorem s4_tp : TabsP true s4_R s4_T s4_t := mkTabsP (cutsGood s4_Z_ok (by decide +kernel)) (by decide +kernel)
+def s4_PM : List Nat := [0x2,0x4,0x10,0x20]
+def s4_QM : List Nat := [0x1,0x8,0x40,0x80]
+def s4_C16 := toC16 s4_t.cuts
+def s4_K16 := toC16 (s4_t.kws.map mkKwM)
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s4_cfg : DagCfg true s4_R s4_T s4_E s4_t 0 0 15 4 4 16 4369 65535 s4_PM s4_QM s4_C16 s4_K16 := mkDagCfg s4_B s4_tp (by decide +kernel)
+def s4_P : List (List Nat) := [[0,1,2,3,4]]
+def s4_d_1 : List (List Nat) := [[0xcccccccccccccccc,0xfafafafafafafafa]]
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
+theorem s4_l_1 : LevelN true s4_T 1 s4_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s4_P 0 []) s4_cfg (LevelN_nil true s4_T 0) rfl rfl (by decide +kernel)
+def s4_x_1 := toC16 s4_d_1
+theorem s4_n_1 : 1 = s4_d_1.length := rfl
+def s4_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xfafafafafafafafa],[0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xfafafafafafafafa],[0xcccccccccccccccc,0xfafafafafafafafa],[0xa0a0a0a0a0a0a0a,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0],[0x5050505050505050,0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc]]
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
+theorem s4_l_2 : LevelN true s4_T 2 s4_d_2 := levelStep_fast (nl := 1) (nx := s4_x_1) (decHints s4_P 2 [0x0]) s4_cfg s4_l_1 s4_n_1 rfl (by decide +kernel)
+def s4_x_2 := toC16 s4_d_2
+theorem s4_n_2 : 5 = s4_d_2.length := rfl
+def s4_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
+theorem s4_l_3 : LevelN true s4_T 3 s4_d_3 := levelStep_fast (nl := 5) (nx := s4_x_2) (decHints s4_P 5 [0x43210]) s4_cfg s4_l_2 s4_n_2 rfl (by decide +kernel)
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s4_L : LowN true s4_R s4_T 4 := lowSearch s4_B s4_l_3 (by decide +kernel)
+
+def s41_T : Nat := 0x3632363236323632
+def s41_R : List Nat := [0,1,2,3]
+def s41_E : List (Nat × Nat × Nat) := [(0,0,1),(1,1,3),(2,0,4),(3,2,10)]
+set_option maxHeartbeats 0 in
+theorem s41_B : baseOK s41_T s41_R s41_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s41_s_0 : SliceProp true s41_R s41_T (0xff00ff00ff00ff00,4,[0,1,2],false) := mkSlice (w := 8) s41_B s4_B s4_L (by decide +kernel)
+def s41_Z : List SliceD := [(0xff00ff00ff00ff00,4,[0,1,2],false)]
+theorem s41_Z_ok : ∀ s ∈ s41_Z, SliceProp true s41_R s41_T s := by
+  intro s hs
+  unfold s41_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s41_s_0
+  exact absurd hs (by simp)
+def s41_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s41_t : Tabs := (s41_C.map (mkCut true s41_Z),[],[[]],[1,4,5,9,10,12,13],[0,2,3,6,7,8,11,14,15])
+set_option maxHeartbeats 0 in
+theorem s41_tp : TabsP true s41_R s41_T s41_t := mkTabsP (cutsGood s41_Z_ok (by decide +kernel)) (by decide +kernel)
+def s41_PM : List Nat := [0x2,0x10,0x20,0x200,0x400,0x1000,0x2000]
+def s41_QM : List Nat := [0x1,0x4,0x8,0x40,0x80,0x100,0x800,0x4000,0x8000]
+def s41_C16 := toC16 s41_t.cuts
+def s41_K16 := toC16 (s41_t.kws.map mkKwM)
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s41_cfg : DagCfg true s41_R s41_T s41_E s41_t 1 1 511 7 9 512 18049651735527937 (ofL [1152921504606846975,7]) s41_PM s41_QM s41_C16 s41_K16 := mkDagCfg s41_B s41_tp (by decide +kernel)
+def s41_P : List (List Nat) := [[0]]
+def s41_d_4 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
+set_option maxRecDepth 65536 in
+set_option maxHeartbeats 0 in
+theorem s41_l_4 : LevelN true s41_T 4 s41_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s41_P 2 [0x8e0]) s41_cfg (LevelN_nil true s41_T 3) rfl rfl (by decide +kernel)
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s41_L : LowN true s41_R s41_T 5 := lowSearch s41_B s41_l_4 (by decide +kernel)
+
+
+end Bank127899
+
+namespace Bank128106
+def s0_T : Nat := 2170205185142300190
+def s0_R : List Nat := [0,1,2]
+def s0_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s0_B : baseOK s0_T s0_R s0_E = true := by decide +kernel
+def s0_Z : List SliceD := []
+theorem s0_Z_ok : ∀ s ∈ s0_Z, SliceProp true s0_R s0_T s := fun _ h => by cases h
+def s0_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s0_t : Tabs := (s0_C.map (mkCut true s0_Z),[],[[],[0]],[1,2,3,4],[0,5,6,7])
+set_option maxHeartbeats 0 in
+theorem s0_tp : TabsP true s0_R s0_T s0_t := mkTabsP (cutsGood s0_Z_ok (by decide)) (by decide +kernel)
+def s0_PM : List Nat := [2,4,8,16]
+def s0_QM : List Nat := [1,32,64,128]
+def s0_C16 := toC16 s0_t.cuts
+def s0_K16 := toC16 (s0_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s0_cfg : DagCfg true s0_R s0_T s0_E s0_t 0 0 15 4 4 16 4369 65535 s0_PM s0_QM s0_C16 s0_K16 := mkDagCfg s0_B s0_tp (by decide +kernel)
+def s0_P : List (List Nat) := [[0,3,1,2,5]]
+def s0_d_1 : List (List Nat) := [[17216961135462248174,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s0_l_1 : LevelN true s0_T 1 s0_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s0_P 0 []) s0_cfg (LevelN_nil true s0_T 0) rfl rfl (by decide +kernel)
+def s0_x_1 := toC16 s0_d_1
+theorem s0_n_1 : 1 = s0_d_1.length := rfl
+def s0_d_2 : List (List Nat) := [[12297829382473034410,17216961135462248174,17361641481138401520],[17216961135462248174,17361641481138401520],[2459565876494606882,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s0_l_2 : LevelN true s0_T 2 s0_d_2 := levelStep_fast (nl := 1) (nx := s0_x_1) (decHints s0_P 1 [0]) s0_cfg s0_l_1 s0_n_1 rfl (by decide +kernel)
+def s0_x_2 := toC16 s0_d_2
+theorem s0_n_2 : 3 = s0_d_2.length := rfl
+def s0_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s0_l_3 : LevelN true s0_T 3 s0_d_3 := levelStep_fast (nl := 3) (nx := s0_x_2) (decHints s0_P 5 [274960]) s0_cfg s0_l_2 s0_n_2 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s0_L : LowN true s0_R s0_T 4 := lowSearch s0_B s0_l_3 (by decide +kernel)
+
+def s5_T : Nat := 1880844493789993498
+def s5_R : List Nat := [0,1,2]
+def s5_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s5_B : baseOK s5_T s5_R s5_E = true := by decide +kernel
+def s5_Z : List SliceD := []
+theorem s5_Z_ok : ∀ s ∈ s5_Z, SliceProp true s5_R s5_T s := fun _ h => by cases h
+def s5_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s5_t : Tabs := (s5_C.map (mkCut true s5_Z),[],[[]],[1,3,4],[0,2,5,6,7])
+set_option maxHeartbeats 0 in
+theorem s5_tp : TabsP true s5_R s5_T s5_t := mkTabsP (cutsGood s5_Z_ok (by decide)) (by decide +kernel)
+def s5_PM : List Nat := [2,8,16]
+def s5_QM : List Nat := [1,4,32,64,128]
+def s5_C16 := toC16 s5_t.cuts
+def s5_K16 := toC16 (s5_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s5_cfg : DagCfg true s5_R s5_T s5_E s5_t 0 0 31 3 5 32 1057 32767 s5_PM s5_QM s5_C16 s5_K16 := mkDagCfg s5_B s5_tp (by decide +kernel)
+def s5_P : List (List Nat) := [[0,1,2,3]]
+def s5_d_1 : List (List Nat) := [[12297829382473034410,12731870419501494448],[16927600444109941482,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s5_l_1 : LevelN true s5_T 1 s5_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s5_P 0 []) s5_cfg (LevelN_nil true s5_T 0) rfl rfl (by decide +kernel)
+def s5_x_1 := toC16 s5_d_1
+theorem s5_n_1 : 2 = s5_d_1.length := rfl
+def s5_d_2 : List (List Nat) := [[12297829382473034410,17216961135462248174,17361641481138401520],[4919131752989213764,12297829382473034410,17361641481138401520],[12297829382473034410,13889313184910721216,17361641481138401520],[3472328296227680304,12297829382473034410,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s5_l_2 : LevelN true s5_T 2 s5_d_2 := levelStep_fast (nl := 2) (nx := s5_x_1) (decHints s5_P 2 [16]) s5_cfg s5_l_1 s5_n_1 rfl (by decide +kernel)
+def s5_x_2 := toC16 s5_d_2
+theorem s5_n_2 : 4 = s5_d_2.length := rfl
+def s5_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s5_l_3 : LevelN true s5_T 3 s5_d_3 := levelStep_fast (nl := 4) (nx := s5_x_2) (decHints s5_P 4 [12816]) s5_cfg s5_l_2 s5_n_2 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s5_L : LowN true s5_R s5_T 4 := lowSearch s5_B s5_l_3 (by decide +kernel)
+
+def s6_T : Nat := 13599952493558414524
+def s6_R : List Nat := [0,1,2]
+def s6_E : List (Nat × Nat × Nat) := [(0,6,7),(1,0,2),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s6_B : baseOK s6_T s6_R s6_E = true := by decide +kernel
+def s6_Z : List SliceD := []
+theorem s6_Z_ok : ∀ s ∈ s6_Z, SliceProp true s6_R s6_T s := fun _ h => by cases h
+def s6_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s6_t : Tabs := (s6_C.map (mkCut true s6_Z),[],[[1],[]],[2,3,4,5,7],[0,1,6])
+set_option maxHeartbeats 0 in
+theorem s6_tp : TabsP true s6_R s6_T s6_t := mkTabsP (cutsGood s6_Z_ok (by decide)) (by decide +kernel)
+def s6_PM : List Nat := [4,8,16,32,128]
+def s6_QM : List Nat := [1,2,64]
+def s6_C16 := toC16 s6_t.cuts
+def s6_K16 := toC16 (s6_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s6_cfg : DagCfg true s6_R s6_T s6_E s6_t 0 0 7 5 3 8 4681 32767 s6_PM s6_QM s6_C16 s6_K16 := mkDagCfg s6_B s6_tp (by decide +kernel)
+def s6_P : List (List Nat) := [[0,2,3,1]]
+def s6_d_1 : List (List Nat) := [[5497853135693827148,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s6_l_1 : LevelN true s6_T 1 s6_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s6_P 0 []) s6_cfg (LevelN_nil true s6_T 0) rfl rfl (by decide +kernel)
+def s6_x_1 := toC16 s6_d_1
+theorem s6_n_1 : 1 = s6_d_1.length := rfl
+def s6_d_2 : List (List Nat) := [[9838263505978427528,14757395258967641292,17361641481138401520],[4919131752989213764,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s6_l_2 : LevelN true s6_T 2 s6_d_2 := levelStep_fast (nl := 1) (nx := s6_x_1) (decHints s6_P 1 [0]) s6_cfg s6_l_1 s6_n_1 rfl (by decide +kernel)
+def s6_x_2 := toC16 s6_d_2
+theorem s6_n_2 : 2 = s6_d_2.length := rfl
+def s6_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s6_l_3 : LevelN true s6_T 3 s6_d_3 := levelStep_fast (nl := 2) (nx := s6_x_2) (decHints s6_P 4 [12321]) s6_cfg s6_l_2 s6_n_2 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s6_L : LowN true s6_R s6_T 4 := lowSearch s6_B s6_l_3 (by decide +kernel)
+
+def s7_T : Nat := 3327647950551526958
+def s7_R : List Nat := [0,1,2]
+def s7_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,2,6)]
+set_option maxHeartbeats 0 in
+theorem s7_B : baseOK s7_T s7_R s7_E = true := by decide +kernel
+def s7_Z : List SliceD := []
+theorem s7_Z_ok : ∀ s ∈ s7_Z, SliceProp true s7_R s7_T s := fun _ h => by cases h
+def s7_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s7_t : Tabs := (s7_C.map (mkCut true s7_Z),[],[],[1,2,3,5],[0,4,6,7])
+set_option maxHeartbeats 0 in
+theorem s7_tp : TabsP true s7_R s7_T s7_t := mkTabsP (cutsGood s7_Z_ok (by decide)) (by decide +kernel)
+def s7_PM : List Nat := [2,4,8,32]
+def s7_QM : List Nat := [1,16,64,128]
+def s7_C16 := toC16 s7_t.cuts
+def s7_K16 := toC16 (s7_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s7_cfg : DagCfg true s7_R s7_T s7_E s7_t 0 0 15 4 4 16 4369 65535 s7_PM s7_QM s7_C16 s7_K16 := mkDagCfg s7_B s7_tp (by decide +kernel)
+def s7_P : List (List Nat) := []
+def s7_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s7_l_2 : LevelN true s7_T 2 s7_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s7_P 0 []) s7_cfg (LevelN_nil true s7_T 1) rfl rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s7_L : LowN true s7_R s7_T 3 := lowSearch s7_B s7_l_2 (by decide +kernel)
+
+def s13_T : Nat := 12442509728149187756
+def s13_R : List Nat := [0,1,2]
+def s13_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
+set_option maxHeartbeats 0 in
+theorem s13_B : baseOK s13_T s13_R s13_E = true := by decide +kernel
+def s13_Z : List SliceD := []
+theorem s13_Z_ok : ∀ s ∈ s13_Z, SliceProp true s13_R s13_T s := fun _ h => by cases h
+def s13_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s13_t : Tabs := (s13_C.map (mkCut true s13_Z),[],[],[2,3,5,7],[0,1,4,6])
+set_option maxHeartbeats 0 in
+theorem s13_tp : TabsP true s13_R s13_T s13_t := mkTabsP (cutsGood s13_Z_ok (by decide)) (by decide +kernel)
+def s13_PM : List Nat := [4,8,32,128]
+def s13_QM : List Nat := [1,2,16,64]
+def s13_C16 := toC16 s13_t.cuts
+def s13_K16 := toC16 (s13_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s13_cfg : DagCfg true s13_R s13_T s13_E s13_t 0 0 15 4 4 16 4369 65535 s13_PM s13_QM s13_C16 s13_K16 := mkDagCfg s13_B s13_tp (by decide +kernel)
+def s13_P : List (List Nat) := []
+def s13_d_2 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s13_l_2 : LevelN true s13_T 2 s13_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s13_P 0 []) s13_cfg (LevelN_nil true s13_T 1) rfl rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s13_L : LowN true s13_R s13_T 3 := lowSearch s13_B s13_l_2 (by decide +kernel)
+
+def s16_T : Nat := 277538561939080154
+def s16_R : List Nat := [0,1,2,3]
+def s16_E : List (Nat × Nat × Nat) := [(0,0,1),(1,5,7),(2,0,4),(3,0,8)]
+set_option maxHeartbeats 0 in
+theorem s16_B : baseOK s16_T s16_R s16_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s16_s_0 : SliceProp true s16_R s16_T (3689348814741910323,4,[0,3,2],false) := mkSlice (w := 0) s16_B s0_B s0_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s16_s_1 : SliceProp true s16_R s16_T (6148914691236517205,4,[2,1,3],false) := mkSlice (w := 0) s16_B s5_B s5_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s16_s_2 : SliceProp true s16_R s16_T (12297829382473034410,3,[3,2,1],true) := mkSlice (w := 1) s16_B s13_B s13_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s16_s_3 : SliceProp true s16_R s16_T (1085102592571150095,3,[0,3,1],false) := mkSlice (w := 0) s16_B s7_B s7_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s16_s_4 : SliceProp true s16_R s16_T (71777214294589695,4,[1,0,2],false) := mkSlice (w := 0) s16_B s6_B s6_L (by decide +kernel)
+def s16_Z : List SliceD := [(3689348814741910323,4,[0,3,2],false),(6148914691236517205,4,[2,1,3],false),(12297829382473034410,3,[3,2,1],true),(1085102592571150095,3,[0,3,1],false),(71777214294589695,4,[1,0,2],false)]
+theorem s16_Z_ok : ∀ s ∈ s16_Z, SliceProp true s16_R s16_T s := by
+  intro s hs
+  unfold s16_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s16_s_0
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s16_s_1
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s16_s_2
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s16_s_3
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s16_s_4
+  exact absurd hs (by simp)
+def s16_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[(1,0,1)]),(1,[]),(2,[]),(1,[(1,0,1)]),(3,[]),(0,[]),(4,[]),(1,[(3,1,2)]),(0,[(2,0,1)]),(4,[(3,0,2)])]
+def s16_t : Tabs := (s16_C.map (mkCut true s16_Z),[],[[]],[1,3,4,6,7,8,9],[0,2,5,10,11,12,13,14,15])
+set_option maxHeartbeats 0 in
+theorem s16_tp : TabsP true s16_R s16_T s16_t := mkTabsP (cutsGood s16_Z_ok (by decide +kernel)) (by decide +kernel)
+def s16_PM : List Nat := [2,8,16,64,128,256,512]
+def s16_QM : List Nat := [1,4,32,1024,2048,4096,8192,16384,32768]
+def s16_C16 := toC16 s16_t.cuts
+def s16_K16 := toC16 (s16_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s16_cfg : DagCfg true s16_R s16_T s16_E s16_t 10 10 511 7 9 512 18049651735527937 (ofL [1152921504606846975,7]) s16_PM s16_QM s16_C16 s16_K16 := mkDagCfg s16_B s16_tp (by decide +kernel)
+def s16_P : List (List Nat) := [[1,6,2,5,0,4,9,13,7,10,11,12,3,8,19,35],[14,15,16,17,18,20,23,24,30,31,32,33,34,38,21,22],[25,26,27,28,29,36,37,39,40,41,42,43,44]]
+def s16_d_3 : List (List Nat) := [[70932776479359228,14757395258967641292,17361641481138401520,18422818335611355050],[14757395258967641292,17361641481138401520,18388477864458649392,18422818335611355050],[3684563667122271010,17361641481138401520,18384537154654240546,18422818335611355050],[1083695196212432650,3684563667122271010,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s16_l_3 : LevelN true s16_T 3 s16_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s16_P 1 [4]) s16_cfg (LevelN_nil true s16_T 2) rfl rfl (by decide +kernel)
+def s16_x_3 := toC16 s16_d_3
+theorem s16_n_3 : 4 = s16_d_3.length := rfl
+def s16_d_4 : List (List Nat) := [[1012762419733073422,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[66992066674950382,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,18085043209519168250,18229723555195321596,18374966859414961920],[3472328296227680304,12297829382473034410,14757395258967641292,18085043209519168250,18374966859414961920],[3617008641903833650,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[70369817935872250,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,15914838024376868060,17361641481138401520,18374966859414961920],[12297829382473034410,15914838024376868060,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18397485201154441040],[5787213827046133840,12297829382473034410,14757395258967641292,18229723555195321596,18374966859414961920],[3684563667122271010,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3684563667122271010,12297829382473034410,17361641481138401520,18374966859414961920],[1083695196212432650,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[14757395258967641292,17361641481138401520,18229723555195321596,18374966859414961920,18422818335611355050],[3472328296227680304,14757395258967641292,17361641481138401520,18374966859414961920,18422818335611355050],[14738254668489084040,17361641481138401520,18374966859414961920,18422818335611355050],[3684563667122271010,14757395258967641292,17361641481138401520,18374966859414961920,18422818335611355050],[3684563667122271010,17361641481138401520,18374966859414961920,18422818335611355050],[14757395258967641292,17339123139398922400,17361641481138401520,18374966859414961920,18422818335611355050],[1083695196212432650,14757395258967641292,17361641481138401520,18374966859414961920,18422818335611355050],[47851476196393130,14757395258967641292,17361641481138401520,18229723555195321596,18374966859414961920],[47851476196393130,3472328296227680304,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,17361641481138401520,18229723555195321596,18374966859414961920,18432388630850633676],[12297829382473034410,14757395258967641292,18229723555195321596,18374966859414961920,18442521884633399280],[67555025218437360,12297829382473034410,14757395258967641292,18229723555195321596,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18445899635894321148],[70932776479359228,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18388477864458649392],[3472328296227680304,12297829382473034410,14757395258967641292,18374966859414961920,18442521884633399280],[1084258154755919628,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14754017507706719424,17361641481138401520,18374966859414961920,18442521884633399280],[3688504376926679856,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3688504376926679856,12297829382473034410,17361641481138401520,18374966859414961920,18442521884633399280],[3688504376926679856,12297829382473034410,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,14770906264011328764,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s16_l_4 : LevelN true s16_T 4 s16_d_4 := levelStep_fast (nl := 4) (nx := s16_x_3) (decHints s16_P 62 [1369687082972224288,12183389452634432576,4662426350327578177,7163703296399012388,1635]) s16_cfg s16_l_3 s16_n_3 rfl (by decide +kernel)
+def s16_x_4 := toC16 s16_d_4
+theorem s16_n_4 : 35 = s16_d_4.length := rfl
+def s16_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17216961135462248174,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18085043209519168250,18374966859414961920],[5787213827046133840,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18422818335611355050],[14757395258967641292,17361641481138401520,18374966859414961920,18422818335611355050],[47851476196393130,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596,18374966859414961920],[3472328296227680304,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18432388630850633676],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18442521884633399280],[67555025218437360,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s16_l_5 : LevelN true s16_T 5 s16_d_5 := levelStep_fast (nl := 35) (nx := s16_x_4) (decHints s16_P 232 [2964775938319986688,8120027520637737505,2522603695309697827,83792682499083131,2314885531683528706,3076841604746580704,2068484012502033724,2168420282761745438,3160166957968007820,2314915127355630059,14065862396504955835,3697492684652089792,3698558977573239827,2179656466348452963,144417814781579569,18224999739159658690,2103218431356899597,77991778838712629]) s16_cfg s16_l_4 s16_n_4 rfl (by decide +kernel)
+def s16_x_5 := toC16 s16_d_5
+theorem s16_n_5 : 11 = s16_d_5.length := rfl
+def s16_d_6 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s16_l_6 : LevelN true s16_T 6 s16_d_6 := levelStep_fast (nl := 11) (nx := s16_x_5) (decHints s16_P 26 [7711771150533013648,12948151961059031857,26]) s16_cfg s16_l_5 s16_n_5 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s16_L : LowN true s16_R s16_T 7 := lowSearch s16_B s16_l_6 (by decide +kernel)
+
+
+end Bank128106
+
+namespace Bank128047
+def s8_T : Nat := 7378697629483820646
+def s8_R : List Nat := [0,1]
+def s8_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
+set_option maxHeartbeats 0 in
+theorem s8_B : baseOK s8_T s8_R s8_E = true := by decide +kernel
+def s8_Z : List SliceD := []
+theorem s8_Z_ok : ∀ s ∈ s8_Z, SliceProp true s8_R s8_T s := fun _ h => by cases h
+def s8_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s8_t : Tabs := (s8_C.map (mkCut true s8_Z),[],[[]],[1,2],[0,3])
+set_option maxHeartbeats 0 in
+theorem s8_tp : TabsP true s8_R s8_T s8_t := mkTabsP (cutsGood s8_Z_ok (by decide +kernel)) (by decide +kernel)
+def s8_PM : List Nat := s8_t.mts.map (Nat.pow 2)
+def s8_QM : List Nat := s8_t.xts.map (Nat.pow 2)
+def s8_C16 := toC16 s8_t.cuts
+def s8_K16 := toC16 (s8_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s8_cfg : DagCfg true s8_R s8_T s8_E s8_t 0 0 (Nat.pow 2 2 - 1) 2 2 (Nat.pow 2 2) (mkRep 2 2) (Nat.pow 2 4 - 1) s8_PM s8_QM s8_C16 s8_K16 := mkDagCfg s8_B s8_tp (by decide +kernel)
+def s8_P : List (List Nat) := []
+def s8_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s8_l_2 : LevelN true s8_T 2 s8_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s8_P 0 []) s8_cfg (LevelN_nil true s8_T 1) rfl rfl (by decide +kernel)
+def s8_x_2 := toC16 s8_d_2
+theorem s8_n_2 : 1 = s8_d_2.length := rfl
+set_option maxHeartbeats 0 in
+theorem s8_L : LowN true s8_R s8_T 3 := lowSearch s8_B s8_l_2 (by decide +kernel)
+
+def s9_T : Nat := 17795682518166861558
+def s9_R : List Nat := [0,1,2]
+def s9_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s9_B : baseOK s9_T s9_R s9_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s9_s_0 : SliceProp true s9_R s9_T (1085102592571150095,3,[0,1],false) := mkSlice (w := 0) s9_B s8_B s8_L (by decide +kernel)
+def s9_Z : List SliceD := [(1085102592571150095,3,[0,1],false)]
+theorem s9_Z_ok : ∀ s ∈ s9_Z, SliceProp true s9_R s9_T s := by
+  intro s hs
+  simp only [s9_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl
+  · exact s9_s_0
+def s9_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s9_t : Tabs := (s9_C.map (mkCut true s9_Z),[],[[]],[1,2,4,5,6,7],[0,3])
+set_option maxHeartbeats 0 in
+theorem s9_tp : TabsP true s9_R s9_T s9_t := mkTabsP (cutsGood s9_Z_ok (by decide +kernel)) (by decide +kernel)
+def s9_PM : List Nat := s9_t.mts.map (Nat.pow 2)
+def s9_QM : List Nat := s9_t.xts.map (Nat.pow 2)
+def s9_C16 := toC16 s9_t.cuts
+def s9_K16 := toC16 (s9_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s9_cfg : DagCfg true s9_R s9_T s9_E s9_t 1 1 (Nat.pow 2 2 - 1) 6 2 (Nat.pow 2 2) (mkRep 2 6) (Nat.pow 2 12 - 1) s9_PM s9_QM s9_C16 s9_K16 := mkDagCfg s9_B s9_tp (by decide +kernel)
+def s9_P : List (List Nat) := [[0]]
+def s9_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s9_l_3 : LevelN true s9_T 3 s9_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s9_P 2 [0x1e0]) s9_cfg (LevelN_nil true s9_T 2) rfl rfl (by decide +kernel)
+def s9_x_3 := toC16 s9_d_3
+theorem s9_n_3 : 1 = s9_d_3.length := rfl
+set_option maxHeartbeats 0 in
+theorem s9_L : LowN true s9_R s9_T 4 := lowSearch s9_B s9_l_3 (by decide +kernel)
+
+def s20_T : Nat := 16348879061405328098
+def s20_R : List Nat := [0,1,2]
+def s20_E : List (Nat × Nat × Nat) := [(0,0,1),(1,1,3),(2,2,6)]
+set_option maxHeartbeats 0 in
+theorem s20_B : baseOK s20_T s20_R s20_E = true := by decide +kernel
+def s20_Z : List SliceD := []
+theorem s20_Z_ok : ∀ s ∈ s20_Z, SliceProp true s20_R s20_T s := fun _ h => by cases h
+def s20_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s20_t : Tabs := (s20_C.map (mkCut true s20_Z),[],[[]],[1,5,6,7],[0,2,3,4])
+set_option maxHeartbeats 0 in
+theorem s20_tp : TabsP true s20_R s20_T s20_t := mkTabsP (cutsGood s20_Z_ok (by decide +kernel)) (by decide +kernel)
+def s20_PM : List Nat := s20_t.mts.map (Nat.pow 2)
+def s20_QM : List Nat := s20_t.xts.map (Nat.pow 2)
+def s20_C16 := toC16 s20_t.cuts
+def s20_K16 := toC16 (s20_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s20_cfg : DagCfg true s20_R s20_T s20_E s20_t 0 0 (Nat.pow 2 4 - 1) 4 4 (Nat.pow 2 4) (mkRep 4 4) (Nat.pow 2 16 - 1) s20_PM s20_QM s20_C16 s20_K16 := mkDagCfg s20_B s20_tp (by decide +kernel)
+def s20_P : List (List Nat) := []
+def s20_d_2 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s20_l_2 : LevelN true s20_T 2 s20_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s20_P 0 []) s20_cfg (LevelN_nil true s20_T 1) rfl rfl (by decide +kernel)
+def s20_x_2 := toC16 s20_d_2
+theorem s20_n_2 : 1 = s20_d_2.length := rfl
+set_option maxHeartbeats 0 in
+theorem s20_L : LowN true s20_R s20_T 3 := lowSearch s20_B s20_l_2 (by decide +kernel)
+
+def s31_T : Nat := 3182967604875373612
+def s31_R : List Nat := [0,1,2]
+def s31_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5)]
+set_option maxHeartbeats 0 in
+theorem s31_B : baseOK s31_T s31_R s31_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s31_s_0 : SliceProp true s31_R s31_T (12297829382473034410,3,[1,2],false) := mkSlice (w := 1) s31_B s8_B s8_L (by decide +kernel)
+def s31_Z : List SliceD := [(12297829382473034410,3,[1,2],false)]
+theorem s31_Z_ok : ∀ s ∈ s31_Z, SliceProp true s31_R s31_T s := by
+  intro s hs
+  simp only [s31_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl
+  · exact s31_s_0
+def s31_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s31_t : Tabs := (s31_C.map (mkCut true s31_Z),[],[[]],[2,3,5],[0,1,4,6,7])
+set_option maxHeartbeats 0 in
+theorem s31_tp : TabsP true s31_R s31_T s31_t := mkTabsP (cutsGood s31_Z_ok (by decide +kernel)) (by decide +kernel)
+def s31_PM : List Nat := s31_t.mts.map (Nat.pow 2)
+def s31_QM : List Nat := s31_t.xts.map (Nat.pow 2)
+def s31_C16 := toC16 s31_t.cuts
+def s31_K16 := toC16 (s31_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s31_cfg : DagCfg true s31_R s31_T s31_E s31_t 1 1 (Nat.pow 2 5 - 1) 3 5 (Nat.pow 2 5) (mkRep 5 3) (Nat.pow 2 15 - 1) s31_PM s31_QM s31_C16 s31_K16 := mkDagCfg s31_B s31_tp (by decide +kernel)
+def s31_P : List (List Nat) := [[0]]
+def s31_d_3 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s31_l_3 : LevelN true s31_T 3 s31_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s31_P 2 [0x1e0]) s31_cfg (LevelN_nil true s31_T 2) rfl rfl (by decide +kernel)
+def s31_x_3 := toC16 s31_d_3
+theorem s31_n_3 : 1 = s31_d_3.length := rfl
+set_option maxHeartbeats 0 in
+theorem s31_L : LowN true s31_R s31_T 4 := lowSearch s31_B s31_l_3 (by decide +kernel)
+
+def s32_T : Nat := 17162354156744011308
+def s32_R : List Nat := [0,1,2,3]
+def s32_E : List (Nat × Nat × Nat) := [(0,4,5),(1,0,2),(2,1,5),(3,1,9)]
+set_option maxHeartbeats 0 in
+theorem s32_B : baseOK s32_T s32_R s32_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s32_s_0 : SliceProp true s32_R s32_T (12297829382473034410,4,[1,2,3],false) := mkSlice (w := 1) s32_B s9_B s9_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s32_s_1 : SliceProp true s32_R s32_T (17361641481138401520,3,[0,1,3],false) := mkSlice (w := 4) s32_B s20_B s20_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s32_s_2 : SliceProp true s32_R s32_T (71777214294589695,4,[0,1,2],false) := mkSlice (w := 0) s32_B s31_B s31_L (by decide +kernel)
+def s32_Z : List SliceD := [(12297829382473034410,4,[1,2,3],false),(17361641481138401520,3,[0,1,3],false),(71777214294589695,4,[0,1,2],false)]
+theorem s32_Z_ok : ∀ s ∈ s32_Z, SliceProp true s32_R s32_T s := by
+  intro s hs
+  simp only [s32_Z, List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl
+  · exact s32_s_0
+  · exact s32_s_1
+  · exact s32_s_2
+def s32_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[]),(2,[]),(1,[]),(2,[(2,0,1)])]
+def s32_t : Tabs := (s32_C.map (mkCut true s32_Z),[],[[]],[2,3,5,9,10,11,13,14,15],[0,1,4,6,7,8,12])
+set_option maxHeartbeats 0 in
+theorem s32_tp : TabsP true s32_R s32_T s32_t := mkTabsP (cutsGood s32_Z_ok (by decide +kernel)) (by decide +kernel)
+def s32_PM : List Nat := s32_t.mts.map (Nat.pow 2)
+def s32_QM : List Nat := s32_t.xts.map (Nat.pow 2)
+def s32_C16 := toC16 s32_t.cuts
+def s32_K16 := toC16 (s32_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s32_cfg : DagCfg true s32_R s32_T s32_E s32_t 4 4 (Nat.pow 2 7 - 1) 9 7 (Nat.pow 2 7) (mkRep 7 9) (Nat.pow 2 63 - 1) s32_PM s32_QM s32_C16 s32_K16 := mkDagCfg s32_B s32_tp (by decide +kernel)
+def s32_P : List (List Nat) := [[0,5,1,4,3,6,2]]
+def s32_d_3 : List (List Nat) := [[0x2a2a2a2a2a2a2a2a,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff30ff30ff30ff30]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s32_l_3 : LevelN true s32_T 3 s32_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s32_P 0 []) s32_cfg (LevelN_nil true s32_T 2) rfl rfl (by decide +kernel)
+def s32_x_3 := toC16 s32_d_3
+theorem s32_n_3 : 2 = s32_d_3.length := rfl
+def s32_d_4 : List (List Nat) := [[0x2222222222222222,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[0x3030303030303030,0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00],[0xaaaaaaaaaaaaaaaa,0xc0c0c0c0c0c0c0c0,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s32_l_4 : LevelN true s32_T 4 s32_d_4 := levelStep_fast (nl := 2) (nx := s32_x_3) (decHints s32_P 8 [0x30214400]) s32_cfg (s32_l_3) s32_n_3 rfl (by decide +kernel)
+def s32_x_4 := toC16 s32_d_4
+theorem s32_n_4 : 3 = s32_d_4.length := rfl
+def s32_d_5 : List (List Nat) := [[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s32_l_5 : LevelN true s32_T 5 s32_d_5 := levelStep_fast (nl := 3) (nx := s32_x_4) (decHints s32_P 11 [0x7e216656e031e0]) s32_cfg (s32_l_4) s32_n_4 rfl (by decide +kernel)
+def s32_x_5 := toC16 s32_d_5
+theorem s32_n_5 : 1 = s32_d_5.length := rfl
+set_option maxHeartbeats 0 in
+theorem s32_L : LowN true s32_R s32_T 6 := lowSearch s32_B s32_l_5 (by decide +kernel)
+
+
+end Bank128047
+
+namespace Bank128201
+def s10_T : Nat := 5208492444341520456
+def s10_R : List Nat := [0,1,2]
+def s10_E : List (Nat × Nat × Nat) := [(0,2,3),(1,1,3),(2,2,6)]
+set_option maxHeartbeats 0 in
+theorem s10_B : baseOK s10_T s10_R s10_E = true := by decide +kernel
+def s10_Z : List SliceD := []
+theorem s10_Z_ok : ∀ s ∈ s10_Z, SliceProp true s10_R s10_T s := fun _ h => by cases h
+def s10_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s10_t : Tabs := (s10_C.map (mkCut true s10_Z),[],[[]],[3,6],[1,2,4,7])
+set_option maxHeartbeats 0 in
+theorem s10_tp : TabsP true s10_R s10_T s10_t := mkTabsP (cutsGood s10_Z_ok (by decide +kernel)) (by decide +kernel)
+def s10_PM : List Nat := [8,64]
+def s10_QM : List Nat := [2,4,16,128]
+def s10_C16 := toC16 s10_t.cuts
+def s10_K16 := toC16 (s10_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s10_cfg : DagCfg true s10_R s10_T s10_E s10_t 0 0 15 2 4 16 17 255 s10_PM s10_QM s10_C16 s10_K16 := mkDagCfg s10_B s10_tp (by decide +kernel)
+def s10_P : List (List Nat) := [[0,1,2,3]]
+def s10_d_1 : List (List Nat) := [[9838263505978427528,13889313184910721216],[868082074056920076,4919131752989213764]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s10_l_1 : LevelN true s10_T 1 s10_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s10_P 0 []) s10_cfg (LevelN_nil true s10_T 0) rfl rfl (by decide +kernel)
+def s10_x_1 := toC16 s10_d_1
+set_option maxHeartbeats 0 in
+theorem s10_n_1 : 2 = s10_d_1.length := by decide +kernel
+def s10_d_2 : List (List Nat) := [[9838263505978427528,14757395258967641292,17361641481138401520],[4919131752989213764,14757395258967641292,17361641481138401520],[12297829382473034410,13889313184910721216,14757395258967641292],[868082074056920076,12297829382473034410,14757395258967641292]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s10_l_2 : LevelN true s10_T 2 s10_d_2 := levelStep_fast (nl := 2) (nx := s10_x_1) (decHints s10_P 4 [4112]) s10_cfg s10_l_1 s10_n_1 rfl (by decide +kernel)
+def s10_x_2 := toC16 s10_d_2
+set_option maxHeartbeats 0 in
+theorem s10_n_2 : 4 = s10_d_2.length := by decide +kernel
+def s10_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s10_l_3 : LevelN true s10_T 3 s10_d_3 := levelStep_fast (nl := 4) (nx := s10_x_2) (decHints s10_P 4 [12816]) s10_cfg s10_l_2 s10_n_2 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s10_L : LowN true s10_R s10_T 4 := lowSearch s10_B s10_l_3 (by decide +kernel)
+
+def s11_T : Nat := 6365935209750747224
+def s11_R : List Nat := [0,1,2]
+def s11_E : List (Nat × Nat × Nat) := [(0,2,3),(1,1,3),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s11_B : baseOK s11_T s11_R s11_E = true := by decide +kernel
+def s11_Z : List SliceD := []
+theorem s11_Z_ok : ∀ s ∈ s11_Z, SliceProp true s11_R s11_T s := fun _ h => by cases h
+def s11_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s11_t : Tabs := (s11_C.map (mkCut true s11_Z),[],[[]],[3,4],[0,1,2,5,7])
+set_option maxHeartbeats 0 in
+theorem s11_tp : TabsP true s11_R s11_T s11_t := mkTabsP (cutsGood s11_Z_ok (by decide +kernel)) (by decide +kernel)
+def s11_PM : List Nat := [8,16]
+def s11_QM : List Nat := [1,2,4,32,128]
+def s11_C16 := toC16 s11_t.cuts
+def s11_K16 := toC16 (s11_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s11_cfg : DagCfg true s11_R s11_T s11_E s11_t 0 0 31 2 5 32 33 1023 s11_PM s11_QM s11_C16 s11_K16 := mkDagCfg s11_B s11_tp (by decide +kernel)
+def s11_P : List (List Nat) := [[0,1,2,3]]
+def s11_d_1 : List (List Nat) := [[12297829382473034410,17506321826814554866],[12153149036796881064,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s11_l_1 : LevelN true s11_T 1 s11_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s11_P 0 []) s11_cfg (LevelN_nil true s11_T 0) rfl rfl (by decide +kernel)
+def s11_x_1 := toC16 s11_d_1
+set_option maxHeartbeats 0 in
+theorem s11_n_1 : 2 = s11_d_1.length := by decide +kernel
+def s11_d_2 : List (List Nat) := [[9838263505978427528,12297829382473034410,17361641481138401520],[2459565876494606882,12297829382473034410,17361641481138401520],[12297829382473034410,17361641481138401520,18229723555195321596],[868082074056920076,12297829382473034410,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s11_l_2 : LevelN true s11_T 2 s11_d_2 := levelStep_fast (nl := 2) (nx := s11_x_1) (decHints s11_P 2 [16]) s11_cfg s11_l_1 s11_n_1 rfl (by decide +kernel)
+def s11_x_2 := toC16 s11_d_2
+set_option maxHeartbeats 0 in
+theorem s11_n_2 : 4 = s11_d_2.length := by decide +kernel
+def s11_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s11_l_3 : LevelN true s11_T 3 s11_d_3 := levelStep_fast (nl := 4) (nx := s11_x_2) (decHints s11_P 4 [12816]) s11_cfg s11_l_2 s11_n_2 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s11_L : LowN true s11_R s11_T 4 := lowSearch s11_B s11_l_3 (by decide +kernel)
+
+def s18_T : Nat := 3656978698491409088
+def s18_R : List Nat := [0,1,2,3]
+def s18_E : List (Nat × Nat × Nat) := [(0,8,9),(1,4,6),(2,2,6),(3,1,9)]
+set_option maxHeartbeats 0 in
+theorem s18_B : baseOK s18_T s18_R s18_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s18_s_0 : SliceProp true s18_R s18_T (6148914691236517205,4,[1,2,3],false) := mkSlice (w := 0) s18_B s10_B s10_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s18_s_1 : SliceProp true s18_R s18_T (12297829382473034410,4,[1,2,3],false) := mkSlice (w := 1) s18_B s11_B s11_L (by decide +kernel)
+def s18_Z : List SliceD := [(6148914691236517205,4,[1,2,3],false),(12297829382473034410,4,[1,2,3],false)]
+theorem s18_Z_ok : ∀ s ∈ s18_Z, SliceProp true s18_R s18_T s := by
+  intro s hs
+  unfold s18_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s18_s_0
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s18_s_1
+  exact absurd hs (by simp)
+def s18_C : List (Nat × List (Nat × Nat × Nat)) := [(1,[(2,0,1),(1,2,3)]),(1,[(1,1,2),(0,0,3)]),(1,[]),(0,[]),(0,[(0,0,1)]),(1,[(0,0,1)]),(1,[(2,0,1)]),(0,[(3,0,1)]),(0,[(0,1,2)]),(1,[(1,1,2)]),(1,[(2,1,2)]),(0,[(2,1,2)])]
+def s18_t : Tabs := (s18_C.map (mkCut true s18_Z),[],[[]],[6,7,9,12],[0,1,2,3,4,5,8,10,11,14,15])
+set_option maxHeartbeats 0 in
+theorem s18_tp : TabsP true s18_R s18_T s18_t := mkTabsP (cutsGood s18_Z_ok (by decide +kernel)) (by decide +kernel)
+def s18_PM : List Nat := [64,128,512,4096]
+def s18_QM : List Nat := [1,2,4,8,16,32,256,1024,2048,16384,32768]
+def s18_C16 := toC16 s18_t.cuts
+def s18_K16 := toC16 (s18_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s18_cfg : DagCfg true s18_R s18_T s18_E s18_t 12 12 2047 4 11 2048 8594130945 17592186044415 s18_PM s18_QM s18_C16 s18_K16 := mkDagCfg s18_B s18_tp (by decide +kernel)
+def s18_P : List (List Nat) := [[3,2,18,12,13,14,15,16,17,19,20,0,1,4,5,6],[7,8,9,10,11,21,22,23]]
+def s18_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18378344610675883788],[12297829382473034410,14757395258967641292,17361641481138401520,17510262536618963712],[12297829382473034410,14757395258967641292,18226345803934399728,18374966859414961920],[3526372316402430192,12297829382473034410,14757395258967641292,18374966859414961920],[12297829382473034410,14757395258967641292,17348130476094714048,18374966859414961920],[1084258154755919628,12297829382473034410,14757395258967641292,18374966859414961920],[57421771435671756,3674993371882992384,12297829382473034410,17361641481138401520],[12297829382473034410,14754017507706719424,17361641481138401520,18374966859414961920],[3688504376926679856,12297829382473034410,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s18_l_3 : LevelN true s18_T 3 s18_d_3 := levelStep_fast (nl := 0) (nx := []) (decHints s18_P 2 [6923]) s18_cfg (LevelN_nil true s18_T 2) rfl rfl (by decide +kernel)
+def s18_x_3 := toC16 s18_d_3
+set_option maxHeartbeats 0 in
+theorem s18_n_3 : 9 = s18_d_3.length := by decide +kernel
+def s18_d_4 : List (List Nat) := [[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596,18374966859414961920],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3472328296227680304,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14699973487531969536,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18432388630850633676],[57421771435671756,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3674993371882992384,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17294086455919964160,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18442521884633399280],[67555025218437360,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[1080880403494997760,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s18_l_4 : LevelN true s18_T 4 s18_d_4 := levelStep_fast (nl := 9) (nx := s18_x_3) (decHints s18_P 42 [93241888885910273,2378465232812310875,11208053923279235841,16]) s18_cfg s18_l_3 s18_n_3 rfl (by decide +kernel)
+def s18_x_4 := toC16 s18_d_4
+set_option maxHeartbeats 0 in
+theorem s18_n_4 : 12 = s18_d_4.length := by decide +kernel
+def s18_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s18_l_5 : LevelN true s18_T 5 s18_d_5 := levelStep_fast (nl := 12) (nx := s18_x_4) (decHints s18_P 21 [8526494274335670528,875026950440]) s18_cfg s18_l_4 s18_n_4 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s18_L : LowN true s18_R s18_T 6 := lowSearch s18_B s18_l_5 (by decide +kernel)
+
+
+end Bank128201
+
+namespace Bank127621
+def s23_T : Nat := 13599952493558414524
+def s23_R : List Nat := [0,1,2]
+def s23_E : List (Nat × Nat × Nat) := [(0,6,7),(1,0,2),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s23_B : baseOK s23_T s23_R s23_E = true := by decide +kernel
+def s23_Z : List SliceD := []
+theorem s23_Z_ok : ∀ s ∈ s23_Z, SliceProp true s23_R s23_T s := fun _ h => by cases h
+def s23_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s23_t : Tabs := (s23_C.map (mkCut true s23_Z),[],[[1],[]],[2,3,4,5,7],[0,1,6])
+set_option maxHeartbeats 0 in
+theorem s23_tp : TabsP true s23_R s23_T s23_t := mkTabsP (cutsGood s23_Z_ok (by decide)) (by decide +kernel)
+def s23_PM : List Nat := [4,8,16,32,128]
+def s23_QM : List Nat := [1,2,64]
+def s23_C16 := toC16 s23_t.cuts
+def s23_K16 := toC16 (s23_t.kws.map mkKwM)
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s23_cfg : DagCfg true s23_R s23_T s23_E s23_t 0 0 7 5 3 8 4681 32767 s23_PM s23_QM s23_C16 s23_K16 := mkDagCfg s23_B s23_tp (by decide +kernel)
+def s23_P : List (List Nat) := [[0,2,3,1]]
+def s23_d_1 : List (List Nat) := [[5497853135693827148,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s23_l_1 : LevelN true s23_T 1 s23_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s23_P 0 []) s23_cfg (LevelN_nil true s23_T 0) rfl rfl (by decide +kernel)
+def s23_x_1 := toC16 s23_d_1
+theorem s23_n_1 : 1 = s23_d_1.length := rfl
+def s23_d_2 : List (List Nat) := [[9838263505978427528,14757395258967641292,17361641481138401520],[4919131752989213764,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s23_l_2 : LevelN true s23_T 2 s23_d_2 := levelStep_fast (nl := 1) (nx := s23_x_1) (decHints s23_P 1 [0]) s23_cfg s23_l_1 s23_n_1 rfl (by decide +kernel)
+def s23_x_2 := toC16 s23_d_2
+theorem s23_n_2 : 2 = s23_d_2.length := rfl
+def s23_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s23_l_3 : LevelN true s23_T 3 s23_d_3 := levelStep_fast (nl := 2) (nx := s23_x_2) (decHints s23_P 4 [12321]) s23_cfg s23_l_2 s23_n_2 rfl (by decide +kernel)
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s23_L : LowN true s23_R s23_T 4 := lowSearch s23_B s23_l_3 (by decide +kernel)
+
+def s24_T : Nat := 8305890350606873412
+def s24_R : List Nat := [0,1,2,3]
+def s24_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,10,14),(3,0,8)]
+set_option maxHeartbeats 0 in
+theorem s24_B : baseOK s24_T s24_R s24_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s24_s_0 : SliceProp true s24_R s24_T (6148914691236517205,4,[2,1,3],false) := mkSlice (w := 0) s24_B s23_B s23_L (by decide +kernel)
+def s24_Z : List SliceD := [(6148914691236517205,4,[2,1,3],false)]
+theorem s24_Z_ok : ∀ s ∈ s24_Z, SliceProp true s24_R s24_T s := by
+  intro s hs
+  unfold s24_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s24_s_0
+  exact absurd hs (by simp)
+def s24_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s24_t : Tabs := (s24_C.map (mkCut true s24_Z),[],[],[2,8,13,14],[0,3,5,10,15])
+set_option maxHeartbeats 0 in
+theorem s24_tp : TabsP true s24_R s24_T s24_t := mkTabsP (cutsGood s24_Z_ok (by decide +kernel)) (by decide +kernel)
+def s24_PM : List Nat := [4,256,8192,16384]
+def s24_QM : List Nat := [1,8,32,1024,32768]
+def s24_C16 := toC16 s24_t.cuts
+def s24_K16 := toC16 (s24_t.kws.map mkKwM)
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s24_cfg : DagCfg true s24_R s24_T s24_E s24_t 1 1 31 4 5 32 33825 1048575 s24_PM s24_QM s24_C16 s24_K16 := mkDagCfg s24_B s24_tp (by decide +kernel)
+def s24_P : List (List Nat) := [[0]]
+def s24_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s24_l_4 : LevelN true s24_T 4 s24_d_4 := levelStep_fast (nl := 0) (nx := []) (decHints s24_P 2 [1504]) s24_cfg (LevelN_nil true s24_T 3) rfl rfl (by decide +kernel)
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s24_L : LowN true s24_R s24_T 5 := lowSearch s24_B s24_l_4 (by decide +kernel)
+
+def s26_T : Nat := 8320245574422459204
+def s26_R : List Nat := [0,1,2,3,4]
+def s26_E : List (Nat × Nat × Nat) := [(0,2,3),(1,0,2),(2,10,14),(3,0,8),(4,0,16)]
+set_option maxHeartbeats 0 in
+theorem s26_B : baseOK s26_T s26_R s26_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s26_s_0 : SliceProp true s26_R s26_T (281470681808895,5,[0,1,2,3],false) := mkSlice (w := 0) s26_B s24_B s24_L (by decide +kernel)
+def s26_Z : List SliceD := [(281470681808895,5,[0,1,2,3],false)]
+theorem s26_Z_ok : ∀ s ∈ s26_Z, SliceProp true s26_R s26_T s := by
+  intro s hs
+  unfold s26_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s26_s_0
+  exact absurd hs (by simp)
+def s26_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s26_t : Tabs := (s26_C.map (mkCut true s26_Z),[],[],[2,8,13,14,16,18,21,22,30],[0,3,5,10,15,23,26])
+set_option maxHeartbeats 0 in
+theorem s26_tp : TabsP true s26_R s26_T s26_t := mkTabsP (cutsGood s26_Z_ok (by decide +kernel)) (by decide +kernel)
+def s26_PM : List Nat := [4,256,8192,16384,65536,262144,2097152,4194304,1073741824]
+def s26_QM : List Nat := [1,8,32,1024,32768,8388608,67108864]
+def s26_C16 := toC16 s26_t.cuts
+def s26_K16 := toC16 (s26_t.kws.map mkKwM)
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s26_cfg : DagCfg true s26_R s26_T s26_E s26_t 1 1 127 9 7 128 72624976668147841 9223372036854775807 s26_PM s26_QM s26_C16 s26_K16 := mkDagCfg s26_B s26_tp (by decide +kernel)
+def s26_P : List (List Nat) := [[0]]
+def s26_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18446462603027742720]]
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem s26_l_5 : LevelN true s26_T 5 s26_d_5 := levelStep_fast (nl := 0) (nx := []) (decHints s26_P 2 [2528]) s26_cfg (LevelN_nil true s26_T 4) rfl rfl (by decide +kernel)
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s26_L : LowN true s26_R s26_T 6 := lowSearch s26_B s26_l_5 (by decide +kernel)
+
+
+end Bank127621
+
+namespace Bank127672
+def s0_T : Nat := 1736164148113840152
+def s0_R : List Nat := [0,1,2]
+def s0_E : List (Nat × Nat × Nat) := [(0,2,3),(1,1,3),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s0_B : baseOK s0_T s0_R s0_E = true := by decide +kernel
+def s0_Z : List SliceD := []
+theorem s0_Z_ok : ∀ s ∈ s0_Z, SliceProp true s0_R s0_T s := fun _ h => by cases h
+def s0_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s0_t : Tabs := (s0_C.map (mkCut true s0_Z),[],[[]],[3,4],[0,1,2,5,6,7])
+set_option maxHeartbeats 0 in
+theorem s0_tp : TabsP true s0_R s0_T s0_t := mkTabsP (cutsGood s0_Z_ok (by decide +kernel)) (by decide +kernel)
+def s0_PM : List Nat := [8,16]
+def s0_QM : List Nat := [1,2,4,32,64,128]
+def s0_C16 := toC16 s0_t.cuts
+def s0_K16 := toC16 (s0_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s0_cfg : DagCfg true s0_R s0_T s0_E s0_t 0 0 63 2 6 64 65 4095 s0_PM s0_QM s0_C16 s0_K16 := mkDagCfg s0_B s0_tp (by decide +kernel)
+def s0_P : List (List Nat) := [[0,9,1,2,3,4,5,6,7,8,10,11,14,12,13]]
+def s0_d_2 : List (List Nat) := [[9838263505978427528,17216961135462248174,17361641481138401520],[12297829382473034410,14757395258967641292,17506321826814554866],[12297829382473034410,14757395258967641292,15046755950319947984],[12297829382473034410,14757395258967641292,17651002172490708212],[12297829382473034410,12731870419501494448,14757395258967641292],[12297829382473034410,17072280789786094828,17361641481138401520],[5497853135693827148,12297829382473034410,17361641481138401520],[12297829382473034410,14468034567615334600,17361641481138401520],[3617008641903833650,12297829382473034410,17361641481138401520],[723401728380766730,5787213827046133840,14757395258967641292],[14757395258967641292,16927600444109941482,17361641481138401520],[3038287259199220266,14757395258967641292,17361641481138401520],[12153149036796881064,14757395258967641292,17361641481138401520],[6076574518398440532,14757395258967641292,17361641481138401520],[868082074056920076,3472328296227680304,12297829382473034410]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s0_l_2 : LevelN true s0_T 2 s0_d_2 := levelStep_fast (nl := 0) (nx := []) (decHints s0_P 0 []) s0_cfg (LevelN_nil true s0_T 1) rfl rfl (by decide +kernel)
+def s0_x_2 := toC16 s0_d_2
+theorem s0_n_2 : 15 = s0_d_2.length := rfl
+def s0_d_3 : List (List Nat) := [[9838263505978427528,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17216961135462248174,17361641481138401520],[2459565876494606882,12297829382473034410,14757395258967641292,17361641481138401520],[4919131752989213764,12297829382473034410,14757395258967641292,17361641481138401520],[11574427654092267680,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18085043209519168250],[723401728380766730,12297829382473034410,14757395258967641292,17361641481138401520],[5787213827046133840,12297829382473034410,14757395258967641292,17361641481138401520],[12297829382473034410,13889313184910721216,14757395258967641292,17361641481138401520],[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596],[868082074056920076,12297829382473034410,14757395258967641292,17361641481138401520],[3472328296227680304,12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s0_l_3 : LevelN true s0_T 3 s0_d_3 := levelStep_fast (nl := 15) (nx := s0_x_2) (decHints s0_P 17 [12734510242861429262,28423090]) s0_cfg s0_l_2 s0_n_2 rfl (by decide +kernel)
+def s0_x_3 := toC16 s0_d_3
+theorem s0_n_3 : 12 = s0_d_3.length := rfl
+def s0_d_4 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s0_l_4 : LevelN true s0_T 4 s0_d_4 := levelStep_fast (nl := 12) (nx := s0_x_3) (decHints s0_P 12 [204618808509216]) s0_cfg s0_l_3 s0_n_3 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s0_L : LowN true s0_R s0_T 5 := lowSearch s0_B s0_l_4 (by decide +kernel)
+
+def s1_T : Nat := 1880844493789993498
+def s1_R : List Nat := [0,1,2]
+def s1_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,0,4)]
+set_option maxHeartbeats 0 in
+theorem s1_B : baseOK s1_T s1_R s1_E = true := by decide +kernel
+def s1_Z : List SliceD := []
+theorem s1_Z_ok : ∀ s ∈ s1_Z, SliceProp true s1_R s1_T s := fun _ h => by cases h
+def s1_C : List (Nat × List (Nat × Nat × Nat)) := []
+def s1_t : Tabs := (s1_C.map (mkCut true s1_Z),[],[[]],[1,3,4],[0,2,5,6,7])
+set_option maxHeartbeats 0 in
+theorem s1_tp : TabsP true s1_R s1_T s1_t := mkTabsP (cutsGood s1_Z_ok (by decide +kernel)) (by decide +kernel)
+def s1_PM : List Nat := [2,8,16]
+def s1_QM : List Nat := [1,4,32,64,128]
+def s1_C16 := toC16 s1_t.cuts
+def s1_K16 := toC16 (s1_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s1_cfg : DagCfg true s1_R s1_T s1_E s1_t 0 0 31 3 5 32 1057 32767 s1_PM s1_QM s1_C16 s1_K16 := mkDagCfg s1_B s1_tp (by decide +kernel)
+def s1_P : List (List Nat) := [[0,1,2,3]]
+def s1_d_1 : List (List Nat) := [[12297829382473034410,12731870419501494448],[16927600444109941482,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s1_l_1 : LevelN true s1_T 1 s1_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s1_P 0 []) s1_cfg (LevelN_nil true s1_T 0) rfl rfl (by decide +kernel)
+def s1_x_1 := toC16 s1_d_1
+theorem s1_n_1 : 2 = s1_d_1.length := rfl
+def s1_d_2 : List (List Nat) := [[12297829382473034410,17216961135462248174,17361641481138401520],[4919131752989213764,12297829382473034410,17361641481138401520],[12297829382473034410,13889313184910721216,17361641481138401520],[3472328296227680304,12297829382473034410,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s1_l_2 : LevelN true s1_T 2 s1_d_2 := levelStep_fast (nl := 2) (nx := s1_x_1) (decHints s1_P 2 [16]) s1_cfg s1_l_1 s1_n_1 rfl (by decide +kernel)
+def s1_x_2 := toC16 s1_d_2
+theorem s1_n_2 : 4 = s1_d_2.length := rfl
+def s1_d_3 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s1_l_3 : LevelN true s1_T 3 s1_d_3 := levelStep_fast (nl := 4) (nx := s1_x_2) (decHints s1_P 4 [12816]) s1_cfg s1_l_2 s1_n_2 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s1_L : LowN true s1_R s1_T 4 := lowSearch s1_B s1_l_3 (by decide +kernel)
+
+def s7_T : Nat := 137924843154309610
+def s7_R : List Nat := [0,1,2,3]
+def s7_E : List (Nat × Nat × Nat) := [(0,0,1),(1,4,6),(2,2,6),(3,0,8)]
+set_option maxHeartbeats 0 in
+theorem s7_B : baseOK s7_T s7_R s7_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s7_s_0 : SliceProp true s7_R s7_T (6148914691236517205,5,[1,2,3],false) := mkSlice (w := 0) s7_B s0_B s0_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s7_s_1 : SliceProp true s7_R s7_T (1085102592571150095,4,[0,1,3],false) := mkSlice (w := 0) s7_B s1_B s1_L (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s7_s_2 : SliceProp true s7_R s7_T (3689348814741910323,4,[0,2,3],false) := mkSlice (w := 0) s7_B s1_B s1_L (by decide +kernel)
+def s7_Z : List SliceD := [(6148914691236517205,5,[1,2,3],false),(1085102592571150095,4,[0,1,3],false),(3689348814741910323,4,[0,2,3],false)]
+theorem s7_Z_ok : ∀ s ∈ s7_Z, SliceProp true s7_R s7_T s := by
+  intro s hs
+  unfold s7_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s7_s_0
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s7_s_1
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s7_s_2
+  exact absurd hs (by simp)
+def s7_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[]),(1,[]),(2,[]),(0,[(1,0,1)]),(0,[(1,0,2)]),(0,[(3,0,2)]),(1,[(3,1,2)]),(0,[(1,1,2)]),(0,[(3,1,2)]),(2,[(3,1,2)]),(1,[(0,1,2)])]
+def s7_t : Tabs := (s7_C.map (mkCut true s7_Z),[],[[]],[1,3,5,6,7,8],[0,2,4,9,10,11,12,13,14,15])
+set_option maxHeartbeats 0 in
+theorem s7_tp : TabsP true s7_R s7_T s7_t := mkTabsP (cutsGood s7_Z_ok (by decide +kernel)) (by decide +kernel)
+def s7_PM : List Nat := [2,8,32,64,128,256]
+def s7_QM : List Nat := [1,4,16,512,1024,2048,4096,8192,16384,32768]
+def s7_C16 := toC16 s7_t.cuts
+def s7_K16 := toC16 (s7_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s7_cfg : DagCfg true s7_R s7_T s7_E s7_t 11 11 1023 6 10 1024 1127000493261825 1152921504606846975 s7_PM s7_QM s7_C16 s7_K16 := mkDagCfg s7_B s7_tp (by decide +kernel)
+def s7_P : List (List Nat) := [[1,2,0,6,9,11,12,4,5,7,8,13,14,17,3,16],[27,15,18,19,10,20,21,22,23,24,25,26,28]]
+def s7_d_1 : List (List Nat) := [[18368774315436605162,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s7_l_1 : LevelN true s7_T 1 s7_d_1 := levelStep_fast (nl := 0) (nx := []) (decHints s7_P 0 []) s7_cfg (LevelN_nil true s7_T 0) rfl rfl (by decide +kernel)
+def s7_x_1 := toC16 s7_d_1
+theorem s7_n_1 : 1 = s7_d_1.length := rfl
+def s7_d_2 : List (List Nat) := [[13889313184910721216,18350759642045021866,18374966859414961920],[361419384918639876,17216961135462248174,18374966859414961920],[1229501458975559952,18085043209519168250,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s7_l_2 : LevelN true s7_T 2 s7_d_2 := levelStep_fast (nl := 1) (nx := s7_x_1) (decHints s7_P 1 [5]) s7_cfg s7_l_1 s7_n_1 rfl (by decide +kernel)
+def s7_x_2 := toC16 s7_d_2
+theorem s7_n_2 : 3 = s7_d_2.length := rfl
+def s7_d_3 : List (List Nat) := [[14757395258967641292,17361641481138401520,18350759642045021866,18374966859414961920],[14757395258967641292,18080539541171272426,18374966859414961920,18432388630850633676],[12297829382473034410,12659248767391674286,14757395258967641292,18374966859414961920],[361419384918639876,12297829382473034410,14757395258967641292,18374966859414961920],[1084258154755919628,12297829382473034410,17216961135462248174,18374966859414961920],[17215835218375274218,17361641481138401520,18374966859414961920,18442521884633399280],[12297829382473034410,13527330841448594362,17361641481138401520,18374966859414961920],[1229501458975559952,12297829382473034410,17361641481138401520,18374966859414961920],[3688504376926679856,12297829382473034410,18085043209519168250,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s7_l_3 : LevelN true s7_T 3 s7_d_3 := levelStep_fast (nl := 3) (nx := s7_x_2) (decHints s7_P 7 [2964612661]) s7_cfg s7_l_2 s7_n_2 rfl (by decide +kernel)
+def s7_x_3 := toC16 s7_d_3
+theorem s7_n_3 : 9 = s7_d_3.length := rfl
+def s7_d_4 : List (List Nat) := [[12297829382473034410,17361641481138401520,18229723555195321596,18374966859414961920,18432388630850633676],[12297829382473034410,14757395258967641292,18229723555195321596,18374966859414961920,18442521884633399280],[12297829382473034410,14757395258967641292,17361641481138401520,18158790778715962368,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18445899635894321148],[70932776479359228,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[216176080698999552,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3674993371882992384,12297829382473034410,17361641481138401520,18374966859414961920,18432388630850633676],[12297829382473034410,14757395258967641292,17348130476094714048,18374966859414961920,18432388630850633676],[1084258154755919628,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[1084258154755919628,12297829382473034410,14757395258967641292,18374966859414961920,18432388630850633676],[1084258154755919628,12297829382473034410,14757395258967641292,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,17577817561837401072,18374966859414961920],[12297829382473034410,14754017507706719424,17361641481138401520,18374966859414961920,18442521884633399280],[3688504376926679856,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[3688504376926679856,12297829382473034410,17361641481138401520,18374966859414961920,18442521884633399280],[3688504376926679856,12297829382473034410,17361641481138401520,18374966859414961920],[1080880403494997760,12297829382473034410,14757395258967641292,18374966859414961920,18442521884633399280],[12297829382473034410,14757395258967641292,14973571339666640844,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s7_l_4 : LevelN true s7_T 4 s7_d_4 := levelStep_fast (nl := 9) (nx := s7_x_3) (decHints s7_P 34 [7134619973286433024,1455985695757742147,292117248811]) s7_cfg s7_l_3 s7_n_3 rfl (by decide +kernel)
+def s7_x_4 := toC16 s7_d_4
+theorem s7_n_4 : 18 = s7_d_4.length := rfl
+def s7_d_5 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18229723555195321596,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18432388630850633676],[3674993371882992384,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920],[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18442521884633399280],[1080880403494997760,12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s7_l_5 : LevelN true s7_T 5 s7_d_5 := levelStep_fast (nl := 18) (nx := s7_x_4) (decHints s7_P 113 [1216036923886514491,13164497457368879328,1347105527995789684,1998112451199479851,1226312462965573665,2309943168355895320,18152622178629085481,3072018286757601292,4117535135150529,23300]) s7_cfg s7_l_4 s7_n_4 rfl (by decide +kernel)
+def s7_x_5 := toC16 s7_d_5
+theorem s7_n_5 : 5 = s7_d_5.length := rfl
+def s7_d_6 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s7_l_6 : LevelN true s7_T 6 s7_d_6 := levelStep_fast (nl := 5) (nx := s7_x_5) (decHints s7_P 13 [12689737136883192046,6]) s7_cfg s7_l_5 s7_n_5 rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s7_L : LowN true s7_R s7_T 7 := lowSearch s7_B s7_l_6 (by decide +kernel)
+
+def s23_T : Nat := 8988138191974058
+def s23_R : List Nat := [0,1,2,3,4]
+def s23_E : List (Nat × Nat × Nat) := [(0,0,1),(1,8,10),(2,17,21),(3,2,10),(4,0,16)]
+set_option maxHeartbeats 0 in
+theorem s23_B : baseOK s23_T s23_R s23_E = true := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem s23_s_0 : SliceProp true s23_R s23_T (17361641481138401520,7,[0,1,3,4],false) := mkSlice (w := 4) s23_B s7_B s7_L (by decide +kernel)
+def s23_Z : List SliceD := [(17361641481138401520,7,[0,1,3,4],false)]
+theorem s23_Z_ok : ∀ s ∈ s23_Z, SliceProp true s23_R s23_T s := by
+  intro s hs
+  unfold s23_Z at hs
+  rcases List.mem_cons.mp hs with rfl | hs
+  · exact s23_s_0
+  exact absurd hs (by simp)
+def s23_C : List (Nat × List (Nat × Nat × Nat)) := [(0,[])]
+def s23_t : Tabs := (s23_C.map (mkCut true s23_Z),[],[[]],[1,3,5,7,9,10,11,13,14,15,16,17,18,19,20],[0,2,4,6,8,12,21,22,23,24,25,26,27,28,29,30,31])
+set_option maxHeartbeats 0 in
+theorem s23_tp : TabsP true s23_R s23_T s23_t := mkTabsP (cutsGood s23_Z_ok (by decide +kernel)) (by decide +kernel)
+def s23_PM : List Nat := [2,8,32,128,512,1024,2048,8192,16384,32768,65536,131072,262144,524288,1048576]
+def s23_QM : List Nat := [1,4,16,64,256,4096,2097152,4194304,8388608,16777216,33554432,67108864,134217728,268435456,536870912,1073741824,2147483648]
+def s23_C16 := toC16 s23_t.cuts
+def s23_K16 := toC16 (s23_t.kws.map mkKwM)
+set_option maxHeartbeats 0 in
+theorem s23_cfg : DagCfg true s23_R s23_T s23_E s23_t 1 1 131071 15 17 131072 (ofL [2251816993685505,576465150383489280,1125908496842752,288232575191744640,0]) (ofL [1152921504606846975,1152921504606846975,1152921504606846975,1152921504606846975,32767]) s23_PM s23_QM s23_C16 s23_K16 := mkDagCfg s23_B s23_tp (by decide +kernel)
+def s23_P : List (List Nat) := [[0]]
+def s23_d_7 : List (List Nat) := [[12297829382473034410,14757395258967641292,17361641481138401520,18374966859414961920,18446462603027742720]]
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+theorem s23_l_7 : LevelN true s23_T 7 s23_d_7 := levelStep_fast (nl := 0) (nx := []) (decHints s23_P 1 [7678]) s23_cfg (LevelN_nil true s23_T 6) rfl rfl (by decide +kernel)
+set_option maxHeartbeats 0 in
+theorem s23_L : LowN true s23_R s23_T 8 := lowSearch s23_B s23_l_7 (by decide +kernel)
+
+
+end Bank127672
+
 namespace Bank127577
 def s0_T : Nat := 14612714913291487946
 def s0_R : List Nat := [0,1,2]
@@ -6117,24 +5495,24 @@ private theorem rootKnown {R : List Nat} {v : Wire Row} {j : Nat} (flip : Bool) 
 private theorem rootConst {R : List Nat} {v : Wire Row} (b : Bool) (h : ∀ r, v r = b) : Available true ((rootsW R).map observe) v := Or.inr (Or.inl ⟨b, funext h⟩)
 
 namespace Map0
-private def row (y : Row) : Row := ([32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45,32,33,36,37,40,41,44,45] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([4, 5, 0, 1, 12, 13, 8, 9, 36, 37, 32, 33, 44, 45, 40, 41, 4, 5, 0, 1, 12, 13, 8, 9, 36, 37, 32, 33, 44, 45, 40, 41, 4, 5, 0, 1, 12, 13, 8, 9, 36, 37, 32, 33, 44, 45, 40, 41, 4, 5, 0, 1, 12, 13, 8, 9, 36, 37, 32, 33, 44, 45, 40, 41] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank126260.s2_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+private theorem found : supply true ((rootsW Bank127986.s18_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
   · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
   · exact rootConst false (by decide +kernel)
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
   · exact rootConst false (by decide +kernel)
-  · exact rootConst true (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294136348672,5,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank126260.s2_L Bank126260.s2_B row
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294136361779,6,[0,1,2,3,4,5],false) := by
+  apply signedSlice Bank127986.s18_L Bank127986.s18_B row
   · decide +kernel
   · exact found
   · apply Or.inl
@@ -6143,7 +5521,7 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294136348672,5,[0,1,2
     decide +kernel
 end Map0
 namespace Map1
-private def row (y : Row) : Row := ([51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15,51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15,51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15,51,19,59,27,55,23,63,31,35,3,43,11,39,7,47,15] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15, 51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15, 51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15, 51, 19, 59, 27, 55, 23, 63, 31, 35, 3, 43, 11, 39, 7, 47, 15] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem found : supply true ((rootsW Bank129435.s25_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
@@ -6169,85 +5547,7 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (9838263505978427528,6,[
     decide +kernel
 end Map1
 namespace Map2
-private def row (y : Row) : Row := ([21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34,21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34,21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34,21,20,7,6,53,52,39,38,17,16,3,2,49,48,35,34] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128517.s21_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootConst false (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (14356099988914380,5,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank128517.s21_L Bank128517.s21_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inr
-    funext r
-    revert r
-    decide +kernel
-end Map2
-namespace Map3
-private def row (y : Row) : Row := ([24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6,24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6,24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6,24,28,26,30,16,20,18,22,8,12,10,14,0,4,2,6] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootConst false (by decide +kernel)
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootConst false (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1431655765,5,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank128077.s14_L Bank128077.s14_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inl
-    funext r
-    revert r
-    decide +kernel
-end Map3
-namespace Map4
-private def row (y : Row) : Row := ([40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19,40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19,40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19,40,41,8,9,58,59,26,27,32,33,0,1,50,51,18,19] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128885.s34_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootConst false (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (868072139797562115,5,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank128885.s34_L Bank128885.s34_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inl
-    funext r
-    revert r
-    decide +kernel
-end Map4
-namespace Map5
-private def row (y : Row) : Row := ([61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2,61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2,61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2,61,62,21,22,57,58,17,18,45,46,5,6,41,42,1,2] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2, 61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2, 61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2, 61, 62, 21, 22, 57, 58, 17, 18, 45, 46, 5, 6, 41, 42, 1, 2] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem found : supply true ((rootsW Bank126940.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
@@ -6271,26 +5571,104 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (7349986742061367398,8,[
     funext r
     revert r
     decide +kernel
-end Map5
-namespace Map6
-private def row (y : Row) : Row := ([18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45,18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45,18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45,18,48,19,49,6,36,7,37,26,56,27,57,14,44,15,45] : List (Fin 64)).getD y.val 0
+end Map2
+namespace Map3
+private def row (y : Row) : Row := ([21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34, 21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34, 21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34, 21, 20, 7, 6, 53, 52, 39, 38, 17, 16, 3, 2, 49, 48, 35, 34] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128474.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+private theorem found : supply true ((rootsW Bank128517.s21_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (14356099988914380,5,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank128517.s21_L Bank128517.s21_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inr
+    funext r
+    revert r
+    decide +kernel
+end Map3
+namespace Map4
+private def row (y : Row) : Row := ([56, 60, 58, 62, 48, 52, 50, 54, 40, 44, 42, 46, 32, 36, 34, 38, 56, 60, 58, 62, 48, 52, 50, 54, 40, 44, 42, 46, 32, 36, 34, 38, 56, 60, 58, 62, 48, 52, 50, 54, 40, 44, 42, 46, 32, 36, 34, 38, 56, 60, 58, 62, 48, 52, 50, 54, 40, 44, 42, 46, 32, 36, 34, 38] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (6148914689804861440,5,[0,1,2,3,4,5],false) := by
+  apply signedSlice Bank128077.s14_L Bank128077.s14_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inl
+    funext r
+    revert r
+    decide +kernel
+end Map4
+namespace Map5
+private def row (y : Row) : Row := ([51, 49, 50, 48, 39, 37, 38, 36, 59, 57, 58, 56, 47, 45, 46, 44, 51, 49, 50, 48, 39, 37, 38, 36, 59, 57, 58, 56, 47, 45, 46, 44, 51, 49, 50, 48, 39, 37, 38, 36, 59, 57, 58, 56, 47, 45, 46, 44, 51, 49, 50, 48, 39, 37, 38, 36, 59, 57, 58, 56, 47, 45, 46, 44] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank127886.s26_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
   · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
   · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217070189962641600,7,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank128474.s6_L Bank128474.s6_B row
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1085350948802396160,6,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank127886.s26_L Bank127886.s26_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inr
+    funext r
+    revert r
+    decide +kernel
+end Map5
+namespace Map6
+private def row (y : Row) : Row := ([49, 48, 61, 60, 17, 16, 29, 28, 33, 32, 45, 44, 1, 0, 13, 12, 49, 48, 61, 60, 17, 16, 29, 28, 33, 32, 45, 44, 1, 0, 13, 12, 49, 48, 61, 60, 17, 16, 29, 28, 33, 32, 45, 44, 1, 0, 13, 12, 49, 48, 61, 60, 17, 16, 29, 28, 33, 32, 45, 44, 1, 0, 13, 12] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank127899.s41_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3459661728999223299,5,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank127899.s41_L Bank127899.s41_B row
   · decide +kernel
   · exact found
   · apply Or.inr
@@ -6299,24 +5677,24 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217070189962641600,7,[0
     decide +kernel
 end Map6
 namespace Map7
-private def row (y : Row) : Row := ([49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46,49,48,35,34,61,60,47,46] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([34, 42, 35, 43, 38, 46, 39, 47, 48, 56, 49, 57, 52, 60, 53, 61, 34, 42, 35, 43, 38, 46, 39, 47, 48, 56, 49, 57, 52, 60, 53, 61, 34, 42, 35, 43, 38, 46, 39, 47, 48, 56, 49, 57, 52, 60, 53, 61, 34, 42, 35, 43, 38, 46, 39, 47, 48, 56, 49, 57, 52, 60, 53, 61] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank126260.s2_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+private theorem found : supply true ((rootsW Bank128106.s16_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
   · exact rootConst true (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3459820096522813440,5,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank126260.s2_L Bank126260.s2_B row
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3689517696291962880,7,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank128106.s16_L Bank128106.s16_B row
   · decide +kernel
   · exact found
   · apply Or.inr
@@ -6325,189 +5703,7 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3459820096522813440,5,[
     decide +kernel
 end Map7
 namespace Map8
-private def row (y : Row) : Row := ([24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37,24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37,24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37,24,40,25,41,28,44,29,45,16,32,17,33,20,36,21,37] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank127982.s1_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
-  · exact rootConst false (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (56294995329024,7,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank127982.s1_L Bank127982.s1_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inl
-    funext r
-    revert r
-    decide +kernel
-end Map8
-namespace Map9
-private def row (y : Row) : Row := ([61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2,61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2,61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2,61,31,52,22,57,27,48,18,45,15,36,6,41,11,32,2] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank126940.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (2454780730589612100,8,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank126940.s6_L Bank126940.s6_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inr
-    funext r
-    revert r
-    decide +kernel
-end Map9
-namespace Map10
-private def row (y : Row) : Row := ([49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14,49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14,49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14,49,51,48,50,45,47,44,46,17,19,16,18,13,15,12,14] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128482.s20_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (4486007442370560,5,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank128482.s20_L Bank128482.s20_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inr
-    funext r
-    revert r
-    decide +kernel
-end Map10
-namespace Map11
-private def row (y : Row) : Row := ([51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14,51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14,51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14,51,19,55,23,34,2,38,6,59,27,63,31,42,10,46,14] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128201.s18_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootConst true (by decide +kernel)
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (9838188447129945156,6,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank128201.s18_L Bank128201.s18_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inr
-    funext r
-    revert r
-    decide +kernel
-end Map11
-namespace Map12
-private def row (y : Row) : Row := ([39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8,39,34,5,0,47,42,13,8] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank126260.s2_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootConst false (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (145702470557985,5,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank126260.s2_L Bank126260.s2_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inl
-    funext r
-    revert r
-    decide +kernel
-end Map12
-namespace Map13
-private def row (y : Row) : Row := ([44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19,44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19,44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19,44,46,60,62,41,43,57,59,4,6,20,22,1,3,17,19] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128885.s17_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (6485282419465912410,6,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank128885.s17_L Bank128885.s17_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inr
-    funext r
-    revert r
-    decide +kernel
-end Map13
-namespace Map14
-private def row (y : Row) : Row := ([35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29,35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29,35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29,35,43,39,47,19,27,23,31,33,41,37,45,17,25,21,29] : List (Fin 64)).getD y.val 0
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank129435.s24_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
-  intro wire hw
-  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
-  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootConst true (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (187649984430080,5,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank129435.s24_L Bank129435.s24_B row
-  · decide +kernel
-  · exact found
-  · apply Or.inr
-    funext r
-    revert r
-    decide +kernel
-end Map14
-namespace Map15
-private def row (y : Row) : Row := ([9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52,9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52,9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52,9,41,12,44,1,33,4,36,25,57,28,60,17,49,20,52] : List (Fin 64)).getD y.val 0
+private def row (y : Row) : Row := ([9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52, 9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52, 9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52, 9, 41, 12, 44, 1, 33, 4, 36, 25, 57, 28, 60, 17, 49, 20, 52] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem found : supply true ((rootsW Bank128047.s32_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
@@ -6531,35 +5727,113 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1302123111085380114,6,[
     funext r
     revert r
     decide +kernel
-end Map15
-namespace Map16
-private def row (y : Row) : Row := ([24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39,24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39,24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39,24,60,26,62,17,53,19,55,8,44,10,46,1,37,3,39] : List (Fin 64)).getD y.val 0
+end Map8
+namespace Map9
+private def row (y : Row) : Row := ([51, 50, 55, 54, 3, 2, 7, 6, 59, 58, 63, 62, 11, 10, 15, 14, 51, 50, 55, 54, 3, 2, 7, 6, 59, 58, 63, 62, 11, 10, 15, 14, 51, 50, 55, 54, 3, 2, 7, 6, 59, 58, 63, 62, 11, 10, 15, 14, 51, 50, 55, 54, 3, 2, 7, 6, 59, 58, 63, 62, 11, 10, 15, 14] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+private theorem found : supply true ((rootsW Bank128201.s18_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (14757170078986325196,6,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank128201.s18_L Bank128201.s18_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inr
+    funext r
+    revert r
+    decide +kernel
+end Map9
+namespace Map10
+private def row (y : Row) : Row := ([61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2, 61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2, 61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2, 61, 31, 52, 22, 57, 27, 48, 18, 45, 15, 36, 6, 41, 11, 32, 2] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank126940.s6_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (2454780730589612100,8,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank126940.s6_L Bank126940.s6_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inr
+    funext r
+    revert r
+    decide +kernel
+end Map10
+namespace Map11
+private def row (y : Row) : Row := ([35, 43, 39, 47, 50, 58, 54, 62, 33, 41, 37, 45, 48, 56, 52, 60, 35, 43, 39, 47, 50, 58, 54, 62, 33, 41, 37, 45, 48, 56, 52, 60, 35, 43, 39, 47, 50, 58, 54, 62, 33, 41, 37, 45, 48, 56, 52, 60, 35, 43, 39, 47, 50, 58, 54, 62, 33, 41, 37, 45, 48, 56, 52, 60] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank129435.s24_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootConst true (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (6149008513365442560,5,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank129435.s24_L Bank129435.s24_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inr
+    funext r
+    revert r
+    decide +kernel
+end Map11
+namespace Map12
+private def row (y : Row) : Row := ([2, 18, 38, 54, 3, 19, 39, 55, 10, 26, 46, 62, 11, 27, 47, 63, 0, 16, 36, 52, 1, 17, 37, 53, 8, 24, 44, 60, 9, 25, 45, 61, 2, 18, 38, 54, 3, 19, 39, 55, 10, 26, 46, 62, 11, 27, 47, 63, 0, 16, 36, 52, 1, 17, 37, 53, 8, 24, 44, 60, 9, 25, 45, 61] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank127621.s26_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
   · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 4) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
   · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (5809732167517472010,5,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank128077.s14_L Bank128077.s14_B row
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (17361641477348724495,6,[0,1,2,3,4,5],true) := by
+  apply signedSlice Bank127621.s26_L Bank127621.s26_B row
   · decide +kernel
   · exact found
-  · apply Or.inl
+  · apply Or.inr
     funext r
     revert r
     decide +kernel
-end Map16
-namespace Map17
-private def row (y : Row) : Row := ([40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21,40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21,40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21,40,41,12,13,32,33,4,5,56,57,28,29,48,49,20,21] : List (Fin 64)).getD y.val 0
+end Map12
+namespace Map13
+private def row (y : Row) : Row := ([40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21, 40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21, 40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21, 40, 41, 12, 13, 32, 33, 4, 5, 56, 57, 28, 29, 48, 49, 20, 21] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem found : supply true ((rootsW Bank128047.s32_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
@@ -6583,35 +5857,61 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (217020519272165424,6,[0
     funext r
     revert r
     decide +kernel
-end Map17
-namespace Map18
-private def row (y : Row) : Row := ([56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7,56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7,56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7,56,57,28,29,32,33,4,5,58,59,30,31,34,35,6,7] : List (Fin 64)).getD y.val 0
+end Map13
+namespace Map14
+private def row (y : Row) : Row := ([24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39, 24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39, 24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39, 24, 60, 26, 62, 17, 53, 19, 55, 8, 44, 10, 46, 1, 37, 3, 39] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank129435.s24_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
   · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
   · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1080863979019960560,5,[0,1,2,3,4,5],false) := by
-  apply signedSlice Bank129435.s24_L Bank129435.s24_B row
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (5809732167517472010,5,[0,1,2,3,4,5],false) := by
+  apply signedSlice Bank128077.s14_L Bank128077.s14_B row
   · decide +kernel
   · exact found
   · apply Or.inl
     funext r
     revert r
     decide +kernel
-end Map18
-namespace Map19
-private def row (y : Row) : Row := ([24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39,24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39,24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39,24,26,48,50,28,30,52,54,9,11,33,35,13,15,37,39] : List (Fin 64)).getD y.val 0
+end Map14
+namespace Map15
+private def row (y : Row) : Row := ([39, 54, 7, 22, 37, 52, 5, 20, 47, 62, 15, 30, 45, 60, 13, 28, 35, 50, 3, 18, 33, 48, 1, 16, 43, 58, 11, 26, 41, 56, 9, 24, 39, 54, 7, 22, 37, 52, 5, 20, 47, 62, 15, 30, 45, 60, 13, 28, 35, 50, 3, 18, 33, 48, 1, 16, 43, 58, 11, 26, 41, 56, 9, 24] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank127672.s23_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 0) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 4) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (6149008514797120170,8,[0,1,2,3,4,5],false) := by
+  apply signedSlice Bank127672.s23_L Bank127672.s23_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inl
+    funext r
+    revert r
+    decide +kernel
+end Map15
+namespace Map16
+private def row (y : Row) : Row := ([24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39, 24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39, 24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39, 24, 26, 48, 50, 28, 30, 52, 54, 9, 11, 33, 35, 13, 15, 37, 39] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem found : supply true ((rootsW Bank127886.s26_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
@@ -6635,9 +5935,35 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (23926104590952960,6,[0,
     funext r
     revert r
     decide +kernel
-end Map19
-namespace Map20
-private def row (y : Row) : Row := ([33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30,33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30,33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30,33,37,32,36,57,61,56,60,3,7,2,6,27,31,26,30] : List (Fin 64)).getD y.val 0
+end Map16
+namespace Map17
+private def row (y : Row) : Row := ([56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7, 56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7, 56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7, 56, 57, 28, 29, 32, 33, 4, 5, 58, 59, 30, 31, 34, 35, 6, 7] : List (Fin 64)).getD y.val 0
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+private theorem found : supply true ((rootsW Bank129435.s24_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+  intro wire hw
+  change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
+  rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 3) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
+  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1080863979019960560,5,[0,1,2,3,4,5],false) := by
+  apply signedSlice Bank129435.s24_L Bank129435.s24_B row
+  · decide +kernel
+  · exact found
+  · apply Or.inl
+    funext r
+    revert r
+    decide +kernel
+end Map17
+namespace Map18
+private def row (y : Row) : Row := ([33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30, 33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30, 33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30, 33, 37, 32, 36, 57, 61, 56, 60, 3, 7, 2, 6, 27, 31, 26, 30] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
 private theorem found : supply true ((rootsW Bank127577.s40_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
@@ -6661,39 +5987,39 @@ theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (3674937518400209100,6,[
     funext r
     revert r
     decide +kernel
-end Map20
-namespace Map21
-private def row (y : Row) : Row := ([33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14,33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14,33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14,33,35,32,34,45,47,44,46,1,3,0,2,13,15,12,14] : List (Fin 64)).getD y.val 0
+end Map18
+namespace Map19
+private def row (y : Row) : Row := ([24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6, 24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6, 24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6, 24, 28, 26, 30, 16, 20, 18, 22, 8, 12, 10, 14, 0, 4, 2, 6] : List (Fin 64)).getD y.val 0
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-private theorem found : supply true ((rootsW Bank128482.s20_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
+private theorem found : supply true ((rootsW Bank128077.s14_R).map observe) ((theInputs.map observe).map (restrictRows row)) := by
   intro wire hw
   change wire ∈ [restrictRows row (observe (W (xN 0))),restrictRows row (observe (W (xN 1))),restrictRows row (observe (W (xN 2))),restrictRows row (observe (W (xN 3))),restrictRows row (observe (W (xN 4))),restrictRows row (observe (W (xN 5)))] at hw
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact rootKnown (j := 1) true (by decide) (by decide +kernel)
-  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
-  · exact rootKnown (j := 2) false (by decide) (by decide +kernel)
   · exact rootConst false (by decide +kernel)
+  · exact rootKnown (j := 1) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 0) false (by decide) (by decide +kernel)
+  · exact rootKnown (j := 2) true (by decide) (by decide +kernel)
   · exact rootKnown (j := 3) true (by decide) (by decide +kernel)
+  · exact rootConst false (by decide +kernel)
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (263947215237135,5,[0,1,2,3,4,5],true) := by
-  apply signedSlice Bank128482.s20_L Bank128482.s20_B row
+theorem cert : SliceProp true [0,1,2,3,4,5] targetPlain (1431655765,5,[0,1,2,3,4,5],false) := by
+  apply signedSlice Bank128077.s14_L Bank128077.s14_B row
   · decide +kernel
   · exact found
-  · apply Or.inr
+  · apply Or.inl
     funext r
     revert r
     decide +kernel
-end Map21
-private def slices : List SliceD := [(56294136348672,5,[0,1,2,3,4,5],false),(9838263505978427528,6,[0,1,2,3,4,5],true),(14356099988914380,5,[0,1,2,3,4,5],true),(1431655765,5,[0,1,2,3,4,5],false),(868072139797562115,5,[0,1,2,3,4,5],false),(7349986742061367398,8,[0,1,2,3,4,5],true),(217070189962641600,7,[0,1,2,3,4,5],true),(3459820096522813440,5,[0,1,2,3,4,5],true),(56294995329024,7,[0,1,2,3,4,5],false),(2454780730589612100,8,[0,1,2,3,4,5],true),(4486007442370560,5,[0,1,2,3,4,5],true),(9838188447129945156,6,[0,1,2,3,4,5],true),(145702470557985,5,[0,1,2,3,4,5],false),(6485282419465912410,6,[0,1,2,3,4,5],true),(187649984430080,5,[0,1,2,3,4,5],true),(1302123111085380114,6,[0,1,2,3,4,5],false),(5809732167517472010,5,[0,1,2,3,4,5],false),(217020519272165424,6,[0,1,2,3,4,5],false),(1080863979019960560,5,[0,1,2,3,4,5],false),(23926104590952960,6,[0,1,2,3,4,5],false),(3674937518400209100,6,[0,1,2,3,4,5],true),(263947215237135,5,[0,1,2,3,4,5],true)]
+end Map19
+private def slices : List SliceD := [(56294136361779,6,[0,1,2,3,4,5],false),(9838263505978427528,6,[0,1,2,3,4,5],true),(7349986742061367398,8,[0,1,2,3,4,5],true),(14356099988914380,5,[0,1,2,3,4,5],true),(6148914689804861440,5,[0,1,2,3,4,5],false),(1085350948802396160,6,[0,1,2,3,4,5],true),(3459661728999223299,5,[0,1,2,3,4,5],true),(3689517696291962880,7,[0,1,2,3,4,5],true),(1302123111085380114,6,[0,1,2,3,4,5],false),(14757170078986325196,6,[0,1,2,3,4,5],true),(2454780730589612100,8,[0,1,2,3,4,5],true),(6149008513365442560,5,[0,1,2,3,4,5],true),(17361641477348724495,6,[0,1,2,3,4,5],true),(217020519272165424,6,[0,1,2,3,4,5],false),(5809732167517472010,5,[0,1,2,3,4,5],false),(6149008514797120170,8,[0,1,2,3,4,5],false),(23926104590952960,6,[0,1,2,3,4,5],false),(1080863979019960560,5,[0,1,2,3,4,5],false),(3674937518400209100,6,[0,1,2,3,4,5],true),(1431655765,5,[0,1,2,3,4,5],false)]
 private theorem certified : ∀ s ∈ slices, SliceProp true [0,1,2,3,4,5] targetPlain s := by
   simp only [slices, List.forall_mem_cons,List.not_mem_nil, false_implies, implies_true]
-  exact ⟨Map0.cert,Map1.cert,Map2.cert,Map3.cert,Map4.cert,Map5.cert,Map6.cert,Map7.cert,Map8.cert,Map9.cert,Map10.cert,Map11.cert,Map12.cert,Map13.cert,Map14.cert,Map15.cert,Map16.cert,Map17.cert,Map18.cert,Map19.cert,Map20.cert,Map21.cert,trivial⟩
+  exact ⟨Map0.cert,Map1.cert,Map2.cert,Map3.cert,Map4.cert,Map5.cert,Map6.cert,Map7.cert,Map8.cert,Map9.cert,Map10.cert,Map11.cert,Map12.cert,Map13.cert,Map14.cert,Map15.cert,Map16.cert,Map17.cert,Map18.cert,Map19.cert,trivial⟩
 
-private def recipes : List (Nat × List (Nat × Nat × Nat)) := [(7,[]),(0,[]),(4,[(0, 0, 5)]),(3,[]),(0,[(1, 2, 3)]),(2,[(0, 0, 5)]),(2,[]),(1,[]),(4,[]),(0,[(2, 2, 3)]),(0,[(0, 2, 3)]),(0,[(3, 2, 3)]),(3,[(1, 2, 3)]),(0,[(3, 0, 3)]),(0,[(1, 0, 2)]),(10,[(0, 0, 5)]),(1,[(1, 2, 3)]),(2,[(0, 0, 5), (1, 2, 6)]),(0,[(2, 2, 3), (1, 0, 6)]),(0,[(3, 0, 2)]),(1,[(2, 2, 3)]),(1,[(3, 2, 3)]),(3,[(2, 2, 3)]),(1,[(0, 2, 3)]),(1,[(1, 2, 3), (3, 4, 6)]),(3,[(1, 3, 4)]),(10,[]),(21,[(0, 0, 5)]),(1,[(1, 2, 5)]),(0,[(1, 0, 2), (3, 0, 3)]),(0,[(3, 0, 3), (1, 2, 3)]),(13,[]),(5,[(1, 2, 3)]),(0,[(3, 2, 3), (1, 2, 3)]),(13,[(0, 0, 3)]),(14,[]),(12,[(1, 0, 3)]),(5,[(2, 2, 3)]),(0,[(1, 0, 2), (3, 3, 6)]),(1,[(3, 2, 3), (1, 2, 3)]),(1,[(2, 3, 5)]),(0,[(1, 2, 3), (3, 0, 6)]),(1,[(2, 3, 5), (1, 4, 6)]),(1,[(2, 2, 3), (1, 5, 6)]),(0,[(1, 0, 2), (1, 3, 6)]),(5,[(1, 2, 3), (3, 4, 6)]),(6,[(2, 0, 1), (1, 2, 6)]),(5,[]),(8,[]),(1,[(2, 2, 5)]),(6,[(2, 0, 1)]),(0,[(0, 2, 3), (1, 0, 6)]),(5,[(0, 0, 3), (2, 2, 6), (1, 2, 3)]),(9,[(1, 0, 2)]),(1,[(1, 2, 5), (3, 4, 6)]),(1,[(1, 2, 3), (3, 5, 6)]),(6,[]),(21,[]),(5,[(3, 2, 3)]),(8,[(0, 2, 3)]),(0,[(1, 0, 2), (1, 2, 3)]),(0,[(1, 0, 2), (2, 2, 3)]),(1,[(1, 2, 5), (3, 3, 6)]),(6,[(2, 0, 1), (2, 3, 6)]),(9,[(1, 0, 2), (3, 4, 6)]),(1,[(2, 3, 5), (1, 4, 6), (1, 2, 3)]),(1,[(2, 2, 3), (1, 5, 6), (3, 4, 7)]),(8,[(2, 0, 4), (3, 2, 3), (1, 6, 7)]),(16,[]),(3,[(2, 2, 4)]),(3,[(0, 2, 3)]),(5,[(0, 2, 3)]),(0,[(3, 0, 2), (1, 2, 3)]),(1,[(1, 2, 5), (1, 3, 6)]),(1,[(1, 2, 5), (2, 3, 5)]),(1,[(2, 3, 5), (1, 2, 3)]),(1,[(3, 2, 3), (1, 5, 6)]),(5,[(3, 2, 3), (1, 2, 3)]),(1,[(1, 2, 5), (2, 3, 5), (1, 4, 7)]),(9,[]),(8,[(1, 2, 3)]),(9,[(2, 0, 2)]),(9,[(3, 0, 2)]),(0,[(3, 0, 3), (1, 2, 6)]),(1,[(2, 3, 5), (1, 2, 6)]),(6,[(2, 0, 1), (1, 2, 3)]),(5,[(0, 0, 3), (1, 2, 6), (1, 2, 3)]),(11,[]),(12,[]),(15,[]),(5,[(0, 0, 3)]),(6,[(1, 2, 3)]),(7,[(1, 0, 2)]),(11,[(1, 2, 3)]),(11,[(0, 2, 3)]),(11,[(3, 2, 3)]),(11,[(2, 2, 3)]),(0,[(3, 0, 2), (1, 3, 6)]),(1,[(2, 2, 5), (1, 3, 6)]),(1,[(1, 2, 5), (2, 2, 3)]),(1,[(0, 2, 3), (1, 5, 6)]),(4,[(0, 0, 5), (3, 1, 6)]),(5,[(0, 0, 3), (1, 2, 3)]),(6,[(2, 0, 1), (2, 2, 6)]),(9,[(2, 0, 2), (1, 0, 2)]),(11,[(3, 2, 3), (1, 2, 3)]),(15,[(2, 0, 3), (1, 4, 6)]),(6,[(2, 0, 1), (1, 2, 6), (2, 3, 6)]),(6,[(2, 0, 1), (2, 3, 6), (1, 2, 3)]),(17,[]),(18,[]),(2,[(0, 1, 2)]),(3,[(3, 2, 3)]),(7,[(3, 0, 2)]),(8,[(2, 0, 4)]),(12,[(3, 0, 3)]),(18,[(1, 2, 3)]),(19,[(2, 0, 3)]),(1,[(2, 2, 5), (1, 2, 3)]),(5,[(0, 0, 3), (1, 2, 6)]),(5,[(0, 0, 3), (2, 2, 3), (1, 6, 7)]),(6,[(2, 0, 1), (2, 3, 6), (2, 2, 7)]),(6,[(0, 2, 3)]),(8,[(3, 2, 3)]),(8,[(2, 2, 3)]),(9,[(0, 0, 2)]),(12,[(2, 0, 3)]),(12,[(0, 0, 3)]),(14,[(1, 2, 3)]),(15,[(2, 0, 3)]),(15,[(0, 0, 3)]),(16,[(0, 0, 2)]),(16,[(2, 0, 4)]),(17,[(1, 2, 3)]),(17,[(3, 2, 3)]),(19,[(1, 2, 3)]),(1,[(1, 2, 5), (1, 2, 3)]),(3,[(1, 3, 4), (1, 2, 3)]),(3,[(2, 2, 3), (3, 4, 6)]),(4,[(0, 0, 5), (3, 3, 6)]),(4,[(0, 0, 5), (1, 3, 6)]),(4,[(0, 0, 5), (2, 3, 6)]),(5,[(0, 0, 3), (3, 0, 3)]),(5,[(0, 0, 3), (0, 2, 3)]),(5,[(0, 0, 3), (3, 2, 3)]),(5,[(0, 0, 3), (2, 2, 3)]),(6,[(2, 0, 1), (0, 2, 3)]),(8,[(2, 0, 4), (1, 2, 6)]),(8,[(3, 2, 3), (1, 2, 3)]),(10,[(0, 0, 5), (1, 2, 6)]),(12,[(3, 0, 3), (1, 0, 3)]),(17,[(1, 2, 3), (3, 4, 6)]),(20,[(2, 0, 1), (1, 2, 6)]),(21,[(0, 0, 5), (2, 2, 6)]),(5,[(0, 0, 3), (1, 2, 6), (2, 2, 3)]),(5,[(0, 0, 3), (1, 2, 6), (3, 4, 7)]),(5,[(0, 0, 3), (3, 0, 3), (1, 4, 7)]),(5,[(0, 0, 3), (3, 0, 3), (1, 2, 3)]),(5,[(0, 0, 3), (1, 2, 3), (3, 4, 7)]),(6,[(2, 0, 1), (1, 2, 6), (3, 3, 7)]),(6,[(2, 0, 1), (1, 2, 6), (1, 3, 7)]),(6,[(2, 0, 1), (0, 2, 3), (1, 6, 7)]),(6,[(2, 0, 1), (1, 2, 3), (3, 6, 7)]),(5,[(0, 0, 3), (3, 0, 3), (1, 4, 7), (1, 2, 3)]),(5,[(0, 0, 3), (2, 2, 3), (1, 6, 7), (3, 4, 8)]),(6,[(2, 0, 1), (1, 2, 6), (2, 3, 6), (2, 2, 8)])]
+private def recipes : List (Nat × List (Nat × Nat × Nat)) := [(3,[(0, 0, 5)]),(3,[]),(1,[]),(6,[(0, 0, 5)]),(4,[]),(6,[]),(0,[(0, 0, 5)]),(1,[(1, 2, 3)]),(0,[(0, 0, 5), (1, 2, 6)]),(0,[]),(4,[(1, 2, 3)]),(0,[(0, 0, 5), (2, 3, 6)]),(1,[(0, 2, 3)]),(0,[(0, 0, 5), (2, 2, 6)]),(1,[(2, 2, 3)]),(0,[(1, 2, 3)]),(4,[(2, 2, 3)]),(3,[(0, 0, 5), (1, 2, 6)]),(1,[(3, 2, 3)]),(0,[(0, 0, 5), (1, 2, 3)]),(0,[(0, 2, 3)]),(0,[(0, 0, 5), (2, 2, 3), (1, 6, 7)]),(0,[(2, 2, 3)]),(5,[]),(2,[]),(0,[(3, 2, 3)]),(0,[(0, 0, 5), (0, 2, 3)]),(1,[(1, 2, 3), (3, 4, 6)]),(2,[(1, 2, 3)]),(0,[(0, 0, 5), (2, 2, 3)]),(4,[(0, 2, 3)]),(1,[(2, 2, 5)]),(1,[(1, 2, 5)]),(4,[(1, 3, 4)]),(2,[(2, 2, 3)]),(7,[(3, 2, 3)]),(5,[(1, 2, 3)]),(1,[(3, 2, 3), (1, 2, 3)]),(0,[(0, 0, 5), (2, 3, 6), (1, 2, 3)]),(7,[]),(1,[(2, 2, 3), (1, 5, 6)]),(0,[(0, 0, 5), (1, 2, 6), (2, 3, 6)]),(0,[(0, 0, 5), (3, 2, 3)]),(11,[]),(7,[(0, 2, 3)]),(1,[(0, 2, 3), (1, 2, 3)]),(13,[(2, 2, 3)]),(6,[(0, 0, 5), (1, 2, 6)]),(0,[(0, 0, 5), (2, 2, 6), (1, 2, 6)]),(4,[(3, 2, 3)]),(7,[(1, 2, 3)]),(0,[(0, 0, 5), (1, 2, 6), (3, 3, 7)]),(0,[(0, 0, 5), (1, 2, 6), (1, 3, 7)]),(1,[(2, 3, 5)]),(13,[(1, 2, 3)]),(1,[(2, 3, 5), (1, 4, 6)]),(2,[(1, 2, 3), (3, 4, 6)]),(6,[(0, 0, 5), (2, 2, 6)]),(0,[(0, 0, 5), (1, 2, 3), (3, 6, 7)]),(2,[(0, 2, 3)]),(5,[(1, 0, 2)]),(13,[]),(14,[]),(5,[(0, 2, 3)]),(0,[(3, 2, 3), (1, 2, 3)]),(1,[(2, 2, 5), (1, 2, 5)]),(1,[(1, 2, 5), (3, 4, 6)]),(0,[(0, 0, 5), (2, 3, 6), (2, 2, 7)]),(0,[(0, 0, 5), (0, 2, 3), (1, 6, 7)]),(2,[(3, 2, 3)]),(5,[(2, 2, 3)]),(0,[(0, 2, 3), (1, 2, 3)]),(1,[(2, 2, 5), (1, 3, 6)]),(1,[(1, 2, 3), (3, 5, 6)]),(2,[(3, 2, 3), (1, 2, 3)]),(0,[(0, 0, 5), (1, 2, 6), (1, 2, 3)]),(5,[(3, 0, 2)]),(5,[(3, 0, 3)]),(8,[(3, 0, 3)]),(8,[(0, 0, 3)]),(1,[(1, 2, 5), (3, 3, 6)]),(1,[(1, 2, 5), (1, 3, 6)]),(1,[(2, 3, 5), (1, 4, 6), (1, 2, 3)]),(1,[(2, 2, 3), (1, 5, 6), (3, 4, 7)]),(4,[(2, 2, 4)]),(7,[(2, 2, 3)]),(9,[(1, 2, 3)]),(10,[(1, 0, 2)]),(1,[(2, 2, 5), (2, 2, 3)]),(1,[(2, 2, 5), (1, 2, 3)]),(1,[(1, 2, 5), (1, 2, 3)]),(1,[(1, 2, 5), (2, 3, 5)]),(1,[(2, 3, 5), (1, 2, 3)]),(2,[(0, 2, 3), (1, 2, 3)]),(0,[(0, 0, 5), (2, 2, 6), (1, 3, 7)]),(0,[(0, 0, 5), (2, 2, 6), (1, 2, 3)]),(1,[(1, 2, 5), (2, 3, 5), (1, 4, 7)]),(10,[]),(5,[(3, 2, 3)]),(6,[(2, 2, 4)]),(11,[(1, 2, 3)]),(16,[(2, 0, 3)]),(1,[(1, 2, 5), (2, 2, 3)]),(1,[(2, 3, 5), (2, 2, 6)]),(1,[(2, 3, 5), (1, 2, 6)]),(1,[(0, 2, 3), (1, 5, 6)]),(1,[(3, 2, 3), (1, 5, 6)]),(5,[(2, 2, 3), (1, 0, 6)]),(6,[(0, 0, 5), (2, 2, 4)]),(10,[(1, 0, 2), (3, 4, 6)]),(0,[(0, 0, 5), (2, 3, 6), (1, 2, 7)]),(0,[(0, 0, 5), (3, 2, 3), (1, 6, 7)]),(2,[(0, 0, 3), (2, 2, 6), (1, 2, 3)]),(9,[]),(12,[]),(2,[(0, 0, 3)]),(9,[(0, 2, 3)]),(9,[(3, 2, 3)]),(9,[(2, 2, 3)]),(10,[(2, 0, 2)]),(10,[(3, 0, 2)]),(12,[(2, 2, 3)]),(12,[(1, 2, 3)]),(2,[(0, 0, 3), (1, 2, 3)]),(5,[(3, 0, 3), (2, 2, 6)]),(5,[(1, 0, 2), (3, 0, 3)]),(5,[(3, 0, 3), (1, 2, 3)]),(5,[(0, 2, 3), (1, 2, 3)]),(5,[(3, 2, 3), (1, 2, 3)]),(6,[(0, 0, 5), (3, 4, 6)]),(7,[(0, 2, 3), (1, 2, 3)]),(7,[(3, 2, 3), (1, 2, 3)]),(8,[(3, 0, 3), (2, 0, 3)]),(8,[(2, 0, 3), (1, 4, 6)]),(9,[(0, 2, 3), (1, 2, 3)]),(9,[(3, 2, 3), (1, 2, 3)]),(0,[(0, 0, 5), (2, 2, 6), (2, 2, 3)]),(0,[(0, 0, 5), (1, 2, 6), (2, 2, 3)]),(8,[]),(17,[]),(3,[(0, 1, 2)]),(7,[(3, 0, 2)]),(7,[(1, 0, 2)]),(8,[(2, 0, 3)]),(8,[(1, 0, 3)]),(12,[(0, 2, 3)]),(12,[(3, 2, 3)]),(13,[(3, 2, 3)]),(17,[(1, 2, 3)]),(2,[(0, 0, 3), (2, 2, 6)]),(2,[(0, 0, 3), (1, 2, 6)]),(3,[(0, 0, 5), (2, 2, 6)]),(7,[(3, 0, 2), (1, 0, 2)]),(8,[(0, 0, 3), (2, 0, 3)]),(10,[(2, 0, 2), (1, 0, 2)]),(0,[(0, 0, 5), (3, 2, 3), (1, 2, 3)]),(2,[(0, 0, 3), (1, 2, 6), (1, 2, 3)]),(2,[(0, 0, 3), (2, 2, 3), (1, 6, 7)]),(15,[]),(19,[]),(10,[(0, 0, 2)]),(11,[(1, 0, 2)]),(11,[(2, 2, 3)]),(14,[(0, 0, 2)]),(14,[(2, 0, 4)]),(15,[(1, 2, 3)]),(15,[(0, 2, 3)]),(15,[(3, 2, 3)]),(15,[(2, 2, 3)]),(16,[(1, 2, 3)]),(2,[(0, 0, 3), (2, 2, 3)]),(2,[(0, 0, 3), (3, 0, 3)]),(2,[(0, 0, 3), (0, 2, 3)]),(2,[(0, 0, 3), (3, 2, 3)]),(4,[(1, 3, 4), (1, 2, 3)]),(4,[(2, 2, 3), (3, 4, 6)]),(5,[(3, 0, 2), (1, 0, 2)]),(5,[(3, 0, 2), (1, 3, 6)]),(5,[(1, 0, 2), (3, 3, 6)]),(5,[(1, 0, 2), (1, 3, 6)]),(5,[(1, 0, 2), (1, 2, 3)]),(5,[(3, 0, 3), (1, 2, 6)]),(5,[(0, 2, 3), (1, 0, 6)]),(5,[(3, 2, 3), (1, 0, 6)]),(5,[(1, 2, 3), (3, 0, 6)]),(7,[(3, 0, 2), (1, 2, 3)]),(7,[(1, 0, 2), (3, 3, 6)]),(7,[(1, 0, 2), (1, 3, 6)]),(7,[(1, 0, 2), (1, 2, 3)]),(7,[(1, 2, 3), (3, 0, 6)]),(12,[(0, 2, 3), (1, 2, 3)]),(12,[(3, 2, 3), (1, 2, 3)]),(12,[(1, 2, 3), (3, 4, 6)]),(13,[(3, 2, 3), (1, 2, 3)]),(13,[(1, 2, 3), (3, 4, 6)]),(15,[(0, 2, 3), (1, 2, 3)]),(15,[(3, 2, 3), (1, 2, 3)]),(16,[(2, 0, 3), (2, 2, 3)]),(18,[(2, 0, 1), (1, 2, 6)]),(0,[(0, 0, 5), (0, 2, 3), (1, 2, 3)]),(2,[(0, 0, 3), (2, 2, 6), (2, 2, 3)]),(2,[(0, 0, 3), (1, 2, 6), (2, 2, 3)]),(2,[(0, 0, 3), (1, 2, 6), (3, 4, 7)]),(2,[(0, 0, 3), (3, 0, 3), (1, 4, 7)]),(2,[(0, 0, 3), (3, 0, 3), (1, 2, 3)]),(2,[(0, 0, 3), (3, 0, 3), (2, 2, 7)]),(2,[(0, 0, 3), (3, 0, 3), (1, 2, 7)]),(2,[(0, 0, 3), (0, 2, 3), (1, 6, 7)]),(2,[(0, 0, 3), (3, 2, 3), (1, 6, 7)]),(2,[(0, 0, 3), (1, 2, 3), (3, 6, 7)]),(2,[(0, 0, 3), (1, 2, 3), (3, 4, 7)]),(3,[(0, 0, 5), (1, 2, 6), (0, 1, 7)]),(5,[(1, 0, 2), (3, 0, 3), (2, 2, 7)]),(2,[(0, 0, 3), (3, 0, 3), (1, 4, 7), (1, 2, 3)]),(2,[(0, 0, 3), (2, 2, 3), (1, 6, 7), (3, 4, 8)])]
 private def allCuts : List CutV := recipes.map (mkCut true slices)
 private theorem validCuts : ∀ c ∈ allCuts, CutP true [0,1,2,3,4,5] targetPlain c :=
   cutsGood certified (by decide +kernel)
