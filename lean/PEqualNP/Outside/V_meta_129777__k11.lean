@@ -4020,6 +4020,82 @@ theorem s18_L : LowN true s18_R s18_T 7 := lowSearch s18_B s18_l_6 (by decide +k
 end Bank127518
 
 namespace Bank129301
+def WT : Nat := 0xffffffffff88ff88ffffffffeecceeccffffffffee00ee00ffffffffcc00cc00ffffffff44444444ffffffff00cc00ccffffccccffffccccffff8888ffff8888ffeeffeeffccffccffeeffeecceecceeffccffccff00ff00ffccffcc00cc00ccffc0ffc0ffc0ffc0ffaaffaa00000000ff77ff77ff00ff00ff77ff77aa00aa00ff55ff55aa00aa00ff33ff3333003300ff33ff3300000000ff22ff22ff22ff22ff0cff0cff0cff0cff00ff00ffccffccff00ff00dd00dd00feccfeccfeccfeccfdccfdccfdccfdccfa00fa00fa00fa00f8f8f8f8f8f8f8f8f7f0f7f0f7f0f7f0f5c4f5c4f5c4f5c4f4f4f4f4f4f4f4f4f444f444f444f444f300f300f300f300f0ccf0ccf0ccf0ccf0c0f0c0f0c0f0c0f030f030f030f030efccefccefccefcceeffeeffeecceecceeffeeff22002200eeff0000eecc0000eeeeeeeeee00ee00eeeeeeee00ee00eeeee0eee0eee0eee0eecceecceeeeeeeeeecceecc00000000ee44ee44ee44ee44ee0eee0eee0eee0eee00ee00eeeeeeeeeca0eca0eca0eca0ec00ec00ec00ec00e0eee0eee0eee0eeddccddccffccffccdd00dd00dd00dd00cffccffccffccffccfcecfcecfcecfcece0ace0ace0ace0ace00ce00ce00ce00ccffccff88008800ccff0000ffcc0000ccfeccfeccfeccfeccf0ccf0ccf0ccf0cceecceeeeeeeeeeccccccccff00ff00cccccccceecceecccccccccc00cc00cccc00cc0033003300c8c8c8c8c8c8c8c8c3f0c3f0c3f0c3f0c0c0c0c0c0c0c0c0bbeebbeebbeebbeebbbbbbbbbb00bb00bbbbbbbbaa00aa00bbb0bbb0bbb0bbb0bba0bba0bba0bba0bb33bb33aa00aa00bababababababababaaabaaabaaabaaab3a0b3a0b3a0b3a0b0b0b0b0b0b0b0b0af8caf8caf8caf8cae0cae0cae0cae0cabaaabaaabaaabaaaaffaaffaa00aa00aaffaaff00000000aaaaaaaaeecceeccaaaaaaaa00220022aaaa2222aaaa2222aa00aa00ccccccccaa00aa00aa22aa22aa00aa0088008800a8aaa8aaa8aaa8aaa0eca0eca0eca0ec99aa99aa99aa99aa8f888f888f888f888baa8baa8baa8baa8aaa8aaa8aaa8aaa88ff88ff8888888888aa88aaaa88aa8888aa88aa22aa22aa88a888a888a888a88822882288228822777777777700770077707770777077707722772277227722750075007500750074547454745474547350735073507350707070707070707066446644666666665f4c5f4c5f4c5f4c55f055f055f055f055555555ff00ff0055555555aa00aa0055555555550055004f444f444f444f444c4c4c4c4c4c4c4c44ff44ff4444444444f444f444f444f444ee44ee44ee44ee445444544454445444444444ff44ff4444444444eecceecc44444444ee44ee444444444444cc44cc3f003f003f003f003b0a3b0a3b0a3b0a33ff33ff0000000033f033f033f033f033bb33bb00aa00aa33333333ff00ff003333333300220022332033203320332033113311cceeccee330233023302330233003300cc00cc003232323232323232310031003100310030f030f030f030f023002300230023002222222222002200130013001300130011ff11ff0000000011331133000000000fcc0fcc0fcc0fcc0faa0faa0faa0faa0f0c0f0c0f0c0f0c0f080f080f080f080eee0eee0eee0eee0e0f0e0f0e0c0e0c0cae0cae0cae0cae0c0f0c0f0f0c0f0c0ace0ace0ace0ace0700070007000700033003300330033000ff00ffaaaaaaaa00ff00ffaa00aa0000ff00ff3300330000ff00ff00aa00aa00ee00eeeeeeeeee00ee00ee00cc00cc00cc00cccc00cc0000aa00aa22aa22aa003300332200220000220022aaaaaaaa0000cccc0000cccc00000000ffaaffaaffffffffbb00bb00ffffffff55005500ffddffddccccccccff8aff8aff8aff8aff55ff55cc44cc44ff54ff54ff54ff54ff44ff44ff44ff44ff44ff4444444444fc54fc54fc54fc54f0fcf0fcf0fcf0fceeeeeeeeeecceecceecceeccccccccccddffddff00000000ccffccffffccffccccffccffff00ff00ccffccffcc00cc00ccaaccaaccaaccaabbbbbbbbaa88aa88b0a0b0a0b0a0b0a0af00af00af00af00aaaaaaaa88aa88aaaa88aa88aaaaaaaaaa88aa8800000000aa22aa22aa22aa22aa00aa00ff00ff00a8fca8fca8fca8fc8888888888aa88aa7754775477547754775077507750775055ff55ff44cc44cc5510551055105510550055007700770054fc54fc54fc54fc44ff44ff00000000445544551100110033ff33ff3300330033223322332233222222222200000000220022002222222211001100110011000ff00ff00ff00ff00f0a0f0a0f0a0f0a0c0f00000f0f000000ff00ff33cc33cc00ff00ff0088008800fa00fa00fa00fa00cc00ccffccffcc00000000eecceeccffffffffcceecceeffffffff77007700ffff0000ffcc0000ffccffccddccddccffccffcc55445544ff00ff00ccccccccfcf0fcf0fcf0fcf0eeeeeeeecceecceedcdcdcdcdcdcdcdccf8acf8acf8acf8acc33cc33ff00ff00c0f0c0f0c0f0c0f0bbbbbbbb00000000bba8bba8bba8bba8b8a8b8a8b8a8b8a8ab00ab00ab00ab00aaeeaaeeaaeeaaeeaaccaaccaaccaaccaaaaaaaa22222222aa20aa20aa20aa20aa00aa000000000088ff88ff000000007530753075307530570057005700570055aa55aa55aa55aa55555555aaaaaaaa5550555055505550554455445544554444444444eeeeeeee44444444554455443311331100000000331033103310331033003300cccccccc30003000300030000f0f0f0f0f0c0f0c0b0a0b0a0b0a0b0a00ff00ffcccccccc007700770000000000000000aa88aa88ffa8ffa8ffa8ffa8ff50ff50ff50ff50ff0aff0aff0aff0aff000000ff000000f500f500f500f500f3f0f3f0f3f0f3f0eeeeeeee00000000dfccdfccdfccdfcccceeccee00000000cccccccc33003300aaaaaaaaaa88aa88aa00aa00aaaaaaaa8a8a8a8a8a8a8a8a88aa88aa888888887777777722002200775577550000000077447744554455445f005f005f005f0055445544ffccffcc33303330333033300c0c0c0c0c0c0c0c030003000300030000cc00cccccccccc00000000eeeeeeee00000000cceeccee0000000022222222ffffffff22002200ff88ff88ff88ff88ff00ff0033003300fca8fca8fca8fca8fafafafafafafafaddccddccddccddcccccccccceeeeeeee888888882222222255005500ff00ff0033003300ff00ff0000aa00aaaaaaaaaaffffffff88aa88aaffa0ffa0ffa0ffa0ff55ff5500000000ff33ff33ff00ff00ff00ff00aa00aa00f0a0f0a0f0a0f0a0cecececececececeaaaaaaaaeeeeeeee88bb88bbaaaaaaaa88888888aa88aa8833cc33cc33cc33cc00ee00ee00ee00eeffffffffaa88aa88ffffffff00aa00aaff00ff0055005500aaaaaaaa88888888aaaaaaaa00aa00aaaaa0aaa0aaa0aaa0555555551100110000ff00ffff00ff00003300333300330000000000aa00aa00ffffffff88888888fcecfcecfcecfcecf3f0f3f0f0f0f0f0ccfcccfcccfcccfc88aa88aaaaaaaaaa00fc00fc00fc00fcffffffffffccffccffffffffaaaaaaaaececececececececcc00cc00ff00ff00bb00bb00bb00bb0000ff00ff00cc00ccff30ff30ff30ff30fcccfcccfcccfccceeeeeeeeccccccccccff0000ffff000055ff55ff000000000f0f00000f0f0000ee00ee00ee00ee00ddffddffccccccccccffccff330033000a0a0a0a0a0a0a0a00000000ccccccccf0f00000f0f0000055775577000000005050505050505050220022002200220000cc00cc00cc00cc0033003300000000cfcccfcccfcccfcc333333332200220000f000f000f000f0cccccccc00000000eecceecceecceecc545454545454545433333333cccccccc2222222222222222ff00ff00cc00cc00cf00cf00cf00cf00888888888888888877777777000000003300330000000000fff0fff0fff0fff0cc00cc00cc00cc00555555550000000000000000ffccffccf000f000f000f000bbbbbbbbaaaaaaaaa0a0a0a0a0a0a0a0ffaaffaaffaaffaafc00fc00fc00fc00cceecceecceecceeffffffffaa00aa00ccccccccffccffccaaaaaaaaaa00aa00aaaaaaaa220022007700770077007700000000003300330000000000aaaaaaaa00aa00aa00aa00aa88aa88aa88aa88aabbaabbaabbaabbaaa8a8a8a8a8a8a8a84444444444444444eeeeeeeeeeeeeeeeaaaaaaaa000000000f000f000f000f00550055005500550088888888aaaaaaaa333333333300330000000000ff00ff00ffccffcc00000000ffffffffff00ff00ffccffccccccccccff00ff0000000000aa88aa88aa88aa88ffffffff33003300ccffccffcccccccc00ff00ff00000000aa00aa00aa00aa003030303030303030ccffccff00000000fcfcfcfcfcfcfcfc3333333300000000ffccffccffccffccffffffffcccccccc3300330033003300ffffffff00000000ffff0000ffff0000ff00ff00ff00ff00aaaaaaaaaaaaaaaaf0f0f0f0f0f0f0f0cccccccccccccccc
+def sp : Nat → Nat → List Nat → List Nat
+  | 0, _, r => r
+  | n + 1, w, r => Nat.mod w 18446744073709551616 :: sp n (Nat.div w 18446744073709551616) r
+def unW : List Nat → List Nat
+  | [] => []
+  | c :: cs => sp 64 c (unW cs)
+def gW (i : Nat) : Nat := Nat.land (Nat.shiftRight WT (Nat.mul 64 i)) 18446744073709551615
+def rdI : Nat → List Nat → List Nat
+  | 0, _ => []
+  | _ + 1, [] => []
+  | f + 1, b :: r =>
+    if Nat.blt b 8 then b :: rdI f r
+    else if Nat.blt b 13 then
+      match r with
+      | x :: r => Nat.add (Nat.add 8 (Nat.mul 16 (Nat.sub b 8))) x :: rdI f r
+      | [] => []
+    else if Nat.blt b 15 then
+      match r with
+      | x :: y :: r => Nat.add (Nat.add 88 (Nat.mul 256 (Nat.sub b 13))) (Nat.add (Nat.mul 16 x) y) :: rdI f r
+      | _ => []
+    else
+      match r with
+      | x :: y :: z :: r => Nat.add (Nat.mul 256 x) (Nat.add (Nat.mul 16 y) z) :: rdI f r
+      | _ => []
+def frc {α : Type} (x : Nat) (k : Nat → α) : α :=
+  match x with
+  | 0 => k 0
+  | n + 1 => k (Nat.succ n)
+def grS : Nat → Nat → List Nat → List Nat → List (List Nat)
+  | 0, _, _, _ => []
+  | _ + 1, _, [], _ => []
+  | f + 1, 0, n :: r, _ => grS f n r []
+  | f + 1, 1, i :: r, acc => frc (gW i) (fun w => (w :: acc) :: grS f 0 r [])
+  | f + 1, c + 2, i :: r, acc => frc (gW i) (fun w => grS f (c + 1) r (w :: acc))
+def dS (F : Nat) (c : List Nat) : List (List Nat) := grS F 0 (rdI F (unpack16 (unW c))) []
+def rdH (pal : List (List Nat)) (prev nw : Nat) : Nat → List Nat → List Nat → List Nat
+  | 0, _, acc => acc.reverse
+  | _ + 1, [], acc => acc.reverse
+  | n + 1, b :: bs, acc =>
+    if Nat.blt b 10 then
+      let h := get16D pal b
+      rdH pal h nw n bs (h :: acc)
+    else if Nat.blt b 13 then
+      match bs with
+      | x :: rest =>
+        let h := get16D pal (Nat.add 10 (Nat.add (Nat.mul 16 (Nat.sub b 10)) x))
+        rdH pal h nw n rest (h :: acc)
+      | [] => acc.reverse
+    else if Nat.beq b 13 then frc nw (fun v => rdH pal v (Nat.succ v) n bs (v :: acc))
+    else if Nat.beq b 14 then
+      match bs with
+      | r :: rest =>
+        if Nat.blt r 14 then rdH pal prev nw n rest (pushRep prev (Nat.add r 2) acc)
+        else
+          match rest with
+          | x :: y :: rest2 =>
+            if Nat.beq r 14 then rdH pal prev nw n rest2 (pushRep prev (Nat.add 16 (Nat.add x (Nat.mul 16 y))) acc)
+            else
+              let h := get16D pal (Nat.add 58 (Nat.add x (Nat.mul 16 y)))
+              rdH pal h nw n rest2 (h :: acc)
+          | _ => acc.reverse
+      | [] => acc.reverse
+    else
+      match bs with
+      | x :: y :: z :: rest =>
+        let h := Nat.add x (Nat.mul 16 (Nat.add y (Nat.mul 16 z)))
+        if Nat.beq h 4095 then
+          match rest with
+          | a :: b :: c :: d :: e :: rest2 =>
+            let h := Nat.add a (Nat.mul 16 (Nat.add b (Nat.mul 16 (Nat.add c (Nat.mul 16 (Nat.add d (Nat.mul 16 e)))))))
+            rdH pal h nw n rest2 (h :: acc)
+          | _ => acc.reverse
+        else rdH pal h nw n rest (h :: acc)
+      | _ => acc.reverse
+def dH (P : List (List Nat)) (nw n : Nat) (c : List Nat) : List Nat := rdH P 0 nw n (unpack16 (unW c)) []
 def s0_T : Nat := 7378697629483820646
 def s0_R : List Nat := [0,1]
 def s0_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
@@ -4347,6 +4423,40 @@ theorem s16_L : LowN true s16_R s16_T 8 := lowSearch s16_B s16_l_7 (by decide +k
 end Bank129301
 
 namespace Bank129500
+def rdK (raw : Bool) (tab : List (List Nat)) : Nat → List Nat → List Nat → List Nat × List Nat
+  | 0, bs, acc => (acc.reverse, bs)
+  | _ + 1, [], acc => (acc.reverse, [])
+  | n + 1, b :: bs, acc =>
+    if Nat.blt b 9 then rdK raw tab n bs (get16D tab b :: acc)
+    else if Nat.blt b 13 then
+      match bs with
+      | x :: r => rdK raw tab n r (get16D tab (Nat.add 9 (Nat.add (Nat.mul 16 (Nat.sub b 9)) x)) :: acc)
+      | [] => (acc.reverse, [])
+    else if Nat.blt b 15 then
+      match bs with
+      | x :: y :: r => rdK raw tab n r (get16D tab (Nat.add 73 (Nat.add (Nat.mul 256 (Nat.sub b 13)) (Nat.add (Nat.mul 16 x) y))) :: acc)
+      | _ => (acc.reverse, [])
+    else
+      match bs with
+      | x :: y :: z :: r =>
+        let v := Nat.add (Nat.mul 16 (Nat.add (Nat.mul 16 x) y)) z
+        rdK raw tab n r ((bif raw then v else get16D tab (Nat.add 585 v)) :: acc)
+      | _ => (acc.reverse, [])
+def decH (tab : List (List Nat)) (n : Nat) (ws : List Nat) : List Nat := (rdK true tab n (unpack16 ws) []).1
+def goS (tab : List (List Nat)) : Nat → List Nat → List (List Nat) → List (List Nat)
+  | 0, _, acc => acc.reverse
+  | _ + 1, [], acc => acc.reverse
+  | n + 1, m :: bs, acc => match rdK false tab m bs [] with | (st, r) => goS tab n r (st :: acc)
+def decS (tab : List (List Nat)) (n : Nat) (ws : List Nat) : List (List Nat) := goS tab n (unpack16 ws) []
+def goG : Nat → List Nat → List (Nat × Nat × Nat) → List (Nat × Nat × Nat) × List Nat
+  | 0, bs, acc => (acc.reverse, bs)
+  | n + 1, o :: i :: j :: bs, acc => goG n bs ((o, i, j) :: acc)
+  | _ + 1, _, acc => (acc.reverse, [])
+def goC : Nat → List Nat → List (Nat × List (Nat × Nat × Nat)) → List (Nat × List (Nat × Nat × Nat))
+  | 0, _, acc => acc.reverse
+  | n + 1, x :: y :: g :: bs, acc => match goG g bs [] with | (l, r) => goC n r ((Nat.add (Nat.mul 16 x) y, l) :: acc)
+  | _ + 1, _, acc => acc.reverse
+def decC (n : Nat) (ws : List Nat) : List (Nat × List (Nat × Nat × Nat)) := goC n (unpack16 ws) []
 def s1_T : Nat := 7378697629483820646
 def s1_R : List Nat := [0,1]
 def s1_E : List (Nat × Nat × Nat) := [(0,0,1),(1,0,2)]
@@ -5349,8 +5459,8 @@ theorem checkedStep {target : Sig} {cap : Nat} {ws : List Sig} {child : List Sig
     (test : stepOK target cap ws child = true)
     (prov : ∀ v, child v = true → Impossible true target (cap - 1) v.toFinset) :
     Impossible true target cap ws.toFinset := by
-  have raw := Bool.and_eq_true.mp test
-  have hdr := Bool.and_eq_true.mp raw.1
+  have raw := Bool.and_eq_true_iff.mp test
+  have hdr := Bool.and_eq_true_iff.mp raw.1
   have nd : ws.Nodup := of_decide_eq_true hdr.1
   have out : target ∉ ws := by simpa using hdr.2
   apply enum_step nd out
@@ -5361,7 +5471,7 @@ theorem checkedStep {target : Sig} {cap : Nat} {ws : List Sig} {child : List Sig
   have h2 := List.all_eq_true.mp h1 o (by simp)
   have h3 := List.all_eq_true.mp h2 ka (by cases ka <;> simp)
   have h4 := List.all_eq_true.mp h3 kb (by cases kb <;> simp)
-  rcases Bool.or_eq_true.mp h4 with hh|hh
+  rcases Bool.or_eq_true_iff.mp h4 with hh|hh
   · simp only [canSkip, Bool.or_eq_true, beq_iff_eq, List.contains_eq_mem, decide_eq_true_eq] at hh
     rcases hh with (((h|h)|h)|h)|h
     · exact False.elim (hab h)
@@ -5406,17 +5516,17 @@ theorem treeSound {leaf : Nat → List Nat → Bool} {goal : Sig}
       Impossible true goal cap ws.toFinset := by
     have eq : (ws.map BitVec.toNat).map W = ws := by
       simp [List.map_map, Function.comp_def, W]
-    obtain ⟨hn, hl⟩ := Bool.and_eq_true.mp h
+    obtain ⟨hn, hl⟩ := Bool.and_eq_true_iff.mp h
     have ok : ((ws.map BitVec.toNat).map W).Nodup := eq.symm ▸ of_decide_eq_true hn
     simpa only [eq] using sound ok hl
   induction depth generalizing cap ws with
   | zero =>
-    rcases Bool.or_eq_true.mp h with hl | hf
+    rcases Bool.or_eq_true_iff.mp h with hl | hf
     · exact stop hl
     · exact separatesFail_sound hf
   | succ d ih =>
-    rcases Bool.or_eq_true.mp h with keep | go
-    · rcases Bool.or_eq_true.mp keep with hl | hf
+    rcases Bool.or_eq_true_iff.mp h with keep | go
+    · rcases Bool.or_eq_true_iff.mp keep with hl | hf
       · exact stop hl
       · exact separatesFail_sound hf
     · exact checkedStep go (fun _ he => ih he)
@@ -5432,13 +5542,14 @@ private theorem rootCert : treeTest leafOk (W targetPlain) 2 8 theInputs = true 
 private theorem targetLB : LowN true [0,1,2,3,4,5] targetPlain 9 :=
   lowOf targetOK (treeSound leafSound rootCert)
 
+private def targetRaw : Nat := 17527939448269570058
 private def targetCircuit : PEqualNP.CircuitLowerBounds.Circuit := ⟨[⟨.not, [4]⟩, ⟨.or, [0, 5]⟩, ⟨.and, [1, 5]⟩, ⟨.or, [6, 8]⟩, ⟨.and, [8, 2]⟩, ⟨.or, [2, 3]⟩, ⟨.and, [9, 11]⟩, ⟨.not, [12]⟩, ⟨.and, [13, 7]⟩, ⟨.and, [10, 3]⟩, ⟨.or, [14, 15]⟩], 16⟩
-private theorem upper : PEqualNP.MetaComplexity.HasCircuitSize 6 (fOf targetPlain) 11 :=
+private theorem upper : PEqualNP.MetaComplexity.HasCircuitSize 6 (fOf targetRaw) 11 :=
   ⟨targetCircuit, by simp [PEqualNP.MetaComplexity.FanInTwo, targetCircuit], by decide, by decide +kernel⟩
 
-private theorem lower (t : Nat) (h : PEqualNP.MetaComplexity.HasCircuitSize 6 (fOf targetPlain) t) : 11 ≤ t := by
+private theorem lower (t : Nat) (h : PEqualNP.MetaComplexity.HasCircuitSize 6 (fOf targetRaw) t) : 11 ≤ t := by
   by_contra! hlt
-  exact tooSmall_two_not (T := targetPlain) (Tp := targetPlain) (V := 11)
+  exact tooSmall_two_not (T := targetRaw) (Tp := targetPlain) (V := 11)
     (p0 := 1) (p1 := 7) (p2 := 23) (p3 := 55)
     (by decide +kernel) (by decide +kernel) targetOK targetLB h hlt
 end PEqualNP.Outside.V_meta_129777__k11
