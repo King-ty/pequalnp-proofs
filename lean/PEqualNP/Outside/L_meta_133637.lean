@@ -1,9 +1,9 @@
 import PEqualNP.Defs
 
+namespace PEqualNP.Outside.L_meta_133637
+
 /- The lower-bound argument is adapted from the project’s V_meta_123499__k9,
    for the same 5 × 5 table. Only the eight-gate exclusion is needed here. -/
-
-namespace PEqualNP.Outside.L_meta_133637
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
