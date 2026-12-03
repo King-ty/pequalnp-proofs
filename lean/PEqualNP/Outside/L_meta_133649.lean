@@ -1,9 +1,9 @@
 import PEqualNP.Defs
 
+namespace PEqualNP.Outside.L_meta_133649
+
 /- The lower-bound argument is adapted from the project’s V_meta_123499__k9,
    with a new list of all positive–negative pairs for this 5 × 5 table. -/
-
-namespace PEqualNP.Outside.L_meta_133649
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
