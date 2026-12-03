@@ -1,6 +1,7 @@
 import PEqualNP.Defs
 
 namespace PEqualNP.Outside.L_lib_7558
+open scoped Fin.CommRing
 
 set_option maxHeartbeats 1000000 in
 theorem cycle {R : Type} [CommRing R] (k : ℕ) (t : Fin (2 * k + 3) → R) (U : R)
@@ -16,14 +17,14 @@ theorem cycle {R : Type} [CommRing R] (k : ℕ) (t : Fin (2 * k + 3) → R) (U :
     unfold D
     linear_combination a * (hs i) - a * (hs (i + 1))
   have tr (n : ℕ) (hn : 0 < n) (hl : n < 2 * k + 3) :
-      P * t ↑(n + 1) = -(P * t ↑n) := by
+      P * t (Nat.cast (n + 1)) = -(P * t (Nat.cast n)) := by
     rw [Nat.cast_add, Nat.cast_one]
     apply he
     intro h
     have e := congrArg Fin.val h
     rw [Fin.val_natCast, Nat.mod_eq_of_lt hl, Fin.val_zero] at e
     omega
-  have path (m : ℕ) (hm : m ≤ k + 1) : P * t ↑(2 * m + 1) = P * t 1 := by
+  have path (m : ℕ) (hm : m ≤ k + 1) : P * t (Nat.cast (2 * m + 1)) = P * t 1 := by
     induction m with
     | zero => simp
     | succ m ih =>
@@ -31,7 +32,7 @@ theorem cycle {R : Type} [CommRing R] (k : ℕ) (t : Fin (2 * k + 3) → R) (U :
         tr _ (by omega) (by omega), tr _ (by omega) (by omega), neg_neg]
       exact ih (by omega)
   have e := path (k+1) le_rfl
-  have hzero : ((↑(2 * (k+1) + 1) : Fin (2 * k + 3))) = 0 := by
+  have hzero : ((Nat.cast (2 * (k+1) + 1) : Fin (2 * k + 3))) = 0 := by
     apply Fin.ext
     rw [Fin.val_natCast, show 2 * (k+1) + 1 = 2 * k + 3 by omega, Nat.mod_self, Fin.val_zero]
   rw [hzero] at e
