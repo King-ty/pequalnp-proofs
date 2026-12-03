@@ -1,6 +1,6 @@
 import PEqualNP.Defs
 
-namespace PEqualNP.Outside.V_meta_127650__k14
+namespace PEqualNP.Outside.V_meta_127650__k13
 def bigNat_0 : Nat := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7ff) 64) 0xfffdffffffdfffff) 64) 0xeffffffbfffffdff) 64) 0xfffdfffffbfffffd) 64) 0xffffff7ffffffbff) 64) 0xfff7ffffbfffffdf) 64) 0xffffbffffdfffffb) 64) 0xfffffeffffffdfff) 64) 0xffbfffffdfffffbf) 64) 0xfffdffffeffffeff) 64) 0xfff7fffff7fffff7) 64) 0xfffffdfffff7fffe) 64) 0xfffffefffff7fffb) 64) 0xfffefffbfffbfffe) 64) 0xffffdfffdfffefff) 64) 0xff7fffdffffdffff) 64) 0xbfffbfffefffbfff) 64) 0xbfffefffeffffffb) 64) 0xfffff7ffff7fffbf) 64) 0xfffdffff7ffffbff) 64) 0xffefffffbffff7ff) 64) 0xfdffff7ffffbffff) 64) 0x0
 def bigNat_1 : Nat := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x20000080001) 64) 0x10000080004) 64) 0x1000400040001) 64) 0x200020001000) 64) 0x80002000020000) 64) 0x4000400010004000) 64) 0x4000100010000004) 64) 0x80000800040) 64) 0x2000080000400) 64) 0x10000040000800) 64) 0x200008000040000) 64) 0x0
 def bigNat_2 : Nat := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800) 64) 0x2000000200000) 64) 0x1000000400000200) 64) 0x2000004000002) 64) 0x8000000400) 64) 0x8000040000020) 64) 0x400002000004) 64) 0x10000002000) 64) 0x40000020000040) 64) 0x2000010000100) 64) 0x8000008000008) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0) 64) 0x0
@@ -2647,7 +2647,7 @@ lemma fs_mem {xs : List X} {a : X} (ha : a ∈ xs) (h : a.w.r ≠ 0) : a ∈ fs 
 lemma pairs_any {h : X → X → Bool} {xs : List X} (hp : pairs h xs = false) {a c : X} (ha : a ∈ xs) (hc : c ∈ xs) (hne : a ≠ c) :
     h a c = false ∨ h c a = false := by
   have hpw := pairs_false hp
-  have : Std.Symm (fun a c : V_meta_127650__k14.X => h a c = false ∨ h c a = false) := ⟨fun a b h => h.symm⟩
+  have : Std.Symm (fun a c : V_meta_127650__k13.X => h a c = false ∨ h c a = false) := ⟨fun a b h => h.symm⟩
   exact (hpw.imp (S := fun a c => h a c = false ∨ h c a = false) fun h => Or.inl h).forall ha hc hne
 lemma pairsN_false {h : X → X → Bool} {xs : List X} (hp : pairsN h xs = false) {a c : X} (ha : a ∈ xs) (hc : c ∈ xs) (hne : a ≠ c)
     (hr : a.w.r = 0 ∨ c.w.r = 0) : h a c = false ∨ h c a = false := by
@@ -2702,7 +2702,7 @@ section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
 lemma node_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {x y : ℕ} {d' : Bool}
-    {go : (V_meta_127650__k14.X → V_meta_127650__k14.X → Bool) → List V_meta_127650__k14.X → Bool}
+    {go : (V_meta_127650__k13.X → V_meta_127650__k13.X → Bool) → List V_meta_127650__k13.X → Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
     (hSe : S'.card ≤ e) (hb : Bi R d' x y S S') (hl : Live R m T k' t S')
     (hgo : ∀ h xs, go h xs = false → ∀ a c : W, a ∈ v → c ∈ v → a.s = x → c.s = y → xs = v.map (mkx d l (wst d l v)) →
@@ -2741,7 +2741,7 @@ lemma mv_sound (hR : RR R) {F : ℕ → ℕ → ℕ → List W → Bool}
       subst hxs
       refine pairsN_false hp (List.mem_map_of_mem ha) (List.mem_map_of_mem hc) ?_ ?_
       · intro e
-        have : a.s = c.s := congrArg V_meta_127650__k14.X.s e
+        have : a.s = c.s := congrArg V_meta_127650__k13.X.s e
         exact hb.1 (by rw [← hax, ← hcy, this])
       · by_contra hc'
         push Not at hc'
@@ -2945,7 +2945,7 @@ lemma one_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a
     {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ))))
     (hy : y = 0 ∨ (y = 1 ∧ v.length + t = k ∧ NK Z0 m T k' t S))
     (h2 : mv (look l m g K) l m g k t z v y = false)
-    (h1 : ∀ a ∈ v, ∀ c ∈ v, a.s ≠ c.s → a.r ≠ 0 → c.r ≠ 0 → ∃ go : (V_meta_127650__k14.X → V_meta_127650__k14.X → Bool) → List V_meta_127650__k14.X → Bool,
+    (h1 : ∀ a ∈ v, ∀ c ∈ v, a.s ≠ c.s → a.r ≠ 0 → c.r ≠ 0 → ∃ go : (V_meta_127650__k13.X → V_meta_127650__k13.X → Bool) → List V_meta_127650__k13.X → Bool,
       node (f (k - 1) t) (pos' t) l m g (k - t - y) v.length z v go = false ∧
       ∀ h, go h (v.map (mkx (pos' t) l (wst (pos' t) l v))) = false →
         h (mkx (pos' t) l (wst (pos' t) l v) a) (mkx (pos' t) l (wst (pos' t) l v) c) = false ∨
@@ -3012,7 +3012,7 @@ theorem look1_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R
       beta_reduce at hy
       obtain ⟨hy1, hy2⟩ := or_false' X hy
       refine one_sound X hR hR2 ih hs hcod hlen hk hl hmW hyk hy2 fun a ha c hc hne har hcr => ⟨pairsS, hy1, fun h hp => ?_⟩
-      exact pairs_any hp (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg V_meta_127650__k14.X.s e))
+      exact pairs_any hp (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg V_meta_127650__k13.X.s e))
 end sound
 def rawP : List ℕ := [bigNat_3, bigNat_4, bigNat_5, bigNat_6, bigNat_7, bigNat_8]
 def xw (e : ℕ × ℕ) : ℕ := rawP.getD e.1 0 ||| rawP.getD e.2 0
@@ -3363,10 +3363,10 @@ lemma topC_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d 
     rw [← hb_mod] at hpb
     refine ⟨_, (or_false' X (un2 p hpM)).1, fun h hp => ?_⟩
     have hpw := pairsC_false hp
-    have : Std.Symm (fun a b : V_meta_127650__k14.X => hb p.1 (a.s + b.s) = true → (h a b = false ∨ h b a = false)) :=
+    have : Std.Symm (fun a b : V_meta_127650__k13.X => hb p.1 (a.s + b.s) = true → (h a b = false ∨ h b a = false)) :=
       ⟨fun a b h e => (h (by rw [Nat.add_comm]; exact e)).symm⟩
     exact (hpw.imp (S := fun a b => hb p.1 (a.s + b.s) = true → (h a b = false ∨ h b a = false)) fun h e => Or.inl (h e)).forall
-      (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg V_meta_127650__k14.X.s e)) hpb
+      (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg V_meta_127650__k13.X.s e)) hpb
 end sound
 def WZ (E : List (ℕ × ℕ)) (Z : ℕ) : Set ℕ := {x | ∃ w ∈ rawL E, x = w &&& mz Z}
 def Imp (E : List (ℕ × ℕ)) (Z L : ℕ) : Prop := ∀ q < L, ¬ Sol Z0 (mz Z) (tz Z) q (C (mz Z) (WZ E Z))
@@ -3757,23 +3757,23 @@ set_option maxHeartbeats 0 in
 theorem root_p : pOk 0 rt = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_0 : chk [] rt 0 13 0 FF 1 = false := by decide +kernel
+theorem root_0 : chk [] rt 0 12 0 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_1 : chk [] rt 0 13 1 FF 1 = false := by decide +kernel
+theorem root_1 : chk [] rt 0 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_2 : chk [] rt 0 13 2 FF 1 = false := by decide +kernel
+theorem root_2 : chk [] rt 0 12 2 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_3 : chk [] rt 0 13 3 FF 1 = false := by decide +kernel
+theorem root_3 : chk [] rt 0 12 3 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_hi : okT [] rt 0 14 [4, 5, 6, 7, 8, 9, 10, 11, 12, 13] = true := by decide +kernel
-lemma iroot : Imp [] 0 14 := imp_ts (Or.inl rfl) root_p (by norm_num) ir (fun t ht => by
+theorem root_hi : okT [] rt 0 13 [4, 5, 6, 7, 8, 9, 10, 11, 12] = true := by decide +kernel
+lemma iroot : Imp [] 0 13 := imp_ts (Or.inl rfl) root_p (by norm_num) ir (fun t ht => by
   have h := root_hi
   simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
-  obtain ⟨h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
+  obtain ⟨h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
   interval_cases t
   · exact one root_0
   · exact one root_1
@@ -3787,8 +3787,7 @@ lemma iroot : Imp [] 0 14 := imp_ts (Or.inl rfl) root_p (by norm_num) ir (fun t 
   · exact one h9
   · exact one h10
   · exact one h11
-  · exact one h12
-  · exact one h13)
+  · exact one h12)
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 section circuit
 variable (m : ℕ)
@@ -3908,8 +3907,8 @@ lemma ex_bit {b : ℕ} (hb : m.testBit b = true) (gs : List Gate) : ∀ (w : Lis
     rw [List.map_append] at this
     exact this
 end circuit
-def f (x : Fin 6 → Bool) : Bool := ((((!(((((!x 0) || x 3) && x 1) || (((!x 0) || x 3) && x 4)) && (x 0 || x 2))) && ((x 0 || x 2) || x 3)) || ((!x 0) && x 5)) && ((((!x 0) || x 3) && x 4) || (x 0 || x 2)))
-def EF : ℕ := ((((((((((rawP.getD 0 0) ^^^ mz 0) ||| (rawP.getD 3 0)) &&& (rawP.getD 1 0)) ||| ((((rawP.getD 0 0) ^^^ mz 0) ||| (rawP.getD 3 0)) &&& (rawP.getD 4 0))) &&& ((rawP.getD 0 0) ||| (rawP.getD 2 0))) ^^^ mz 0) &&& (((rawP.getD 0 0) ||| (rawP.getD 2 0)) ||| (rawP.getD 3 0))) ||| (((rawP.getD 0 0) ^^^ mz 0) &&& (rawP.getD 5 0))) &&& (((((rawP.getD 0 0) ^^^ mz 0) ||| (rawP.getD 3 0)) &&& (rawP.getD 4 0)) ||| ((rawP.getD 0 0) ||| (rawP.getD 2 0))))
+def f (x : Fin 6 → Bool) : Bool := ((!((((!(x 0 || x 5)) && x 2) || (x 0 && x 3)) && (x 1 || x 4))) && ((((x 0 || x 5) || x 3) && (x 0 || x 4)) || x 2))
+def EF : ℕ := ((((((((rawP.getD 0 0) ||| (rawP.getD 5 0)) ^^^ mz 0) &&& (rawP.getD 2 0)) ||| ((rawP.getD 0 0) &&& (rawP.getD 3 0))) &&& ((rawP.getD 1 0) ||| (rawP.getD 4 0))) ^^^ mz 0) &&& (((((rawP.getD 0 0) ||| (rawP.getD 5 0)) ||| (rawP.getD 3 0)) &&& ((rawP.getD 0 0) ||| (rawP.getD 4 0))) ||| (rawP.getD 2 0)))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma EF_ok : EF &&& mz 0 = tz 0 := by decide +kernel
@@ -4070,7 +4069,7 @@ theorem f_target : ∀ x : Fin 6 → Bool, f x = target x := by
   decide +kernel
 
 def witness : Circuit :=
-  ⟨[⟨.or, [0, 2]⟩, ⟨.not, [0]⟩, ⟨.and, [7, 5]⟩, ⟨.or, [7, 3]⟩, ⟨.and, [9, 4]⟩, ⟨.and, [9, 1]⟩, ⟨.or, [11, 10]⟩, ⟨.or, [6, 3]⟩, ⟨.and, [12, 6]⟩, ⟨.or, [10, 6]⟩, ⟨.not, [14]⟩, ⟨.and, [16, 13]⟩, ⟨.or, [17, 8]⟩, ⟨.and, [18, 15]⟩], 19⟩
+  ⟨[⟨.or, [0, 5]⟩, ⟨.or, [1, 4]⟩, ⟨.or, [0, 4]⟩, ⟨.and, [0, 3]⟩, ⟨.or, [6, 3]⟩, ⟨.and, [10, 8]⟩, ⟨.not, [6]⟩, ⟨.or, [11, 2]⟩, ⟨.and, [12, 2]⟩, ⟨.or, [14, 9]⟩, ⟨.and, [15, 7]⟩, ⟨.not, [16]⟩, ⟨.and, [17, 13]⟩], 18⟩
 
 set_option maxRecDepth 16000 in
 set_option maxHeartbeats 0 in
@@ -4079,25 +4078,25 @@ theorem witness_eval : ∀ x : Fin 6 → Bool, witness.eval (List.ofFn x) = targ
 
 theorem target_eq : target = fun x : Fin 6 → Bool => (6196798030447522490 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x) := rfl
 
-theorem lowerV (t : ℕ) (h : HasCircuitSize 6 target t) : 14 ≤ t := by
+theorem lowerV (t : ℕ) (h : HasCircuitSize 6 target t) : 13 ≤ t := by
   obtain ⟨⟨gates, o⟩, fits, size, computes⟩ := h
   have hsz : Circuit.size ⟨gates, o⟩ = gates.length := rfl
   have hf : ∀ y : Fin 6 → Bool, Circuit.eval ⟨gates, o⟩ (List.ofFn y) = f y := fun y => (computes y).trans (f_target y).symm
-  have hge : 14 ≤ gates.length := by
+  have hge : 13 ≤ gates.length := by
     by_contra hlt
     exact iroot gates.length (by omega) (bridge ⟨gates, o⟩ fits hf)
   omega
 
-theorem upperV : HasCircuitSize 6 target 14 :=
+theorem upperV : HasCircuitSize 6 target 13 :=
   ⟨witness, by simp [PEqualNP.MetaComplexity.FanInTwo, witness], by decide, witness_eval⟩
 
-theorem valueV : HasCircuitSize 6 target 14 ∧ ∀ t : ℕ, HasCircuitSize 6 target t → 14 ≤ t :=
+theorem valueV : HasCircuitSize 6 target 13 ∧ ∀ t : ℕ, HasCircuitSize 6 target t → 13 ≤ t :=
   ⟨upperV, lowerV⟩
 
 end sixin
-end PEqualNP.Outside.V_meta_127650__k14
+end PEqualNP.Outside.V_meta_127650__k13
 
-theorem PEqualNP.Outside.V_meta_127650__k14 : PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (6196798030447522490 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 14 ∧
-  ∀ t : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (6196798030447522490 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) t → 14 ≤ t := by
-  rw [← PEqualNP.Outside.V_meta_127650__k14.target_eq]
-  exact PEqualNP.Outside.V_meta_127650__k14.valueV
+theorem PEqualNP.Outside.V_meta_127650__k13 : PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (6196798030447522490 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 13 ∧
+  ∀ t : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (6196798030447522490 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) t → 13 ≤ t := by
+  rw [← PEqualNP.Outside.V_meta_127650__k13.target_eq]
+  exact PEqualNP.Outside.V_meta_127650__k13.valueV
