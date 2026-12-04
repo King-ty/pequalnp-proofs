@@ -1,5 +1,7 @@
-import Mathlib
-import PEqualNP.Defs
+import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 open Polynomial in
 theorem PEqualNP.Outside.L_lib_15915 : ∀ (n M : ℕ) (c : Fin n → ZMod 3),
@@ -38,18 +40,18 @@ theorem PEqualNP.Outside.L_lib_15915 : ∀ (n M : ℕ) (c : Fin n → ZMod 3),
       apply Finset.prod_congr rfl
       intro i _
       rcases cases3 (c i) with e|e|e <;>
-        simp [e, e01, e02, e12, Ne.symm e01, Ne.symm e02, Ne.symm e12]
-    simpa [Finset.prod_mul_distrib, ← Finset.prod_filter, n0, n1, n2] using hp
+        simp [map_ofNat, e, e01, e02, e12, Ne.symm e01, Ne.symm e02, Ne.symm e12]
+    simpa only [Finset.prod_mul_distrib, ← Finset.prod_filter, Finset.prod_const, n0, n1, n2] using hp
   have e3 : (3 : Polynomial (ZMod 3)) = 0 := by
-    simpa using congrArg (Polynomial.C : ZMod 3 →+* Polynomial (ZMod 3)) (show (3 : ZMod 3) = 0 by decide)
+    simpa only [map_ofNat, map_zero] using congrArg (Polynomial.C : ZMod 3 →+* Polynomial (ZMod 3)) (show (3 : ZMod 3) = 0 by decide)
   have fac : (X : Polynomial (ZMod 3)) ^ 3 - X = X * (X - 1) * (X - 2) := by
     linear_combination (X ^ 2 - X) * e3
   have ans : Q * R = ((X : Polynomial (ZMod 3)) ^ 3 - X) ^ M := by
     rw [eqQ, fac, mul_pow, mul_pow]
     unfold R
     calc
-      _ = (X ^ n0 * X ^ (M - n0)) * ((X - 1) ^ n1 * (X - 1) ^ (M - n1)) *
-          ((X - 2) ^ n2 * (X - 2) ^ (M - n2)) := by ring
+      _ = ((X : Polynomial (ZMod 3)) ^ n0 * (X : Polynomial (ZMod 3)) ^ (M - n0)) * (((X : Polynomial (ZMod 3)) - 1) ^ n1 * ((X : Polynomial (ZMod 3)) - 1) ^ (M - n1)) *
+          (((X : Polynomial (ZMod 3)) - 2) ^ n2 * ((X : Polynomial (ZMod 3)) - 2) ^ (M - n2)) := by ring
       _ = _ := by rw [← pow_add, ← pow_add, ← pow_add, Nat.add_sub_of_le h0,
         Nat.add_sub_of_le h1, Nat.add_sub_of_le h2]
   exact ⟨ans, ⟨R, ans.symm⟩, cnt, by omega⟩
