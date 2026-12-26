@@ -215,4 +215,27 @@ theorem outerM_span_left {S : Set (Fin 3 → ℚ)} {a b : Fin 3 → ℚ}
     intro s hs; exact hgen s hs
   exact h2 h1
 
+/-- For fixed `a`, `b ↦ outerM a b` is ℚ-linear. -/
+def outerMR (a : Fin 3 → ℚ) : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → Fin 3 → ℚ) where
+  toFun b := outerM a b
+  map_add' b b' := outerM_add_right a b b'
+  map_smul' c b := by simp only [RingHom.id_apply]; exact outerM_smul_right c a b
+
+/-- The two-sided grid: an outer product of two span members lies in the span
+    of the pure-tensor grid over the generators. -/
+theorem outerM_span_grid {SA SB : Set (Fin 3 → ℚ)} {a b : Fin 3 → ℚ}
+    (ha : a ∈ Submodule.span ℚ SA) (hb : b ∈ Submodule.span ℚ SB) :
+    outerM a b ∈ Submodule.span ℚ (Set.range fun p : (Fin 3 → ℚ) × (Fin 3 → ℚ) => outerM p.1 p.2) := by
+  have hWb : ∀ a' ∈ SA, outerM a' b ∈ Submodule.span ℚ (Set.range fun p : (Fin 3 → ℚ) × (Fin 3 → ℚ) => outerM p.1 p.2) := by
+    intro a' ha'
+    have hle : Submodule.map (outerMR a') (Submodule.span ℚ SB) ≤
+        Submodule.span ℚ (Set.range fun p : (Fin 3 → ℚ) × (Fin 3 → ℚ) => outerM p.1 p.2) := by
+      rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+      intro t ht
+      exact Submodule.subset_span ⟨(a', t), rfl⟩
+    have hm : outerM a' b ∈ Submodule.map (outerMR a') (Submodule.span ℚ SB) :=
+      Submodule.mem_map.mpr ⟨b, hb, rfl⟩
+    exact hle hm
+  exact outerM_span_left ha hWb
+
 end OG.GenericOrbit
