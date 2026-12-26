@@ -191,4 +191,28 @@ theorem outerM_smul_right (c : ℚ) (a b : Fin 3 → ℚ) :
   simp only [outerM, Pi.smul_apply, smul_eq_mul]
   ring
 
+/-! ### Span-level grid: membership transport through `outerM`. -/
+
+/-- For fixed `b`, `a ↦ outerM a b` is ℚ-linear. -/
+def outerML (b : Fin 3 → ℚ) : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → Fin 3 → ℚ) where
+  toFun a := outerM a b
+  map_add' a a' := outerM_add_left a a' b
+  map_smul' c a := by simp only [RingHom.id_apply]; exact outerM_smul_left c a b
+
+/-! ### Span-level grid: membership transport through `outerM`. -/
+
+/-- For fixed `b`, `a ↦ outerM a b` transports span membership: if every generator
+of the span of `S` maps into `W`, so does the span image of `a`. -/
+theorem outerM_span_left {S : Set (Fin 3 → ℚ)} {a b : Fin 3 → ℚ}
+    {W : Submodule ℚ (Fin 3 → Fin 3 → ℚ)}
+    (ha : a ∈ Submodule.span ℚ S)
+    (hgen : ∀ a' ∈ S, outerM a' b ∈ W) :
+    outerM a b ∈ W := by
+  have h1 : outerM a b ∈ Submodule.map (outerML b) (Submodule.span ℚ S) :=
+    Submodule.mem_map.mpr ⟨a, ha, rfl⟩
+  have h2 : Submodule.map (outerML b) (Submodule.span ℚ S) ≤ W := by
+    rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+    intro s hs; exact hgen s hs
+  exact h2 h1
+
 end OG.GenericOrbit
