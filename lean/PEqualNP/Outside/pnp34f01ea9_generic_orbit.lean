@@ -49,4 +49,30 @@ theorem u_in_orbit_span (hξ : ∑ j, v j * x j ≠ 0)
   simp only [smul_smul, inv_mul_cancel₀ hξ, one_smul] at h1
   exact h1
 
+/-- The trivial spanning hypotheses of `u_in_orbit_span` hold automatically. -/
+theorem u_in_orbit_span' (hξ : ∑ j, v j * x j ≠ 0) :
+    u ∈ Submodule.span ℚ ({A2T u v ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) :=
+  u_in_orbit_span u v x ANF hξ
+    (Submodule.subset_span (Or.inr rfl))
+    (Submodule.subset_span (Or.inl rfl))
+
+/-- Orbit difference identity for the `1F` update. -/
+theorem orbit_diff_1F2F (z : Fin 3 → ℚ) :
+    A1F a0 b0 ANF z - A2F ANF z = (∑ j, b0 j * z j) • a0 := by
+  funext i
+  simp [A1F, A2F, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_comm]
+
+/-- If `b0·x ≠ 0` then the update direction `a0` lies in the span of the orbit. -/
+theorem a0_in_orbit_span (hb0x : ∑ j, b0 j * x j ≠ 0) :
+    a0 ∈ Submodule.span ℚ ({A1F a0 b0 ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) := by
+  have hdiff : A1F a0 b0 ANF x - A2F ANF x ∈
+      Submodule.span ℚ ({A1F a0 b0 ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) :=
+    Submodule.sub_mem _ (Submodule.subset_span (Or.inl rfl)) (Submodule.subset_span (Or.inr rfl))
+  have hvec : A1F a0 b0 ANF x - A2F ANF x = (∑ j, b0 j * x j) • a0 :=
+    orbit_diff_1F2F a0 b0 ANF x
+  rw [hvec] at hdiff
+  have h1 := Submodule.smul_mem _ (∑ j, b0 j * x j)⁻¹ hdiff
+  simp only [smul_smul, inv_mul_cancel₀ hb0x, one_smul] at h1
+  exact h1
+
 end OG.GenericOrbit
