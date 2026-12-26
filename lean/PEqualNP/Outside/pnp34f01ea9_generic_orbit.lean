@@ -238,4 +238,41 @@ theorem outerM_span_grid {SA SB : Set (Fin 3 → ℚ)} {a b : Fin 3 → ℚ}
     exact hle hm
   exact outerM_span_left ha hWb
 
+/-- Two-generator specialization: if `a` lies in the span of two points, then
+    `outerM a b` lies in the span of the two corresponding tensors. -/
+theorem outerM_pair_left {a a₁ a₂ b : Fin 3 → ℚ}
+    (h : a ∈ Submodule.span ℚ ({a₁, a₂} : Set (Fin 3 → ℚ))) :
+    outerM a b ∈ Submodule.span ℚ ({outerM a₁ b, outerM a₂ b} : Set (Fin 3 → Fin 3 → ℚ)) := by
+  have hgen : ∀ a' ∈ ({a₁, a₂} : Set (Fin 3 → ℚ)),
+      outerM a' b ∈ Submodule.span ℚ ({outerM a₁ b, outerM a₂ b} : Set (Fin 3 → Fin 3 → ℚ)) := by
+    intro a' ha'
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha'
+    rcases ha' with rfl | rfl
+    · exact Submodule.subset_span (Or.inl rfl)
+    · exact Submodule.subset_span (Or.inr rfl)
+  exact outerM_span_left h hgen
+
+/-- Two-generator specialization on the right argument. -/
+theorem outerM_pair_right {a b b₁ b₂ : Fin 3 → ℚ}
+    (h : b ∈ Submodule.span ℚ ({b₁, b₂} : Set (Fin 3 → ℚ))) :
+    outerM a b ∈ Submodule.span ℚ ({outerM a b₁, outerM a b₂} : Set (Fin 3 → Fin 3 → ℚ)) := by
+  have hgen : ∀ b' ∈ ({b₁, b₂} : Set (Fin 3 → ℚ)),
+      outerM a b' ∈ Submodule.span ℚ ({outerM a b₁, outerM a b₂} : Set (Fin 3 → Fin 3 → ℚ)) := by
+    intro b' hb'
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb'
+    rcases hb' with rfl | rfl
+    · exact Submodule.subset_span (Or.inl rfl)
+    · exact Submodule.subset_span (Or.inr rfl)
+  have hspan : outerM a b ∈ Submodule.map (outerMR a) (Submodule.span ℚ ({b₁, b₂} : Set (Fin 3 → ℚ))) :=
+    Submodule.mem_map.mpr ⟨b, h, rfl⟩
+  have hle : Submodule.map (outerMR a) (Submodule.span ℚ ({b₁, b₂} : Set (Fin 3 → ℚ))) ≤
+      Submodule.span ℚ ({outerM a b₁, outerM a b₂} : Set (Fin 3 → Fin 3 → ℚ)) := by
+    rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+    intro b' hb'
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb'
+    rcases hb' with rfl | rfl
+    · exact Submodule.subset_span (Or.inl rfl)
+    · exact Submodule.subset_span (Or.inr rfl)
+  exact hle hspan
+
 end OG.GenericOrbit
