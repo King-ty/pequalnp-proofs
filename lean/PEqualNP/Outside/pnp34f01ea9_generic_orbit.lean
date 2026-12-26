@@ -303,4 +303,73 @@ theorem outerM_pair_both {a a₁ a₂ b b₁ b₂ : Fin 3 → ℚ}
         · exact Or.inr (Or.inr (Or.inl rfl))
         · exact Or.inr (Or.inr (Or.inr rfl))) (outerM_pair_right h2)
   exact hle hl
+/-! ### Nine-tensor grid: if the two direction triples span their ambient
+    spaces, the 3×3 pure-tensor grid spans the full matrix space. -/
+
+theorem outerM_grid9_top (u a0 a1 up c0 c1 : Fin 3 → ℚ)
+    (hspanA : ∀ x : Fin 3 → ℚ, x ∈ Submodule.span ℚ ({u, a0, a1} : Set (Fin 3 → ℚ)))
+    (hspanB : ∀ y : Fin 3 → ℚ, y ∈ Submodule.span ℚ ({up, c0, c1} : Set (Fin 3 → ℚ))) :
+    Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+      outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) = ⊤ := by
+  rw [Submodule.eq_top_iff']
+  intro M
+  have key : ∀ x y : Fin 3 → ℚ, outerM x y ∈ Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+      outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+    intro x y
+    have hgenU : outerM u y ∈ Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+          outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+      have hle : Submodule.map (outerMR u) (Submodule.span ℚ ({up, c0, c1} : Set (Fin 3 → ℚ))) ≤
+          Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+            outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+        rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+        intro t ht
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+        rcases ht with rfl | rfl | rfl
+        · exact Submodule.subset_span ⟨(0, 0), rfl⟩
+        · exact Submodule.subset_span ⟨(0, 1), rfl⟩
+        · exact Submodule.subset_span ⟨(0, 2), rfl⟩
+      exact hle (Submodule.mem_map.mpr ⟨y, hspanB y, rfl⟩)
+    have hgenA0 : outerM a0 y ∈ Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+          outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+      have hle : Submodule.map (outerMR a0) (Submodule.span ℚ ({up, c0, c1} : Set (Fin 3 → ℚ))) ≤
+          Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+            outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+        rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+        intro t ht
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+        rcases ht with rfl | rfl | rfl
+        · exact Submodule.subset_span ⟨(1, 0), rfl⟩
+        · exact Submodule.subset_span ⟨(1, 1), rfl⟩
+        · exact Submodule.subset_span ⟨(1, 2), rfl⟩
+      exact hle (Submodule.mem_map.mpr ⟨y, hspanB y, rfl⟩)
+    have hgenA1 : outerM a1 y ∈ Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+          outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+      have hle : Submodule.map (outerMR a1) (Submodule.span ℚ ({up, c0, c1} : Set (Fin 3 → ℚ))) ≤
+          Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+            outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+        rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
+        intro t ht
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+        rcases ht with rfl | rfl | rfl
+        · exact Submodule.subset_span ⟨(2, 0), rfl⟩
+        · exact Submodule.subset_span ⟨(2, 1), rfl⟩
+        · exact Submodule.subset_span ⟨(2, 2), rfl⟩
+      exact hle (Submodule.mem_map.mpr ⟨y, hspanB y, rfl⟩)
+    have hgen : ∀ g ∈ ({u, a0, a1} : Set (Fin 3 → ℚ)), outerM g y ∈ Submodule.span ℚ (Set.range fun p : Fin 3 × Fin 3 =>
+          outerM (![u, a0, a1] p.1) (![up, c0, c1] p.2)) := by
+      intro g hg
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
+      rcases hg with rfl | rfl | rfl
+      · exact hgenU
+      · exact hgenA0
+      · exact hgenA1
+    exact outerM_span_left (hspanA x) hgen
+  have hM : M = ∑ i : Fin 3, outerM (fun a => if a = i then (1:ℚ) else 0)
+      (fun j => M i j) := by
+    funext a b
+    simp [outerM, Finset.sum_ite_eq]
+  rw [hM]
+  refine Submodule.sum_mem _ fun i _ => ?_
+  exact key (fun a => if a = i then (1:ℚ) else 0) (fun j => M i j)
+
 end OG.GenericOrbit
