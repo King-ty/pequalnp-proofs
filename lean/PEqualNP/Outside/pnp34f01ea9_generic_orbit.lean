@@ -275,4 +275,32 @@ theorem outerM_pair_right {a b b₁ b₂ : Fin 3 → ℚ}
     · exact Submodule.subset_span (Or.inr rfl)
   exact hle hspan
 
+/-- Composition: if `a` lies in the span of `{a₁, a₂}` and `b` in the span of
+    `{b₁, b₂}`, then `outerM a b` lies in the span of the four corner tensors. -/
+theorem outerM_pair_both {a a₁ a₂ b b₁ b₂ : Fin 3 → ℚ}
+    (h1 : a ∈ Submodule.span ℚ ({a₁, a₂} : Set (Fin 3 → ℚ)))
+    (h2 : b ∈ Submodule.span ℚ ({b₁, b₂} : Set (Fin 3 → ℚ))) :
+    outerM a b ∈ Submodule.span ℚ ({outerM a₁ b₁, outerM a₁ b₂, outerM a₂ b₁, outerM a₂ b₂} :
+      Set (Fin 3 → Fin 3 → ℚ)) := by
+  have hl : outerM a b ∈ Submodule.span ℚ ({outerM a₁ b, outerM a₂ b} : Set (Fin 3 → Fin 3 → ℚ)) :=
+    outerM_pair_left h1
+  have hle : Submodule.span ℚ ({outerM a₁ b, outerM a₂ b} : Set (Fin 3 → Fin 3 → ℚ)) ≤
+      Submodule.span ℚ ({outerM a₁ b₁, outerM a₁ b₂, outerM a₂ b₁, outerM a₂ b₂} : Set (Fin 3 → Fin 3 → ℚ)) := by
+    rw [Submodule.span_le]
+    intro x hx
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    rcases hx with rfl | rfl
+    · exact Submodule.span_mono (by
+        intro y hy
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+        rcases hy with rfl | rfl
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inl rfl)) (outerM_pair_right h2)
+    · exact Submodule.span_mono (by
+        intro y hy
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+        rcases hy with rfl | rfl
+        · exact Or.inr (Or.inr (Or.inl rfl))
+        · exact Or.inr (Or.inr (Or.inr rfl))) (outerM_pair_right h2)
+  exact hle hl
 end OG.GenericOrbit
