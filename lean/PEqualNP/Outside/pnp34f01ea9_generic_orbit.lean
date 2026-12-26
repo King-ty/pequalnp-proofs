@@ -98,4 +98,70 @@ theorem a1_in_orbit_span (hb1x : ∑ j, b1 j * x j ≠ 0) :
   simp only [smul_smul, inv_mul_cancel₀ hb1x, one_smul] at h1
   exact h1
 
+variable (up vp c0 d0 c1 d1 y : Fin 3 → ℚ) (BNF : Fin 3 → Fin 3 → ℚ)
+
+/-- The `0F` letter map on the B side is the base `BNF` itself. -/
+def B0F (z : Fin 3 → ℚ) : Fin 3 → ℚ := fun i => ∑ j, BNF i j * z j
+
+/-- `1F`: rank-one update in direction `c0`, dual `d0`. -/
+def B1F (z : Fin 3 → ℚ) : Fin 3 → ℚ := fun i => B0F BNF z i + c0 i * (∑ j, d0 j * z j)
+
+/-- `2F`: `1F` plus a rank-one update in direction `c1`, dual `d1`. -/
+def B2F (z : Fin 3 → ℚ) : Fin 3 → ℚ :=
+  fun i => B1F c0 d0 BNF z i + c1 i * (∑ j, d1 j * z j)
+
+/-- `0T`: rank-one update of the base in direction `up`, dual `vp`. -/
+def B0T (z : Fin 3 → ℚ) : Fin 3 → ℚ := fun i => B0F BNF z i + up i * (∑ j, vp j * z j)
+
+theorem orbit_diff_0T0F (z : Fin 3 → ℚ) :
+    B0T up vp BNF z - B0F BNF z = (∑ j, vp j * z j) • up := by
+  funext i
+  simp [B0T, B0F, Pi.smul_apply, smul_eq_mul, mul_comm]
+
+theorem up_in_orbit_span (hν : ∑ j, vp j * y j ≠ 0) :
+    up ∈ Submodule.span ℚ ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) := by
+  have hdiff : B0T up vp BNF y - B0F BNF y ∈
+      Submodule.span ℚ ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) :=
+    Submodule.sub_mem _ (Submodule.subset_span (Or.inl rfl)) (Submodule.subset_span (Or.inr rfl))
+  have hvec : B0T up vp BNF y - B0F BNF y = (∑ j, vp j * y j) • up :=
+    orbit_diff_0T0F up vp BNF y
+  rw [hvec] at hdiff
+  have h1 := Submodule.smul_mem _ (∑ j, vp j * y j)⁻¹ hdiff
+  simp only [smul_smul, inv_mul_cancel₀ hν, one_smul] at h1
+  exact h1
+
+theorem orbit_diff_1F0F (z : Fin 3 → ℚ) :
+    B1F c0 d0 BNF z - B0F BNF z = (∑ j, d0 j * z j) • c0 := by
+  funext i
+  simp [B1F, B0F, Pi.smul_apply, smul_eq_mul, mul_comm]
+
+theorem c0_in_orbit_span (hd0y : ∑ j, d0 j * y j ≠ 0) :
+    c0 ∈ Submodule.span ℚ ({B1F c0 d0 BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) := by
+  have hdiff : B1F c0 d0 BNF y - B0F BNF y ∈
+      Submodule.span ℚ ({B1F c0 d0 BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) :=
+    Submodule.sub_mem _ (Submodule.subset_span (Or.inl rfl)) (Submodule.subset_span (Or.inr rfl))
+  have hvec : B1F c0 d0 BNF y - B0F BNF y = (∑ j, d0 j * y j) • c0 :=
+    orbit_diff_1F0F c0 d0 BNF y
+  rw [hvec] at hdiff
+  have h1 := Submodule.smul_mem _ (∑ j, d0 j * y j)⁻¹ hdiff
+  simp only [smul_smul, inv_mul_cancel₀ hd0y, one_smul] at h1
+  exact h1
+
+theorem orbit_diff_2F1F (z : Fin 3 → ℚ) :
+    B2F c0 d0 c1 d1 BNF z - B1F c0 d0 BNF z = (∑ j, d1 j * z j) • c1 := by
+  funext i
+  simp [B2F, B1F, Pi.smul_apply, smul_eq_mul, mul_comm]
+
+theorem c1_in_orbit_span (hd1y : ∑ j, d1 j * y j ≠ 0) :
+    c1 ∈ Submodule.span ℚ ({B2F c0 d0 c1 d1 BNF y, B1F c0 d0 BNF y} : Set (Fin 3 → ℚ)) := by
+  have hdiff : B2F c0 d0 c1 d1 BNF y - B1F c0 d0 BNF y ∈
+      Submodule.span ℚ ({B2F c0 d0 c1 d1 BNF y, B1F c0 d0 BNF y} : Set (Fin 3 → ℚ)) :=
+    Submodule.sub_mem _ (Submodule.subset_span (Or.inl rfl)) (Submodule.subset_span (Or.inr rfl))
+  have hvec : B2F c0 d0 c1 d1 BNF y - B1F c0 d0 BNF y = (∑ j, d1 j * y j) • c1 :=
+    orbit_diff_2F1F c0 d0 c1 d1 BNF y
+  rw [hvec] at hdiff
+  have h1 := Submodule.smul_mem _ (∑ j, d1 j * y j)⁻¹ hdiff
+  simp only [smul_smul, inv_mul_cancel₀ hd1y, one_smul] at h1
+  exact h1
+
 end OG.GenericOrbit
