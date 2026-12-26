@@ -164,4 +164,31 @@ theorem c1_in_orbit_span (hd1y : ∑ j, d1 j * y j ≠ 0) :
   simp only [smul_smul, inv_mul_cancel₀ hd1y, one_smul] at h1
   exact h1
 
+/-! ### Grid lemmas: outerM is bilinear in both arguments. -/
+
+def outerM (a b : Fin 3 → ℚ) : Fin 3 → Fin 3 → ℚ := fun i j => a i * b j
+theorem outerM_add_left (a a' b : Fin 3 → ℚ) :
+    outerM (a + a') b = outerM a b + outerM a' b := by
+  funext i j
+  simp only [outerM, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  ring
+
+theorem outerM_smul_left (c : ℚ) (a b : Fin 3 → ℚ) :
+    outerM (c • a) b = c • outerM a b := by
+  funext i j
+  simp only [outerM, Pi.smul_apply, smul_eq_mul]
+  ring
+
+theorem outerM_add_right (a b b' : Fin 3 → ℚ) :
+    outerM a (b + b') = outerM a b + outerM a b' := by
+  funext i j
+  simp only [outerM, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  ring
+
+theorem outerM_smul_right (c : ℚ) (a b : Fin 3 → ℚ) :
+    outerM a (c • b) = c • outerM a b := by
+  funext i j
+  simp only [outerM, Pi.smul_apply, smul_eq_mul]
+  ring
+
 end OG.GenericOrbit
