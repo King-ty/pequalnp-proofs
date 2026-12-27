@@ -98,51 +98,52 @@ theorem cert_grid_span : Submodule.span ℚ (Set.range Rfam) = ⊤ := by
   have htop : Module.finrank ℚ (Fin 9 → ℚ) = 9 := by simp
   exact Submodule.eq_top_of_finrank_eq (by rw [hcard, htop])
 
-theorem Rbridge_0 : Rfam 0 = ((1 / 152 : ℚ)) • Wfam 0 := by
+theorem Rbridge_0 : Rfam 0 = ((1 / 152 : ℚ)) • W0 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_1 : Rfam 1 = ((-19 / 8000 : ℚ)) • Wfam 1 + ((-209 / 800 : ℚ)) • Rfam 0 := by
+theorem Rbridge_1 : Rfam 1 = ((-19 / 8000 : ℚ)) • W1 + ((-209 / 800 : ℚ)) • R0 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_2 : Rfam 2 = ((-8 / 9177 : ℚ)) • Wfam 2 + ((-8 / 483 : ℚ)) • Rfam 0 := by
+theorem Rbridge_2 : Rfam 2 = ((-8 / 9177 : ℚ)) • W2 + ((-8 / 483 : ℚ)) • R0 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_3 : Rfam 3 = ((-19 / 94320 : ℚ)) • Wfam 3 + ((-8987 / 94320 : ℚ)) • Rfam 0 + ((-430 / 1179 : ℚ)) • Rfam 1 + ((-209 / 800 : ℚ)) • Rfam 2 := by
+theorem Rbridge_3 : Rfam 3 = ((-19 / 94320 : ℚ)) • W3 + ((-8987 / 94320 : ℚ)) • R0 + ((-430 / 1179 : ℚ)) • R1 + ((-209 / 800 : ℚ)) • R2 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_4 : Rfam 4 = ((-5 / 384 : ℚ)) • Wfam 4 + ((10 / 3 : ℚ)) • Rfam 0 + ((-295 / 228 : ℚ)) • Rfam 1 + ((-65311 / 25600 : ℚ)) • Rfam 2 + ((-7729 / 2432 : ℚ)) • Rfam 3 := by
+theorem Rbridge_4 : Rfam 4 = ((-5 / 384 : ℚ)) • W4 + ((10 / 3 : ℚ)) • R0 + ((-295 / 228 : ℚ)) • R1 + ((-65311 / 25600 : ℚ)) • R2 + ((-7729 / 2432 : ℚ)) • R3 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_5 : Rfam 5 = ((-20 / 2331 : ℚ)) • Wfam 5 + ((-200 / 777 : ℚ)) • Rfam 0 + ((-1400 / 703 : ℚ)) • Rfam 1 + ((-6263 / 41440 : ℚ)) • Rfam 2 + ((3360 / 703 : ℚ)) • Rfam 3 + ((160 / 777 : ℚ)) • Rfam 4 := by
+theorem Rbridge_5 : Rfam 5 = ((-20 / 2331 : ℚ)) • W5 + ((-200 / 777 : ℚ)) • R0 + ((-1400 / 703 : ℚ)) • R1 + ((-6263 / 41440 : ℚ)) • R2 + ((3360 / 703 : ℚ)) • R3 + ((160 / 777 : ℚ)) • R4 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_6 : Rfam 6 = ((-16387707 / 34928740054 : ℚ)) • Wfam 6 + ((5768472864 / 17464370027 : ℚ)) • Rfam 0 + ((209041590492 / 331823030513 : ℚ)) • Rfam 1 + ((5173779364677 / 10747304632000 : ℚ)) • Rfam 2 + ((470343578607 / 255248485010 : ℚ)) • Rfam 3 + ((55849305456 / 87321850135 : ℚ)) • Rfam 4 + ((10471744773 / 34928740054 : ℚ)) • Rfam 5 := by
+theorem Rbridge_6 : Rfam 6 = ((-16387707 / 34928740054 : ℚ)) • W6 + ((5768472864 / 17464370027 : ℚ)) • R0 + ((209041590492 / 331823030513 : ℚ)) • R1 + ((5173779364677 / 10747304632000 : ℚ)) • R2 + ((470343578607 / 255248485010 : ℚ)) • R3 + ((55849305456 / 87321850135 : ℚ)) • R4 + ((10471744773 / 34928740054 : ℚ)) • R5 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_7 : Rfam 7 = ((-17464370027 / 519757871123232 : ℚ)) • Wfam 7 + ((-7247713561205 / 259878935561616 : ℚ)) • Rfam 0 + ((-46018615021145 / 705385682238672 : ℚ)) • Rfam 1 + ((5862317480073171 / 184802798621593600 : ℚ)) • Rfam 2 + ((-1239970271917 / 21656577963468 : ℚ)) • Rfam 4 + ((162436105621127 / 1155017491384960 : ℚ)) • Rfam 5 + ((-222759174878436755 / 32510075201951476752 : ℚ)) • Rfam 6 := by
+theorem Rbridge_7 : Rfam 7 = ((-17464370027 / 519757871123232 : ℚ)) • W7 + ((-7247713561205 / 259878935561616 : ℚ)) • R0 + ((-46018615021145 / 705385682238672 : ℚ)) • R1 + ((5862317480073171 / 184802798621593600 : ℚ)) • R2 + ((-1239970271917 / 21656577963468 : ℚ)) • R4 + ((162436105621127 / 1155017491384960 : ℚ)) • R5 + ((-222759174878436755 / 32510075201951476752 : ℚ)) • R6 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-theorem Rbridge_8 : Rfam 8 = ((1804714830289 / 5354498117260525 : ℚ)) • Wfam 8 + ((3154641523345172 / 5354498117260525 : ℚ)) • Rfam 0 + ((245441216919304 / 1070899623452105 : ℚ)) • Rfam 1 + ((1563787205160248789 / 4283598493808420000 : ℚ)) • Rfam 2 + ((75718615419605284 / 101735464227949975 : ℚ)) • Rfam 3 + ((2331691560733388 / 5354498117260525 : ℚ)) • Rfam 4 + ((14757153167273153 / 42835984938084200 : ℚ)) • Rfam 5 + ((-1827920929444711218571 / 1219662573744330713970 : ℚ)) • Rfam 6 + ((-1046460426323651314124884 / 56107761857227586496170505 : ℚ)) • Rfam 7 := by
+theorem Rbridge_8 : Rfam 8 = ((1804714830289 / 5354498117260525 : ℚ)) • W8 + ((3154641523345172 / 5354498117260525 : ℚ)) • R0 + ((245441216919304 / 1070899623452105 : ℚ)) • R1 + ((1563787205160248789 / 4283598493808420000 : ℚ)) • R2 + ((75718615419605284 / 101735464227949975 : ℚ)) • R3 + ((2331691560733388 / 5354498117260525 : ℚ)) • R4 + ((14757153167273153 / 42835984938084200 : ℚ)) • R5 + ((-1827920929444711218571 / 1219662573744330713970 : ℚ)) • R6 + ((-1046460426323651314124884 / 56107761857227586496170505 : ℚ)) • R7 := by
   funext i; fin_cases i <;>
     norm_num [Rfam, Wfam, R0, R1, R2, R3, R4, R5, R6, R7, R8, W0, W1, W2, W3, W4,
       W5, W6, W7, W8, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+
 theorem Rmem_0 : Rfam 0 ∈ Submodule.span ℚ (Set.range Wfam) := by
   rw [Rbridge_0]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range.mpr ⟨0, rfl⟩))
@@ -170,5 +171,21 @@ theorem Rmem_7 : Rfam 7 ∈ Submodule.span ℚ (Set.range Wfam) := by
 theorem Rmem_8 : Rfam 8 ∈ Submodule.span ℚ (Set.range Wfam) := by
   rw [Rbridge_8]
   exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range.mpr ⟨8, rfl⟩))) (Submodule.smul_mem _ _ Rmem_0)) (Submodule.smul_mem _ _ Rmem_1)) (Submodule.smul_mem _ _ Rmem_2)) (Submodule.smul_mem _ _ Rmem_3)) (Submodule.smul_mem _ _ Rmem_4)) (Submodule.smul_mem _ _ Rmem_5)) (Submodule.smul_mem _ _ Rmem_6)) (Submodule.smul_mem _ _ Rmem_7)
+
+theorem W_span_top : Submodule.span ℚ (Set.range Wfam) = ⊤ := by
+  refine le_antisymm le_top ?_
+  rw [<- cert_grid_span]
+  rw [Submodule.span_le]
+  rintro z ⟨k, rfl⟩
+  fin_cases k
+  · exact Rmem_0
+  · exact Rmem_1
+  · exact Rmem_2
+  · exact Rmem_3
+  · exact Rmem_4
+  · exact Rmem_5
+  · exact Rmem_6
+  · exact Rmem_7
+  · exact Rmem_8
 
 end OG.GridCertS10310
