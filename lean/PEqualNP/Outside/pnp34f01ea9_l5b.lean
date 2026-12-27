@@ -43,4 +43,14 @@ theorem li_of_coord {Fam : Fin 9 → (Fin 3 → Fin 3 → ℚ)}
   have hall := hcoord g h0
   exact hall
 
+
+/-- Nine vectors spanning a 9-dimensional space are linearly independent. -/
+theorem li_of_span_top {V : Fin 9 → (Fin 9 → ℚ)}
+    (hspan : Submodule.span ℚ (Set.range V) = ⊤) :
+    LinearIndependent ℚ V := by
+  have hamb : Module.finrank ℚ (Fin 9 → ℚ) = 9 := by
+    simp
+  exact linearIndependent_of_top_le_span_of_card_eq_finrank
+    (by rw [hspan]) (by simp)
+
 end OG.LayeredL5b
