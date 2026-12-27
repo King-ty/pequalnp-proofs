@@ -31,3 +31,21 @@ theorem span_image2_outerM_top {SA SB : Set (Fin 3 → ℚ)}
     Submodule.smul_mem _ _ (hE i j)
 
 end OG.GridTop
+
+/-- Three-coordinate decomposition engine: if the standard unit vectors lie in
+    the span of `S`, then `S` spans the whole space. -/
+theorem span3_top {S : Set (Fin 3 → ℚ)}
+    (h0 : (![1, 0, 0] : Fin 3 → ℚ) ∈ Submodule.span ℚ S)
+    (h1 : (![0, 1, 0] : Fin 3 → ℚ) ∈ Submodule.span ℚ S)
+    (h2 : (![0, 0, 1] : Fin 3 → ℚ) ∈ Submodule.span ℚ S) :
+    Submodule.span ℚ S = ⊤ := by
+  refine le_antisymm le_top (fun M _ => ?_)
+  have hdec : M = M 0 • (![1, 0, 0] : Fin 3 → ℚ) + M 1 • (![0, 1, 0] : Fin 3 → ℚ)
+      + M 2 • (![0, 0, 1] : Fin 3 → ℚ) := by
+    funext j
+    fin_cases j <;>
+      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+        Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+  rw [hdec]
+  exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.smul_mem _ _ h0)
+    (Submodule.smul_mem _ _ h1)) (Submodule.smul_mem _ _ h2)
