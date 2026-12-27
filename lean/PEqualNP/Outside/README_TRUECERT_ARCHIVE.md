@@ -14,3 +14,4 @@
 
 ## 组装砖⑥开工前置探针（2026-12-27）
 本地 Mathlib 为裁剪版（无 Basis.olean，见 generic_orbit 弃 Basis 改 spanning 路线）。砖⑥（SA=轨道A 实例化 grid9）开工前必须先探针：Set.image2 / Set.mem_image2_of_mem / Finset 相关 API 是否在本地 olean 集内——探针不过就改用 range/set-product 载体（generic_orbit 的 pair/grid 系列已是零 image2 写法，可平移）。教训：先探针后写码。
+- 探针结果（12-27）：Set.image2 ✓ / Set.mem_image2_of_mem ✓ / Set.mem_prod ✓ / Set.image2_mem ✗（不存在）。砖⑥载体可用 image2 + mem_image2_of_mem 写法。
