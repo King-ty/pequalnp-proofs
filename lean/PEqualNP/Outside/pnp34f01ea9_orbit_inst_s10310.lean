@@ -11,22 +11,89 @@ namespace OG.OrbitInstS10310
 
 open OG.GenericOrbit
 
-def ANFq : Fin 3 → Fin 3 → ℚ := fun i j => ((FitTrueS10310.ANF i j : ℚ))
-def BNFq : Fin 3 → Fin 3 → ℚ := fun i j => ((FitTrueS10310.BNF i j : ℚ))
-def xq : Fin 3 → ℚ := fun i => ((FitTrueS10310.x i : ℚ))
-def yq : Fin 3 → ℚ := fun i => ((FitTrueS10310.y i : ℚ))
-def uq : Fin 3 → ℚ := fun i => ((FitTrueS10310.u i : ℚ))
-def vq : Fin 3 → ℚ := fun i => ((FitTrueS10310.v i : ℚ))
-def a0q : Fin 3 → ℚ := fun i => ((FitTrueS10310.a0 i : ℚ))
-def a1q : Fin 3 → ℚ := fun i => ((FitTrueS10310.a1 i : ℚ))
-def b0q : Fin 3 → ℚ := fun i => ((FitTrueS10310.b0 i : ℚ))
-def b1q : Fin 3 → ℚ := fun i => ((FitTrueS10310.b1 i : ℚ))
-def upq : Fin 3 → ℚ := fun i => ((FitTrueS10310.up i : ℚ))
-def vpq : Fin 3 → ℚ := fun i => ((FitTrueS10310.vp i : ℚ))
-def c0q : Fin 3 → ℚ := fun i => ((FitTrueS10310.c0 i : ℚ))
-def d0q : Fin 3 → ℚ := fun i => ((FitTrueS10310.d0 i : ℚ))
-def c1q : Fin 3 → ℚ := fun i => ((FitTrueS10310.c1 i : ℚ))
-def d1q : Fin 3 → ℚ := fun i => ((FitTrueS10310.d1 i : ℚ))
+def ANFq : Fin 3 → Fin 3 → ℚ :=
+  ![![(-2 : ℚ), (-3 : ℚ), (4 : ℚ)], ![(3 : ℚ), (-1 : ℚ), (-3 : ℚ)], ![(1 : ℚ), (4 : ℚ), (2 : ℚ)]]
+def BNFq : Fin 3 → Fin 3 → ℚ :=
+  ![![(0 : ℚ), (2 : ℚ), (-3 : ℚ)], ![(-2 : ℚ), (-1 : ℚ), (3 : ℚ)], ![(3 : ℚ), (1 : ℚ), (0 : ℚ)]]
+def xq : Fin 3 → ℚ := ![(1 : ℚ), (0 : ℚ), (1 : ℚ)]
+def yq : Fin 3 → ℚ := ![(-3 : ℚ), (4 : ℚ), (0 : ℚ)]
+def uq : Fin 3 → ℚ := ![(1 : ℚ), (-2 : ℚ), (2 : ℚ)]
+def vq : Fin 3 → ℚ := ![(-3 : ℚ), (-3 : ℚ), (-4 : ℚ)]
+def a0q : Fin 3 → ℚ := ![(-3 : ℚ), (3 : ℚ), (-1 : ℚ)]
+def a1q : Fin 3 → ℚ := ![(-3 : ℚ), (-3 : ℚ), (-2 : ℚ)]
+def b0q : Fin 3 → ℚ := ![(2 : ℚ), (4 : ℚ), (-4 : ℚ)]
+def b1q : Fin 3 → ℚ := ![(1 : ℚ), (-2 : ℚ), (3 : ℚ)]
+def upq : Fin 3 → ℚ := ![(-4 : ℚ), (-2 : ℚ), (-1 : ℚ)]
+def vpq : Fin 3 → ℚ := ![(0 : ℚ), (2 : ℚ), (1 : ℚ)]
+def c0q : Fin 3 → ℚ := ![(-3 : ℚ), (-1 : ℚ), (3 : ℚ)]
+def d0q : Fin 3 → ℚ := ![(-3 : ℚ), (-2 : ℚ), (2 : ℚ)]
+def c1q : Fin 3 → ℚ := ![(-3 : ℚ), (1 : ℚ), (-1 : ℚ)]
+def d1q : Fin 3 → ℚ := ![(-4 : ℚ), (1 : ℚ), (-2 : ℚ)]
+
+theorem xq_lift : xq = fun i => ((FitTrueS10310.x i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      xq, FitTrueS10310.x]
+theorem yq_lift : yq = fun i => ((FitTrueS10310.y i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      yq, FitTrueS10310.y]
+theorem uq_lift : uq = fun i => ((FitTrueS10310.u i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      uq, FitTrueS10310.u]
+theorem vq_lift : vq = fun i => ((FitTrueS10310.v i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      vq, FitTrueS10310.v]
+theorem a0q_lift : a0q = fun i => ((FitTrueS10310.a0 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      a0q, FitTrueS10310.a0]
+theorem a1q_lift : a1q = fun i => ((FitTrueS10310.a1 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      a1q, FitTrueS10310.a1]
+theorem b0q_lift : b0q = fun i => ((FitTrueS10310.b0 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      b0q, FitTrueS10310.b0]
+theorem b1q_lift : b1q = fun i => ((FitTrueS10310.b1 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      b1q, FitTrueS10310.b1]
+theorem upq_lift : upq = fun i => ((FitTrueS10310.up i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      upq, FitTrueS10310.up]
+theorem vpq_lift : vpq = fun i => ((FitTrueS10310.vp i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      vpq, FitTrueS10310.vp]
+theorem c0q_lift : c0q = fun i => ((FitTrueS10310.c0 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      c0q, FitTrueS10310.c0]
+theorem d0q_lift : d0q = fun i => ((FitTrueS10310.d0 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      d0q, FitTrueS10310.d0]
+theorem c1q_lift : c1q = fun i => ((FitTrueS10310.c1 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      c1q, FitTrueS10310.c1]
+theorem d1q_lift : d1q = fun i => ((FitTrueS10310.d1 i : ℚ)) :=
+  by funext i; fin_cases i <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      d1q, FitTrueS10310.d1]
+theorem ANFq_lift : ANFq = fun i j => ((FitTrueS10310.ANF i j : ℚ)) :=
+  by funext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      ANFq, FitTrueS10310.ANF]
+theorem BNFq_lift : BNFq = fun i j => ((FitTrueS10310.BNF i j : ℚ)) :=
+  by funext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      BNFq, FitTrueS10310.BNF]
 
 theorem hxi : ∑ j, vq j * xq j ≠ 0 := by
   simp only [Fin.sum_univ_three, vq, xq, FitTrueS10310.v, FitTrueS10310.x]
