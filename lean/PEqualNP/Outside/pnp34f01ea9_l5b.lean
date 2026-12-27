@@ -3,6 +3,7 @@ import PEqualNP.Outside.pnp34f01ea9_l5a
 import PEqualNP.Outside.pnp34f01ea9_coord9
 import PEqualNP.Outside.pnp34f01ea9_gridcert_s10310
 import PEqualNP.Outside.pnp34f01ea9_gridcert_hsub
+import PEqualNP.Outside.pnp34f01ea9_collapse_lemma
 
 /-! L5b: s10310 instance closure of the L5a generic core.
 
@@ -21,7 +22,7 @@ import PEqualNP.Outside.pnp34f01ea9_gridcert_hsub
 
 namespace OG.LayeredL5b
 
-open OG.Run OG.Words OG.I1 OG.SpanTop OG.Coord9 OG.GridCertS10310 OG.GridHsubS10310
+open OG.Run OG.Words OG.I1 OG.SpanTop OG.Coord9 OG.GridCertS10310 OG.GridHsubS10310 OG.Degen
 
 /-- Flat-coordinates of a linearly independent matrix family are linearly
 independent (toFlat injective). -/
@@ -52,5 +53,26 @@ theorem li_of_span_top {V : Fin 9 → (Fin 9 → ℚ)}
     simp
   exact linearIndependent_of_top_le_span_of_card_eq_finrank
     (by rw [hspan]) (by simp)
+
+
+
+/-- **Joint coverage wrapper.**  Given the certificate/kill data (hr: C kills all
+rejects) and EITHER (a) span(rejects) = TOP (generic LI9 route) OR (b) an
+accepted word whose functional lies in span(rejects) with nonzero score
+(collapse route), we get C = 0 in case (a) via killer_zero_of_span_top, and
+False directly in case (b) via accept_mem_span_contra.  This is the abstract
+shape of the two-branch coverage of the unified generic branch. -/
+theorem joint_cover_contra (C : Fin 3 → Fin 3 → ℚ)
+    (rejects : Finset (Fin 3 → Fin 3 → ℚ))
+    (hr : ∀ r ∈ rejects, pair C r = 0)
+    (A B : L → Fin 3 → Fin 3 → ℚ) (x y : Fin 3 → ℚ) (w : List L) (hwacc : Acc w 2)
+    (hne : pair C (fun i j => runm A x w i * runm B y w.reverse j) ≠ 0)
+    (hchoice : Submodule.span ℚ (↑rejects : Set (Fin 3 → Fin 3 → ℚ)) = ⊤
+      ∨ (fun i j => runm A x w i * runm B y w.reverse j)
+        ∈ Submodule.span ℚ (↑rejects : Set (Fin 3 → Fin 3 → ℚ))) : False := by
+  rcases hchoice with htop | hmem
+  · exact OG.Degen.generic_kill C rejects htop hr
+      (fun i j => runm A x w i * runm B y w.reverse j) hne
+  · exact OG.SpanTopCollapse.accept_mem_span_contra A B x y C rejects hr w hwacc hmem hne
 
 end OG.LayeredL5b
