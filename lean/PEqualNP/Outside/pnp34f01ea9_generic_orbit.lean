@@ -225,14 +225,14 @@ def outerMR (a : Fin 3 → ℚ) : (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → Fin 3 �
     of the pure-tensor grid over the generators. -/
 theorem outerM_span_grid {SA SB : Set (Fin 3 → ℚ)} {a b : Fin 3 → ℚ}
     (ha : a ∈ Submodule.span ℚ SA) (hb : b ∈ Submodule.span ℚ SB) :
-    outerM a b ∈ Submodule.span ℚ (Set.range fun p : (Fin 3 → ℚ) × (Fin 3 → ℚ) => outerM p.1 p.2) := by
-  have hWb : ∀ a' ∈ SA, outerM a' b ∈ Submodule.span ℚ (Set.range fun p : (Fin 3 → ℚ) × (Fin 3 → ℚ) => outerM p.1 p.2) := by
+    outerM a b ∈ Submodule.span ℚ (Set.image2 outerM SA SB) := by
+  have hWb : ∀ a' ∈ SA, outerM a' b ∈ Submodule.span ℚ (Set.image2 outerM SA SB) := by
     intro a' ha'
     have hle : Submodule.map (outerMR a') (Submodule.span ℚ SB) ≤
-        Submodule.span ℚ (Set.range fun p : (Fin 3 → ℚ) × (Fin 3 → ℚ) => outerM p.1 p.2) := by
+        Submodule.span ℚ (Set.image2 outerM SA SB) := by
       rw [Submodule.map_le_iff_le_comap, Submodule.span_le]
       intro t ht
-      exact Submodule.subset_span ⟨(a', t), rfl⟩
+      exact Submodule.subset_span (Set.mem_image2_of_mem ha' ht)
     have hm : outerM a' b ∈ Submodule.map (outerMR a') (Submodule.span ℚ SB) :=
       Submodule.mem_map.mpr ⟨b, hb, rfl⟩
     exact hle hm
@@ -372,4 +372,118 @@ theorem outerM_grid9_top (u a0 a1 up c0 c1 : Fin 3 → ℚ)
   refine Submodule.sum_mem _ fun i _ => ?_
   exact key (fun a => if a = i then (1:ℚ) else 0) (fun j => M i j)
 
+/-- B-side discharge: `up` lies in the span of the two 0-letter orbit points. -/
+theorem up_in_orbit_spanB (up vp y : Fin 3 -> ℚ) (BNF : Fin 3 → Fin 3 → ℚ)
+    (hν : ∑ j, vp j * y j ≠ 0) :
+    up ∈ Submodule.span ℚ ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) := by
+  have hdiff : B0T up vp BNF y - B0F BNF y ∈
+      Submodule.span ℚ ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) :=
+    Submodule.sub_mem _ (Submodule.subset_span (Or.inl rfl)) (Submodule.subset_span (Or.inr rfl))
+  have hvec : B0T up vp BNF y - B0F BNF y = (∑ j, vp j * y j) • up := by
+    funext i; simp [B0T, B0F, Pi.smul_apply, smul_eq_mul, mul_comm]
+  rw [hvec] at hdiff
+  have h1 := Submodule.smul_mem _ (∑ j, vp j * y j)⁻¹ hdiff
+  simp only [smul_smul, inv_mul_cancel₀ hν, one_smul] at h1
+  exact h1
+
+/-! ### Brick 6: the core6 grid transport under six nonzero pairings. -/
+
+theorem core6_u_up_transport (u a0 a1 b0 b1 v x : Fin 3 → ℚ) (h0 : ℚ)
+    (ANF BNF : Fin 3 → Fin 3 → ℚ)
+    (up vp y : Fin 3 → ℚ)
+    (hξ : ∑ j, v j * x j ≠ 0) (ha0x : ∑ j, b0 j * x j ≠ 0) (hb1x : ∑ j, b1 j * x j ≠ 0)
+    (hν : ∑ j, vp j * y j ≠ 0) :
+    outerM u up ∈ Submodule.span ℚ (Set.image2 outerM
+      ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+      ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ))) := by
+  have huA : u ∈ Submodule.span ℚ ({A2T u v ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) :=
+    u_in_orbit_span' u v x ANF hξ
+  have huSA : u ∈ Submodule.span ℚ ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} :
+      Set (Fin 3 → ℚ)) :=
+    Submodule.span_mono (by
+      intro z hz
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+      rcases hz with rfl | rfl
+      · exact Or.inr (Or.inl rfl)
+      · exact Or.inl rfl) huA
+  have hupB : up ∈ Submodule.span ℚ ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) :=
+    up_in_orbit_spanB up vp y BNF hν
+  have hupSB : up ∈ Submodule.span ℚ ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} :
+      Set (Fin 3 → ℚ)) :=
+    Submodule.span_mono (by
+      intro z hz
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+      rcases hz with rfl | rfl
+      · exact Or.inr (Or.inl rfl)
+      · exact Or.inl rfl) hupB
+  exact outerM_span_grid huSA hupSB
+
+/-- Brick 6: all nine core6 direction tensors land in the image2 grid span. -/
+theorem core6_nine_transport (u a0 a1 b0 b1 v x : Fin 3 → ℚ) (h0 : ℚ)
+    (ANF BNF : Fin 3 → Fin 3 → ℚ) (up vp y : Fin 3 → ℚ)
+    (hξ : ∑ j, v j * x j ≠ 0) (ha0x : ∑ j, b0 j * x j ≠ 0) (hb1x : ∑ j, b1 j * x j ≠ 0)
+    (hν : ∑ j, vp j * y j ≠ 0) (hd0y : ∑ j, d0 j * y j ≠ 0) (hd1y : ∑ j, d1 j * y j ≠ 0) :
+    (outerM u up ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM u c0 ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM u c1 ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM a0 up ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM a0 c0 ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM a0 c1 ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM a1 up ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM a1 c0 ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) ∧
+    (outerM a1 c1 ∈ Submodule.span ℚ (Set.image2 outerM
+        ({A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} : Set (Fin 3 → ℚ))
+        ({B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} : Set (Fin 3 → ℚ)))) := by
+  set GridA : Set (Fin 3 → ℚ) := {A2F ANF x, A2T u v ANF x, A1F a0 b0 ANF x, A0F a0 a1 b0 b1 ANF x} with hGA
+  set GridB : Set (Fin 3 → ℚ) := {B0F BNF y, B0T up vp BNF y, B1F c0 d0 BNF y, B2F c0 d0 c1 d1 BNF y} with hGB
+  have huSA : u ∈ Submodule.span ℚ ({A2T u v ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) :=
+    u_in_orbit_span' u v x ANF hξ
+  have ha0A : a0 ∈ Submodule.span ℚ ({A1F a0 b0 ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) :=
+    a0_in_orbit_span a0 b0 x ANF ha0x
+  have ha1A : a1 ∈ Submodule.span ℚ ({A0F a0 a1 b0 b1 ANF x, A1F a0 b0 ANF x} : Set (Fin 3 → ℚ)) :=
+    a1_in_orbit_span a0 a1 b0 b1 x ANF hb1x
+  have hupSB : up ∈ Submodule.span ℚ ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) :=
+    up_in_orbit_spanB up vp y BNF hν
+  have hc0SB : c0 ∈ Submodule.span ℚ ({B1F c0 d0 BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) :=
+    c0_in_orbit_span c0 d0 y BNF hd0y
+  have hc1SB : c1 ∈ Submodule.span ℚ ({B2F c0 d0 c1 d1 BNF y, B1F c0 d0 BNF y} : Set (Fin 3 → ℚ)) :=
+    c1_in_orbit_span c0 d0 c1 d1 y BNF hd1y
+  have sAu : ({A2T u v ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) ⊆ GridA := by
+    intro z hz; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢; tauto
+  have sA0 : ({A1F a0 b0 ANF x, A2F ANF x} : Set (Fin 3 → ℚ)) ⊆ GridA := by
+    intro z hz; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢; tauto
+  have sA1 : ({A0F a0 a1 b0 b1 ANF x, A1F a0 b0 ANF x} : Set (Fin 3 → ℚ)) ⊆ GridA := by
+    intro z hz; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢; tauto
+  have sBu : ({B0T up vp BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) ⊆ GridB := by
+    intro z hz; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢; tauto
+  have sB0 : ({B1F c0 d0 BNF y, B0F BNF y} : Set (Fin 3 → ℚ)) ⊆ GridB := by
+    intro z hz; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢; tauto
+  have sB1 : ({B2F c0 d0 c1 d1 BNF y, B1F c0 d0 BNF y} : Set (Fin 3 → ℚ)) ⊆ GridB := by
+    intro z hz; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢; tauto
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact Submodule.span_mono (Set.image2_subset sAu sBu) (outerM_span_grid huSA hupSB)
+  · exact Submodule.span_mono (Set.image2_subset sAu sB0) (outerM_span_grid huSA hc0SB)
+  · exact Submodule.span_mono (Set.image2_subset sAu sB1) (outerM_span_grid huSA hc1SB)
+  · exact Submodule.span_mono (Set.image2_subset sA0 sBu) (outerM_span_grid ha0A hupSB)
+  · exact Submodule.span_mono (Set.image2_subset sA0 sB0) (outerM_span_grid ha0A hc0SB)
+  · exact Submodule.span_mono (Set.image2_subset sA0 sB1) (outerM_span_grid ha0A hc1SB)
+  · exact Submodule.span_mono (Set.image2_subset sA1 sBu) (outerM_span_grid ha1A hupSB)
+  · exact Submodule.span_mono (Set.image2_subset sA1 sB0) (outerM_span_grid ha1A hc0SB)
+  · exact Submodule.span_mono (Set.image2_subset sA1 sB1) (outerM_span_grid ha1A hc1SB)
 end OG.GenericOrbit
