@@ -1014,12 +1014,12 @@ theorem spanMtop : Submodule.span ℚ (Set.range WfamM) = ⊤ := by
 theorem spanMtop' : Submodule.span ℚ ((rejectsF : Set (Fin 3 → Fin 3 → ℚ))) = ⊤ := by
   have hle : Set.range WfamM ⊆ ((rejectsF : Set (Fin 3 → Fin 3 → ℚ))) := by
     rintro x ⟨k, rfl⟩
-    rw [Finset.mem_coe, Finset.mem_image]
-    exact ⟨k, Finset.mem_univ _, rfl⟩
+    show WfamM k ∈ Finset.image WfamM Finset.univ
+    exact Finset.mem_image.mpr ⟨k, Finset.mem_univ _, rfl⟩
   have key : Submodule.span ℚ (Set.range WfamM) ≤
       Submodule.span ℚ ((rejectsF : Set (Fin 3 → Fin 3 → ℚ))) := Submodule.span_mono hle
   rw [spanMtop] at key
-  exact le_antisymm Submodule.le_top key
+  exact le_antisymm le_top key
 
 theorem hsub : ∀ r ∈ rejectsF, ∃ w : List L, ¬ Acc w 2 ∧
     r = c2F AmatQ BmatQ vxQ vyQ w := by
