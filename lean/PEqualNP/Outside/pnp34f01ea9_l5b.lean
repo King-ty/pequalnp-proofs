@@ -4,6 +4,7 @@ import PEqualNP.Outside.pnp34f01ea9_coord9
 import PEqualNP.Outside.pnp34f01ea9_gridcert_s10310
 import PEqualNP.Outside.pnp34f01ea9_gridcert_hsub
 import PEqualNP.Outside.pnp34f01ea9_collapse_lemma
+import PEqualNP.Outside.pnp34f01ea9_greedy_iface
 
 /-! L5b: s10310 instance closure of the L5a generic core.
 
@@ -74,5 +75,25 @@ theorem joint_cover_contra (C : Fin 3 → Fin 3 → ℚ)
   · exact OG.Degen.generic_kill C rejects htop hr
       (fun i j => runm A x w i * runm B y w.reverse j) hne
   · exact OG.SpanTopCollapse.accept_mem_span_contra A B x y C rejects hr w hwacc hmem hne
+
+
+/-- **Repool lemma.**  If a 9-word selection from the pool has the greedy step
+property (each selected reject tensor lies outside the span of the previously
+selected ones) in the 9-dimensional matrix space, then the selected family
+spans TOP - the pool-reselection half of the joint coverage: whenever the
+default 9-word basis fails (rank < 9), a reselection from the pool that
+satisfies hstep restores the generic (LI9) route. -/
+theorem repool_top (v : Fin 9 → (Fin 3 → Fin 3 → ℚ))
+    (hstep : ∀ k : Fin 9, v k ∉ Submodule.span ℚ (v '' {j : Fin 9 | j.val < k.val})) :
+    Submodule.span ℚ (Set.range v) = ⊤ := by
+  have hdim : Module.finrank ℚ (Fin 3 → Fin 3 → ℚ) = 9 := by
+    have h2 : Module.finrank ℚ (Fin 3 → ℚ) = 3 := by
+      simp
+    have hiter : Module.finrank ℚ (Fin 3 → (Fin 3 → ℚ)) = 9 := by
+      have hbase := Module.finrank_pi_fintype (ℚ) (M := fun _ : Fin 3 => (Fin 3 → ℚ))
+      rw [h2] at hbase
+      exact hbase
+    exact hiter
+  exact span_top_of_greedy_gen v hstep hdim
 
 end OG.LayeredL5b
