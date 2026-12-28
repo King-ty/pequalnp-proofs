@@ -17,8 +17,11 @@ independent rows and the NT group the 9th".
 Landed here, 0-sorry, generic tensor core (no mA/mB numerics):
 
   fixed_letter_rows_factor : a group row with `B e = b0 + c e • g` factors as
-    `outer a (B e) = outer a b0 + (c e) • (outer a g)` pointwise — the A side
-    is constant on the group, the row varies only through the B direction.
+    `outer a (B e) = outer a b0 + (c e) • (outer a g)` pointwise.  NOTE: in
+    this generic statement the "group" is the B-side family {b0, g} itself —
+    the full claim "the A side is constant on a fixed-prefix word group" is
+    only the *motivation* (probe-observed); what is proven here is purely
+    the rank-1 algebra: one fixed row plus multiples of a single direction.
 
   class2_group_block : if the second B column is displaced by `μ • g` with
     `μ ≠ 0`, the two group rows are LinearIndependent whenever the slices
