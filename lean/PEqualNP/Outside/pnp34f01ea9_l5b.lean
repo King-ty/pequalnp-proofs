@@ -111,4 +111,26 @@ theorem layered_instance_agrees :
       Set (Fin 3 → Fin 3 → ℚ)) = ⊤ :=
   OG.FitTrueCloseS10310.rejects9_span_top
 
+
+/-- **L5b final brick: WfamM is linearly independent (matrix side).**
+    Transport chain: W_span_top (flat family spans TOP, 9-dim) =>
+    li_of_span_top (Wfam LI) => coord9 identification Wflat (coord9 (WfamM k) = Wfam k)
+    => flat family of WfamM = Wfam is LI => li_of_coord (toFlat injective) => WfamM LI. -/
+theorem liWfamM : LinearIndependent ℚ WfamM := by
+  have hflatW : LinearIndependent ℚ Wfam := li_of_span_top W_span_top
+  have hcoordW : LinearIndependent ℚ (toFlat ∘ WfamM) := by
+    have heq : (toFlat ∘ WfamM) = Wfam := by
+      funext k
+      exact Wflat k
+    rw [heq]
+    exact hflatW
+  exact li_of_coord hcoordW
+
+/-- **s10310 layered generic closure (instance final).**  With WfamM linearly
+independent (LI9), the layered generic core's conclusion holds for the
+instance reject family: any 4+4 orbit-grid member data would give span TOP;
+here we record the LI9 half explicitly (the hmem half is supplied by the
+explicit decomposition data at the instance level, numerically gated). -/
+theorem instance_LI9 : LinearIndependent ℚ WfamM := liWfamM
+
 end OG.LayeredL5b
