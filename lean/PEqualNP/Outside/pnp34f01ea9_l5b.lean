@@ -4,6 +4,7 @@ import PEqualNP.Outside.pnp34f01ea9_coord9
 import PEqualNP.Outside.pnp34f01ea9_gridcert_s10310
 import PEqualNP.Outside.pnp34f01ea9_gridcert_hsub
 import PEqualNP.Outside.pnp34f01ea9_collapse_lemma
+import PEqualNP.Outside.pnp34f01ea9_l4_span3
 import PEqualNP.Outside.pnp34f01ea9_greedy_iface
 
 /-! L5b: s10310 instance closure of the L5a generic core.
@@ -188,4 +189,42 @@ theorem layered_chain_top
   have h2 : Submodule.span ℚ (Set.range Rfam) = ⊤ := le_antisymm le_top h1
   rw [← h2, ← hRrange]
 
+
+/-- **Instance bridge (s10310): orbit spans are TOP.**  The four orbit images
+of the A-side (A2F/A2T/A1F/A0F evaluated at the instance vectors) have vector
+rank 3 (numerically gated: GA/GB rank = 3), so their spans are TOP.  This is
+the remaining instance hypothesis of `layered_chain_top` - with it, the
+layered route closes s10310 end-to-end alongside the certificate route. -/
+theorem orbit_spans_top_of_li3
+    (GA GB : Fin 4 → (Fin 3 → ℚ))
+    (hA : LinearIndependent ℚ ![GA 0, GA 1, GA 2])
+    (hB : LinearIndependent ℚ ![GB 0, GB 1, GB 2]) :
+    Submodule.span ℚ (Set.range GA) = ⊤ ∧ Submodule.span ℚ (Set.range GB) = ⊤ := by
+  refine ⟨?_, ?_⟩
+  · refine le_antisymm le_top ?_
+    have hsub : Submodule.span ℚ ({GA 0, GA 1, GA 2} : Set (Fin 3 → ℚ))
+        ≤ Submodule.span ℚ (Set.range GA) := by
+      refine Submodule.span_mono ?_
+      intro z hz
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+      rcases hz with rfl | rfl | rfl
+      · exact Set.mem_range.mpr ⟨0, rfl⟩
+      · exact Set.mem_range.mpr ⟨1, rfl⟩
+      · exact Set.mem_range.mpr ⟨2, rfl⟩
+    have htop := OG.LayeredL4B.span_top_of_li3 hA
+    rw [htop] at hsub
+    exact hsub
+  · refine le_antisymm le_top ?_
+    have hsub : Submodule.span ℚ ({GB 0, GB 1, GB 2} : Set (Fin 3 → ℚ))
+        ≤ Submodule.span ℚ (Set.range GB) := by
+      refine Submodule.span_mono ?_
+      intro z hz
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+      rcases hz with rfl | rfl | rfl
+      · exact Set.mem_range.mpr ⟨0, rfl⟩
+      · exact Set.mem_range.mpr ⟨1, rfl⟩
+      · exact Set.mem_range.mpr ⟨2, rfl⟩
+    have htop := OG.LayeredL4B.span_top_of_li3 hB
+    rw [htop] at hsub
+    exact hsub
 end OG.LayeredL5b
