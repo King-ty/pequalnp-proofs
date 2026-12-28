@@ -257,4 +257,19 @@ theorem layered_generic_closed_s10310
       hA hB).2
   exact layered_chain_top rejectsF WfamM hRrange _ _ hGAtop hGBtop hmem
 
+
+/-- **hRrange reusable form.**  The range of WfamM equals the rejectsF carrier
+(the Finset.image WfamM Finset.univ backing set) - extracted from the
+spanMtop' argument of gridcert_hsub for reuse by the layered route. -/
+theorem rangeWfamM_rejectsF :
+    Set.range WfamM = (rejectsF : Set (Fin 3 → Fin 3 → ℚ)) := by
+  ext z
+  simp only [Set.mem_range]
+  constructor
+  · rintro ⟨k, rfl⟩
+    exact Finset.mem_image.mpr ⟨k, Finset.mem_univ k, rfl⟩
+  · intro h
+    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp h
+    exact Set.mem_range.mpr ⟨k, rfl⟩
+
 end OG.LayeredL5b
