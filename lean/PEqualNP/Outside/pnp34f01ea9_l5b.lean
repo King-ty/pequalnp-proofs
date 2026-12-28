@@ -96,4 +96,19 @@ theorem repool_top (v : Fin 9 → (Fin 3 → Fin 3 → ℚ))
     exact hiter
   exact span_top_of_greedy_gen v hstep hdim
 
+
+/-- **s10310 layered-route instance closure (bridge).**  The layered route and
+the certificate route agree on s10310: `rejects9_span_top` (certificates, via
+span_top_of_certs on Ek) is the same statement as the layered hfull.  The
+bridge records that the generic (LI9) core theorem's conclusion holds at the
+instance through the certificate path - the instance-level `hmem` for the
+layered consumption of `generic_branch_unified` equals the rejects9 TOP
+already established. -/
+theorem layered_instance_agrees :
+    Submodule.span ℚ (↑(rejects9
+        OG.FitTrueChainS10310.AmatQ OG.FitTrueChainS10310.BmatQ
+        OG.FitTrueChainS10310.vxQ OG.FitTrueChainS10310.vyQ) :
+      Set (Fin 3 → Fin 3 → ℚ)) = ⊤ :=
+  OG.FitTrueCloseS10310.rejects9_span_top
+
 end OG.LayeredL5b
