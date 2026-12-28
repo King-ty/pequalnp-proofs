@@ -133,4 +133,32 @@ here we record the LI9 half explicitly (the hmem half is supplied by the
 explicit decomposition data at the instance level, numerically gated). -/
 theorem instance_LI9 : LinearIndependent ℚ WfamM := liWfamM
 
+
+/-- **hmem substitution lemma (generic engine for the instance table).**
+    If every 4x4 orbit-grid tensor `outerM (GA i) (GB j)` is a rational
+    combination of the reject family `Rfam` (per-instance explicit data,
+    numerically gated: dl/_l5a_decomp_s10310.txt, 16/16 dense 9-coeff), then
+    the span of the grid image is contained in the span of the rejects -
+    this is exactly the hmem direction consumed by
+    `OG.Layered.span_top_of_layered`'s hgen at instance level. -/
+theorem grid_span_le_rejects
+    (Rfam : Fin 9 → (Fin 3 → Fin 3 → ℚ)) (GA GB : Fin 4 → (Fin 3 → ℚ))
+    (hcomb : ∀ i j : Fin 4, ∃ c : Fin 9 → ℚ,
+      OG.I1.outerM (GA i) (GB j) = ∑ k, c k • Rfam k) :
+    Submodule.span ℚ (Set.image2 OG.I1.outerM
+        (Set.range GA) (Set.range GB))
+      ≤ Submodule.span ℚ (Set.range Rfam) := by
+  rw [Submodule.span_le]
+  intro z hz
+  rw [Set.mem_image2] at hz
+  obtain ⟨i, hi, j, hj, rfl⟩ := hz
+  obtain ⟨k1, hk1⟩ := hi
+  obtain ⟨k2, hk2⟩ := hj
+  subst hk1
+  subst hk2
+  obtain ⟨c, hc⟩ := hcomb k1 k2
+  rw [hc]
+  exact Submodule.sum_mem _ fun k _ =>
+    Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range.mpr ⟨k, rfl⟩))
+
 end OG.LayeredL5b
