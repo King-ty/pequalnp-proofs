@@ -26,7 +26,14 @@ Landed here, 0-sorry, generic tensor core (no mA/mB numerics):
   class2_group_block : if the second B column is displaced by `μ • g` with
     `μ ≠ 0`, the two group rows are LinearIndependent whenever the slices
     `outer a b0` and `outer a g` are — the group rank is governed entirely
-    by the B-side vectors, so a TOP B span lifts the group.
+    by the B-side vectors.
+
+  STATUS (honest): this file lands only the two algebra legs above.  The
+  assembly statement "B span = TOP ⟹ every fixed-prefix group reaches a
+  full rank-3 slice block" (class2_slice_block_top) is NOT yet written —
+  see pnp34f01ea9_class2_slice.lean (slice_mem, outer_slice_indep) and
+  pnp34f01ea9_class2_group_rank3.lean (class2_group_span_eq) for the
+  other legs; the assembly leg is the next brick.
 -/
 
 namespace OG.Abside
