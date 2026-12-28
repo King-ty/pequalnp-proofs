@@ -161,4 +161,31 @@ theorem grid_span_le_rejects
   exact Submodule.sum_mem _ fun k _ =>
     Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range.mpr ⟨k, rfl⟩))
 
+
+/-- **Layered assembly, full chain (generic).**  If the orbit-image sets GA/GB
+span their ambient spaces and every 4x4 grid tensor lies in span(rejects),
+then span(rejects) = TOP: grid16 spans TOP (span_image2_outerM_top), and the
+grid is inside the reject span (hmem substitution) - so the reject span
+contains a TOP-spanning set. -/
+theorem layered_chain_top
+    (rejects : Finset (Fin 3 → Fin 3 → ℚ)) (Rfam : Fin 9 → (Fin 3 → Fin 3 → ℚ))
+    (hRrange : Set.range Rfam = (rejects : Set (Fin 3 → Fin 3 → ℚ)))
+    (GA GB : Fin 4 → (Fin 3 → ℚ))
+    (hA : Submodule.span ℚ (Set.range GA) = ⊤)
+    (hB : Submodule.span ℚ (Set.range GB) = ⊤)
+    (hmem : ∀ i j : Fin 4, ∃ c : Fin 9 → ℚ,
+      OG.I1.outerM (GA i) (GB j) = ∑ k, c k • Rfam k) :
+    Submodule.span ℚ (↑rejects : Set (Fin 3 → Fin 3 → ℚ)) = ⊤ := by
+  have hgrid : Submodule.span ℚ (Set.image2 OG.I1.outerM
+      (Set.range GA) (Set.range GB)) = ⊤ :=
+    OG.GridTop.span_image2_outerM_top hA hB
+  have hsub := grid_span_le_rejects Rfam GA GB hmem
+  have h1 : ⊤ ≤ Submodule.span ℚ (Set.range Rfam) := by
+    have htop : Submodule.span ℚ (Set.image2 OG.I1.outerM
+        (Set.range GA) (Set.range GB)) ≤ Submodule.span ℚ (Set.range Rfam) := hsub
+    rw [hgrid] at htop 
+    exact htop
+  have h2 : Submodule.span ℚ (Set.range Rfam) = ⊤ := le_antisymm le_top h1
+  rw [← h2, ← hRrange]
+
 end OG.LayeredL5b
