@@ -191,7 +191,7 @@ theorem layered_chain_top
 
 
 /-- **Instance bridge (s10310): orbit spans are TOP.**  The four orbit images
-of the A-side (A2F/A2T/A1F/A0F evaluated at the instance vectors) have vector
+of the A-side (OG.GenericOrbit.A2F/OG.GenericOrbit.A2T/OG.GenericOrbit.A1F/OG.GenericOrbit.A0F evaluated at the instance vectors) have vector
 rank 3 (numerically gated: GA/GB rank = 3), so their spans are TOP.  This is
 the remaining instance hypothesis of `layered_chain_top` - with it, the
 layered route closes s10310 end-to-end alongside the certificate route. -/
@@ -227,4 +227,34 @@ theorem orbit_spans_top_of_li3
     have htop := OG.LayeredL4B.span_top_of_li3 hB
     rw [htop] at hsub
     exact hsub
+
+/-- **s10310 layered generic closure (instance final).**  The layered chain
+discharges at s10310: the orbit spans are TOP (first-3 orbit images LI -
+numerically gated), every grid tensor is a combination of the WfamM rejects
+(hmem_s10310), hence span(rejectsF) = TOP by layered_chain_top with
+Rfam := WfamM, matching the certificate route's spanMtop'. -/
+theorem layered_generic_closed_s10310
+    (hRrange : Set.range WfamM = (rejectsF : Set (Fin 3 → Fin 3 → ℚ)))
+    (hA : LinearIndependent ℚ ![OG.GenericOrbit.A2F ANFq xq, OG.GenericOrbit.A2T uq vq ANFq xq, OG.GenericOrbit.A1F a0q b0q ANFq xq])
+    (hB : LinearIndependent ℚ ![OG.GenericOrbit.B0F BNFq yq, OG.GenericOrbit.B0T upq vpq BNFq yq, OG.GenericOrbit.B1F c0q d0q BNFq yq])
+    (hmem : ∀ i j : Fin 4,
+      ∃ c : Fin 9 → ℚ, OG.I1.outerM
+        (![OG.GenericOrbit.A2F ANFq xq, OG.GenericOrbit.A2T uq vq ANFq xq, OG.GenericOrbit.A1F a0q b0q ANFq xq, OG.GenericOrbit.A0F a0q a1q b0q b1q ANFq xq] i)
+        (![OG.GenericOrbit.B0F BNFq yq, OG.GenericOrbit.B0T upq vpq BNFq yq, OG.GenericOrbit.B1F c0q d0q BNFq yq, OG.GenericOrbit.B2F c0q d0q c1q d1q BNFq yq] j)
+        = ∑ k, c k • WfamM k) :
+    Submodule.span ℚ (↑rejectsF : Set (Fin 3 → Fin 3 → ℚ)) = ⊤ := by
+  have hGAtop : Submodule.span ℚ (Set.range
+      (fun k : Fin 4 => ![OG.GenericOrbit.A2F ANFq xq, OG.GenericOrbit.A2T uq vq ANFq xq, OG.GenericOrbit.A1F a0q b0q ANFq xq, OG.GenericOrbit.A0F a0q a1q b0q b1q ANFq xq] k)) = ⊤ :=
+    (orbit_spans_top_of_li3
+      (fun k : Fin 4 => ![OG.GenericOrbit.A2F ANFq xq, OG.GenericOrbit.A2T uq vq ANFq xq, OG.GenericOrbit.A1F a0q b0q ANFq xq, OG.GenericOrbit.A0F a0q a1q b0q b1q ANFq xq] k)
+      (fun k : Fin 4 => ![OG.GenericOrbit.B0F BNFq yq, OG.GenericOrbit.B0T upq vpq BNFq yq, OG.GenericOrbit.B1F c0q d0q BNFq yq, OG.GenericOrbit.B2F c0q d0q c1q d1q BNFq yq] k)
+      hA hB).1
+  have hGBtop : Submodule.span ℚ (Set.range
+      (fun k : Fin 4 => ![OG.GenericOrbit.B0F BNFq yq, OG.GenericOrbit.B0T upq vpq BNFq yq, OG.GenericOrbit.B1F c0q d0q BNFq yq, OG.GenericOrbit.B2F c0q d0q c1q d1q BNFq yq] k)) = ⊤ :=
+    (orbit_spans_top_of_li3
+      (fun k : Fin 4 => ![OG.GenericOrbit.A2F ANFq xq, OG.GenericOrbit.A2T uq vq ANFq xq, OG.GenericOrbit.A1F a0q b0q ANFq xq, OG.GenericOrbit.A0F a0q a1q b0q b1q ANFq xq] k)
+      (fun k : Fin 4 => ![OG.GenericOrbit.B0F BNFq yq, OG.GenericOrbit.B0T upq vpq BNFq yq, OG.GenericOrbit.B1F c0q d0q BNFq yq, OG.GenericOrbit.B2F c0q d0q c1q d1q BNFq yq] k)
+      hA hB).2
+  exact layered_chain_top rejectsF WfamM hRrange _ _ hGAtop hGBtop hmem
+
 end OG.LayeredL5b
