@@ -234,4 +234,48 @@ theorem EkI_mem_span (k : Fin 9) :
       rw [← word9I_bind j]
       exact OG.LayeredL20.member_of_word9I j))
 
+set_option maxHeartbeats 4000000 in
+/-- span-TOP for rejects9 at the seed-101 instance (certificate route). -/
+theorem rejects9_span_top_S101 :
+    Submodule.span ℚ (↑(rejects9 (AmatG ANFI uI vI a0I b0I a1I b1I)
+        (BmatG BNFI upI vpI c0I d0I c1I d1I) xI yI) : Set (Fin 3 → Fin 3 → ℚ)) = ⊤ :=
+  OG.LayeredL19.rejects9_span_top_of_certs ANFI BNFI uI vI a0I b0I a1I b1I xI
+    upI vpI c0I d0I c1I d1I yI EkI span_range_EkI_top EkI_mem_span
+
+set_option maxHeartbeats 4000000 in
+/-- hsub for rejects9 at the instance: every element is a word functional. -/
+theorem rejects9_hsub_S101 (r : Fin 3 → Fin 3 → ℚ)
+    (hr : r ∈ rejects9 (AmatG ANFI uI vI a0I b0I a1I b1I)
+        (BmatG BNFI upI vpI c0I d0I c1I d1I) xI yI) :
+    ∃ w : List L, ¬ Acc w 2 ∧
+      r = c2F (AmatG ANFI uI vI a0I b0I a1I b1I)
+        (BmatG BNFI upI vpI c0I d0I c1I d1I) xI yI w :=
+  OG.SpanTop.rejects9_hsub _ _ _ _ r hr
+
+/-- **Generic-branch closure at the seed-101 instance**: the score bridge H
+    (colour 2) with the rejects9 span-TOP is contradictory — first generic-shape
+    (non-s10310) instance closed end-to-end via the certificate route. -/
+theorem generic_branch_S101
+    (P Q : Fin 3 → Fin 2 → Fin 3 → ℚ)
+    (H : ∀ w : List L,
+      (∑ k, (∑ i, P 2 k i * runm (AmatG ANFI uI vI a0I b0I a1I b1I) xI w i)
+        * (∑ j, Q 2 k j * runm (BmatG BNFI upI vpI c0I d0I c1I d1I) yI w.reverse j)) ≠ 0 ↔ Acc w 2) : False := by
+  have huA : AmatG ANFI uI vI a0I b0I a1I b1I (none, true)
+      = AmatG ANFI uI vI a0I b0I a1I b1I (none, false) + OG.I1.outerM uI vI := rfl
+  have huB : BmatG BNFI upI vpI c0I d0I c1I d1I (none, true)
+      = BmatG BNFI upI vpI c0I d0I c1I d1I (none, false) + OG.I1.outerM upI vpI := by
+    funext i j
+    simp only [BmatG, Pi.add_apply, OG.I1.outerM]
+  exact OG.SpanTop.generic_branch_of_span_top
+    (AmatG ANFI uI vI a0I b0I a1I b1I) (BmatG BNFI upI vpI c0I d0I c1I d1I) xI yI
+    P Q H uI vI upI vpI huA huB
+    (by simp [Fin.sum_univ_three, vI, xI]; norm_num)
+    (by simp [Fin.sum_univ_three, vpI, yI]; norm_num)
+    (rejects9 (AmatG ANFI uI vI a0I b0I a1I b1I)
+      (BmatG BNFI upI vpI c0I d0I c1I d1I) xI yI)
+    (fun r hr => by
+      obtain ⟨w, hw, heq⟩ := rejects9_hsub_S101 r hr
+      exact ⟨w, hw, heq⟩)
+    rejects9_span_top_S101
+
 end OG.LayeredL20
