@@ -1,7 +1,7 @@
 import Mathlib
 import PEqualNP.Outside.pnp34f01ea9_l32
 
-/-! # L36: t=798 Y-class instance (dA=0, b0x=0, FULL model h0=-2 h1=1 g0=2 g1=2)
+/-! # L36: t=798 Y-class instance (dA=0, b0x=-2, FULL model h0=-2 h1=1 g0=2 g1=2)
 
 Pool rank 6 < 9; closure via l32: F_[NT] ∈ span(rejects9) with the exact
 coefficient table (Python exact solve, dl/_l36_t798_data.json).  0-sorry. -/
