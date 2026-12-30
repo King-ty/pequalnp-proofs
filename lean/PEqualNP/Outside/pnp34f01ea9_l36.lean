@@ -1,10 +1,10 @@
 import Mathlib
 import PEqualNP.Outside.pnp34f01ea9_l32
 
-/-! # L36: t=798 Y-class instance (dA=0, b0x=-2, FULL model h0=-2 h1=1 g0=2 g1=2)
+/-! # L36: Y-class instance (draw 480 of seed-777 replay; historically labeled t=798) (dA=0, b0x=-2, FULL model h0=-2 h1=1 g0=2 g1=2)
 
 Pool rank 6 < 9; closure via l32: F_[NT] ∈ span(rejects9) with the exact
-coefficient table (Python exact solve, dl/_l36_t798_data.json).  0-sorry. -/
+coefficient table (Python exact solve, dl/_l36_draw480_data.json).  0-sorry. -/
 
 namespace OG.LayeredL36
 
@@ -87,7 +87,7 @@ theorem rejects9_hsub_T (r : Fin 3 → Fin 3 → ℚ)
     ∃ w : List L, ¬ Acc w 2 ∧ r = c2F AmatT BmatT xT yT w :=
   rejects9_hsub AmatT BmatT xT yT r hr
 
-/-- **The l32 hspan instance**: F_[NT] ∈ span(rejects9) at t=798. -/
+/-- **The l32 hspan instance**: F_[NT] ∈ span(rejects9) at this instance. -/
 theorem FNT_mem_span_T :
     OG.I1.outerM (mv (AmatT (none, true)) xT) (mv (BmatT (none, true)) yT)
       ∈ Submodule.span ℚ (↑(rejects9 AmatT BmatT xT yT) :
