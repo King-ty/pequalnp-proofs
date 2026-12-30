@@ -10,7 +10,7 @@ validated across 25 closed instances:
   `false_of_all_single_letters_zero` (l34/l35) — H self-excludes.
 - Branch (b) Y-class pool-deficient (rank < 9): `false_of_FNT_mem_span`
   (l32) with instance-supplied `F_[NT] ∈ span(rejects9)` membership
-  (l36/l37 t=798; l38 t=1870).
+  (l36/l37 draw 480, hist. t=798; l38 draw 1870, hist. t=1870).
 - Branch (c) full-rank: `generic_branch_of_span_top` with instance
   certificates (l19/l20; 23 batch instances l20-l29).
 
